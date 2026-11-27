@@ -101,7 +101,7 @@ const CONFIG = {
     { epreuve: 'Le bonhomme de neige', texte: '(Troisième indice à écrire ici)' },
     { epreuve: 'En route vers Montaigu', texte: '(Quatrième indice à écrire ici)' },
     { epreuve: 'Le caramel raté', texte: '(Cinquième indice à écrire ici)' },
-    { epreuve: 'La grande chasse', texte: '(Sixième indice à écrire ici)' },
+    { epreuve: 'L\'atelier de Geppetto', texte: '(Sixième indice à écrire ici)' },
   ],
 
   // ------------------------------------------------------------------
@@ -638,90 +638,111 @@ const CONFIG = {
     },
     // l'annonce de l'épreuve, à la descente du car
     annonce: { haut: 'Épreuve suivante', titre: 'ÉPREUVE 5/6 · Le caramel raté', lieu: 'Montaigu', texte: 'Au restaurant du chef Gusteau, le caramel au beurre salé du dîner de Noël est raté… et Loane a donné ton nom. Linguini est reparti t\'attendre au restaurant, à côté de l\'église.', bouton: 'C\'est parti !' },
-    // en entrant pour la première fois dans le restaurant
-    salle: [
-      'Une odeur de beurre, de thym… et, quelque part, de caramel au beurre salé.',
-      ['ismae', 'Waouh. C\'est chic, ici.'],
-      ['linguini', 'Bienvenue chez Gusteau ! La cuisine, c\'est tout au fond, les portes battantes. Attention, je ne sais pas freiner !'],
-    ],
-    // la rencontre avec Rémy, en entrant dans la cuisine
+    // en entrant dans le restaurant : Linguini confie son tablier et son carnet à Ismae
+    salle: {
+      debut: [
+        'Une odeur de beurre, de thym… et, quelque part, de caramel brûlé.',
+        ['linguini', 'Ismae ! Enfin ! Il faut que tu m\'aides, c\'est la catastrophe.'],
+        ['linguini', 'Tout le monde a eu son dessert… sauf UN client. La table du fond, sous le portrait de Gusteau.'],
+        ['ismae', 'Le monsieur tout en noir ? Il a l\'air… sympathique.'],
+        ['linguini', 'C\'est Anton Ego. Le critique. Le plus terrible de tous. Une seule mauvaise ligne de lui, et le restaurant ferme.'],
+        ['linguini', 'Moi, quand il me regarde, mes patins partent tout seuls. Tiens : mon tablier et mon carnet. Va prendre sa commande !'],
+      ],
+      tablier: ['Ismae enfile le tablier blanc de Linguini. Il est un peu grand.'],
+      fin: [['linguini', 'Note TOUT ce qu\'il dit. Il déteste se répéter.']],
+    },
+    // la commande d'Anton Ego (l'une des deux, au hasard) : ce qu'il dit, ce qu'il veut vraiment
+    commande: {
+      intro: [['ismae', 'Bonsoir, monsieur. Vous avez choisi votre dessert ?'], ['ego', 'J\'ai choisi. Écoutez bien : je ne le dirai qu\'une fois.']],
+      variantes: [
+        { cmd: { caramel: 'brun', creme: 'praline', rosaces: 10, nappe: 'filet', pralin: true, noisettes: 5, sans: ['amandes'] },
+          dit: ['Un Paris-Brest.', 'Le caramel : BRUN. Pas ambré, brun. Une pincée de fleur de sel, pas plus.', 'Une crème pralinée. Dix rosaces, parfaitement régulières.', 'Un filet de caramel, pas une inondation. Du pralin, cinq noisettes.', 'Et surtout, PAS d\'amandes.'] },
+        { cmd: { caramel: 'ambre', creme: 'caramel', rosaces: 8, nappe: 'nappe', noisettes: 3, sucre: true, sans: ['pralin'], sel: 2 },
+          dit: ['Un Paris-Brest.', 'Le caramel : AMBRÉ. Avec deux pincées de fleur de sel.', 'Une crème au caramel. Huit rosaces, parfaitement régulières.', 'Bien nappé. Trois noisettes, et un voile de sucre glace.', 'Et surtout, PAS de pralin.'] },
+      ],
+      apres: [['ego', 'Et que ça ne traîne pas. J\'ai assez attendu.'], ['ismae', 'Tout de suite, monsieur. (… Mais qui va le faire, ce dessert ?)']],
+    },
+    ego: { attend: [['ego', 'J\'attends. Avec une patience… qui a des limites.']] },
+    linguini: {
+      commande: [['linguini', 'La table du fond, sous le portrait ! Moi, je reste ici. Loin.']],
+      cuisine: [['linguini', 'La cuisine, c\'est au fond à droite, les portes battantes !']],
+      servir: [['linguini', 'Doucement ! Ne cours pas avec l\'assiette ! … Pardon. C\'est moi qui cours, d\'habitude.']],
+    },
+    portes: {
+      ferme: ['Les portes de la cuisine. Linguini a dit de prendre d\'abord la commande d\'Anton Ego.'],
+      ouvert: ['Les portes battantes de la cuisine. Derrière les hublots, ça s\'agite, ça fume, ça crie « Chaud devant ! ».'],
+    },
+    // la rencontre avec Rémy, en entrant dans la cuisine avec la commande
     rencontre: {
       debut: [
         'Des casseroles qui fument, des couteaux qui claquent, des cuisiniers qui courent dans tous les sens.',
-        ['coletteChef', 'Hé ! Pas de clients en cuisine ! … Ah, c\'est toi ? Le chef t\'attend, là-bas, près du fourneau.'],
+        ['coletteChef', 'Hé ! Pas de clients en cuisine ! … Ah, c\'est toi, le nouveau serveur ? Une commande ?'],
+        ['ismae', 'Un Paris-Brest pour Anton Ego. Mais… qui va le faire ?'],
+        ['coletteChef', 'Pas moi, je suis sur les ratatouilles. Demande au chef. Là-bas, à la pâtisserie.'],
         ['ismae', 'Le chef ? Je ne vois personne…'],
       ],
       remy: [
-        ['remy', 'Psst ! Par ici ! Sur le plan de travail !'],
+        ['remy', 'Psst ! Par ici ! Sur le marbre !'],
         ['ismae', 'Un rat ?! … Un rat qui PARLE ?!'],
-        ['remy', 'Un rat CUISINIER, s\'il te plaît. Je m\'appelle Rémy.'],
-        ['remy', 'Ce soir, c\'est le grand dîner de Noël. Au dessert : Paris-Brest au caramel au beurre salé. Et mon pâtissier a la grippe.'],
-        ['remy', 'Linguini a essayé. Avec du beurre DOUX. On a dû ouvrir toutes les fenêtres pendant deux heures.'],
+        ['remy', 'Un rat CUISINIER, s\'il te plaît. Je m\'appelle Rémy. Fais voir ce ticket…'],
+        ['remy', 'Un Paris-Brest au caramel au beurre salé… pour Anton EGO ?! Mon pâtissier a la grippe, et Linguini a fait le dernier caramel avec du beurre DOUX.'],
         ['ismae', 'Du beurre doux ?! Pour un caramel ? Chez nous, en Bretagne, c\'est du demi-sel ou rien.'],
-        ['remy', 'Exactement ! Alors il me faut quelqu\'un qui s\'y connaît. Un Breton. Toi, par exemple.'],
-        ['ismae', 'Mais moi ? Euh… le caramel et moi, c\'est une longue histoire.'],
+        ['remy', 'Exactement ! Il me faut un Breton. Toi, par exemple.'],
+        ['ismae', 'Moi ? Le caramel et moi, c\'est une longue histoire.'],
         ['remy', 'Je sais. Une certaine Loane m\'a raconté. Ton dernier caramel ressemblait à un morceau de charbon, paraît-il.'],
         ['ismae', 'C\'était UNE fois ! … Bon. Peut-être deux.'],
-        ['remy', 'Gusteau disait : tout le monde peut cuisiner. Même toi. Allez, on va le prouver.'],
-        ['ismae', 'D\'accord. Je relève le défi !'],
+        ['remy', 'Gusteau disait : tout le monde peut cuisiner. On le fait ensemble : je te guide, tu cuisines.'],
       ],
       georges: [['remy', 'Et ton chat reste LOIN de mon plan de travail.'], 'Georges fixe Rémy sans cligner des yeux. Rémy fixe Georges. Personne ne bouge.'],
-      pret: [['remy', 'On fait équipe : je te guide, tu cuisines. Trois clients, trois Paris-Brest. Et le dernier… c\'est Anton Ego, le critique.'], ['ismae', 'Le critique ?! … Bon. Allons-y, chef.']],
+      pret: [['remy', 'Les choux d\'abord : le four, c\'est long. Pendant qu\'ils cuisent, on fera le caramel. Au travail, chef !']],
+    },
+    // en cuisine, autour du mini-jeu
+    cuisine: {
+      apres: [['remy', 'Il est magnifique. Va le porter à Anton Ego… et ne cours pas !'], 'Ismae prend l\'assiette sous sa cloche, à deux mains.'],
+      servir: [['remy', 'Qu\'est-ce que tu fais encore là ? Ego attend !']],
+      refaire: [['remy', 'Il l\'a renvoyé ? … Bon. On le refait. Et cette fois, on le fait PARFAIT.']],
+      pendant: [['remy', 'On s\'y remet ? Allez, chef !']],
+    },
+    // le dessert servi à Anton Ego, à sa table
+    table: {
+      pose: [['ismae', 'Votre Paris-Brest, monsieur. Au caramel au beurre salé.'], ['ego', 'Hm.'], 'Anton Ego soulève la cloche. Il regarde le dessert longtemps. Très longtemps. Puis il goûte.'],
+      rate: [['ego', 'Remportez ceci. Et recommencez. Je suis… patient. Pour l\'instant.'], ['ismae', 'Il faut tout refaire… Retour en cuisine.']],
+      reactions: { parfait: '… Ce caramel. Il me rappelle la cuisine de ma mère, quand j\'étais petit.', bien: 'Hm. Remarquable. Je n\'aurais pas cru dire ça ce soir.', moyen: 'Passable. Mangeable, même. Je m\'attendais à pire.' },
     },
     // le mini-jeu du service de Noël (service.js) : trois clients, cinq postes
     service: {
-      titres: { commande: 'La commande', attend: 'En cuisine !', service: 'Le service', caramel: 'Le caramel', four: 'La pâte à choux', garnir: 'Le montage', dresser: 'Le dressage' },
-      onglets: ['COMMANDE', 'CARAMEL', 'FOUR', 'GARNIR', 'DRESSER'],
-      // les clients, dans l'ordre : de plus en plus exigeants. patience : en secondes ; seuil : la note minimale
-      // (sinon l'assiette revient en cuisine) ; guides : les repères des rosaces sur la couronne.
-      // Chaque client a deux commandes possibles (tirées au hasard) ; dit : ce qu'il dit en commandant.
-      clients: [
-        { id: 'enfantResto', patience: 170, seuil: 45, guides: true,
-          variantes: [
-            { cmd: { caramel: 'blond', creme: 'caramel', rosaces: 6, nappe: 'filet', noisettes: 3, sans: ['sucre'] },
-              dit: ['Bonjour ! Je voudrais un Paris-Brest, s\'il vous plaît !', 'Avec un caramel tout BLOND, et de la crème au caramel !', 'Six rosaces, comme mes six ans. Et trois noisettes dessus !', 'Mais PAS de sucre glace. Ça fait éternuer.'] },
-            { cmd: { caramel: 'blond', creme: 'vanille', rosaces: 6, nappe: 'filet', noisettes: 4, sans: ['sucre'] },
-              dit: ['Bonjour ! Un Paris-Brest, s\'il vous plaît !', 'Avec un caramel BLOND, et de la crème à la vanille.', 'Six rosaces, comme mes six ans ! Et quatre noisettes.', 'Mais PAS de sucre glace. Ça fait éternuer.'] },
-          ],
-          attend: ['Il arrive quand, mon gâteau ?', 'Maman, j\'ai faim !', 'Je sens le caramel d\'ici !'] },
-        { id: 'papiResto', patience: 150, seuil: 50, guides: true,
-          variantes: [
-            { cmd: { caramel: 'ambre', creme: 'praline', rosaces: 8, nappe: 'nappe', amandes: true, sucre: true },
-              dit: ['Un Paris-Brest, jeune homme. Comme il y a soixante ans.', 'Un caramel bien AMBRÉ, une vraie crème pralinée, huit rosaces.', 'Généreusement nappé de caramel, des amandes effilées… et un voile de sucre glace.'] },
-            { cmd: { caramel: 'ambre', creme: 'praline', rosaces: 8, nappe: 'nappe', pralin: true, sucre: true, sel: 2 },
-              dit: ['Un Paris-Brest, jeune homme. Comme il y a soixante ans.', 'Caramel AMBRÉ, crème pralinée, huit rosaces, et bien nappé.', 'Du pralin dessus, un voile de sucre glace. Et deux pincées de sel dans le caramel : j\'aime quand ça pique un peu.'] },
-          ],
-          attend: ['Prenez votre temps, jeune homme. Mais pas trop.', 'Ça sent comme dans mes souvenirs…', 'Hm, hm.'] },
-        { id: 'ego', patience: 130, seuil: 65, guides: false,
-          variantes: [
-            { cmd: { caramel: 'brun', creme: 'praline', rosaces: 10, nappe: 'filet', pralin: true, noisettes: 5, sans: ['amandes'] },
-              dit: ['Hm. Un Paris-Brest.', 'Caramel BRUN. Pas ambré : brun. Crème pralinée. Dix rosaces, parfaitement régulières.', 'Un filet de caramel, pas une inondation. Du pralin, cinq noisettes. Et pas d\'amandes.', 'Je vous écoute… cuisiner.'] },
-            { cmd: { caramel: 'brun', creme: 'caramel', rosaces: 10, nappe: 'filet', noisettes: 5, sucre: true, sans: ['pralin'], sel: 2 },
-              dit: ['Hm. Un Paris-Brest.', 'Caramel BRUN, crème au caramel, dix rosaces. Régulières.', 'Un filet de caramel, cinq noisettes, un voile de sucre glace. Et pas de pralin.', 'Deux pincées de sel. Surprenez-moi… en respectant tout cela.'] },
-          ],
-          attend: ['…', 'Je suis… patient.', 'Le temps passe, chef.'] },
-      ],
+      titres: { caramel: 'Le caramel', four: 'La pâte à choux', garnir: 'Le montage', dresser: 'Le dressage' },
+      onglets: ['FOUR', 'CARAMEL', 'GARNIR', 'DRESSER'],
       // le ticket (police en capitales, sans accents)
       ticket: {
-        table: 'TABLE', caramel: { blond: 'CARAMEL BLOND', ambre: 'CARAMEL AMBRE', brun: 'CARAMEL BRUN' }, creme: { praline: 'CREME PRALINE', caramel: 'CREME CARAMEL', vanille: 'CREME VANILLE' },
+        table: 'TABLE 5', caramel: { blond: 'CARAMEL BLOND', ambre: 'CARAMEL AMBRE', brun: 'CARAMEL BRUN' }, creme: { praline: 'CREME PRALINE', caramel: 'CREME CARAMEL', vanille: 'CREME VANILLE' },
         rosaces: 'ROSACES', nappe: { filet: 'UN FILET', nappe: 'BIEN NAPPE' }, sel2: '2 PINCEES SEL', noisettes: 'NOISETTES', amandes: 'AMANDES', sucre: 'SUCRE GLACE', pralin: 'PRALIN',
         sans: { sucre: 'PAS DE SUCRE', amandes: 'PAS D\'AMANDES', pralin: 'PAS DE PRALIN', noisettes: 'SANS NOISETTES' },
       },
-      boutons: { noter: 'C\'EST NOTE !', refaire: 'ON LE REFAIT', suivant: 'CLIENT SUIVANT', fin: 'FIN DU SERVICE', retirer: 'RETIRER DU FEU', recommencer: 'RECOMMENCER', pret: 'CARAMEL PRET', sortir: 'SORTIR !', four: 'FOUR', servir: 'SERVIR !' },
+      boutons: { continuer: 'CONTINUER', refaire: 'ON LE REFAIT', retirer: 'RETIRER DU FEU', recommencer: 'RECOMMENCER', pret: 'CARAMEL PRET', sortir: 'SORTIR !', four: 'FOUR', servir: 'SERVIR !' },
       onglet: {}, feux: ['ETEINT', 'DOUX', 'MOYEN', 'VIF'], feu: 'FEU', couleur: 'COULEUR', nappe: 'CARAMEL',
       cremes: { praline: 'PRALINE', caramel: 'CARAMEL', vanille: 'VANILLE' }, garnitures: { amandes: 'AMANDES', noisettes: 'NOISETTE', sucre: 'SUCRE', pralin: 'PRALIN' },
-      bilan: { titre: 'LA NOTE', attente: 'ATTENTE', caramel: 'CARAMEL', choux: 'CHOUX', montage: 'MONTAGE', dressage: 'DRESSAGE', total: 'TOTAL', pourboire: 'POURBOIRE' },
+      bilan: { titre: 'LA NOTE', commande: 'COMMANDE', caramel: 'CARAMEL', choux: 'CHOUX', montage: 'MONTAGE', dressage: 'DRESSAGE', total: 'TOTAL', pourboire: 'POURBOIRE' },
+      // le carnet de commande de Linguini (dans la salle) : en capitales, sans accents
+      carnet: {
+        titre: 'La commande d\'Anton Ego', entete: 'TABLE 5 - DESSERT - PARIS-BREST',
+        aide: ['Coche ce qu\'a demandé Anton Ego', 'Coche ce qu\'a demandé Anton Ego'],
+        lignes: { caramel: 'CARAMEL', creme: 'CREME', rosaces: 'ROSACES', nappe: 'NAPPAGE', sel: 'SEL', noisettes: 'NOISETTES', amandes: 'AMANDES', sucre: 'SUCRE GLACE', pralin: 'PRALIN' },
+        options: { caramel: { blond: 'BLOND', ambre: 'AMBRE', brun: 'BRUN' }, creme: { praline: 'PRALINE', caramel: 'CARAMEL', vanille: 'VANILLE' }, nappe: { filet: 'UN FILET', nappe: 'BIEN NAPPE' }, sel: { 1: '1 PINCEE', 2: '2 PINCEES' }, noisettes: { 0: 'AUCUNE', 3: '3', 5: '5' } },
+        garniture: { oui: 'OUI', non: '-', sans: 'SANS' },
+        repeter: 'FAIRE REPETER', noter: 'C\'EST NOTE !',
+        manque: 'Il manque des choses sur le carnet !',
+        // ce que soupire Ego quand on lui fait répéter sa commande
+        soupirs: ['… Vous n\'écoutiez pas ? Bien. Je répète.', 'Encore ? Vous avez une mémoire de poisson rouge, jeune homme.', 'C\'est la dernière fois. Écoutez. Bien.'],
+      },
+      note: { titre: 'Le verdict d\'Anton Ego', carte: 'LA NOTE D\'ANTON EGO' },
       verdicts: { parfait: 'PARFAIT !', bien: 'Délicieux !', moyen: 'Ça passe…', rate: 'Renvoyé en cuisine !' },
       bravo: ['Bien joué !', 'Parfait !', 'Bravo !'],
-      caramelPret: 'Caramel prêt !', fini: 'Service terminé !', finiTitre: 'LE SERVICE DE NOEL', noms: ['LOU', 'M. MAURICE', 'ANTON EGO'],
+      caramelPret: 'Caramel prêt !',
       echecs: { brule: 'Brûlé !', degonfle: 'Les choux sont retombés !', chouxBrules: 'Choux brûlés !' },
-      linguini: 'Un Paris-Brest pour la table trois ! Chaud devant ! … Enfin, froid devant.', gouter: '…',
       // ce que disent les clients en goûtant
-      reactions: {
-        enfantResto: { parfait: 'WAOUH ! C\'est le plus beau gâteau du monde ! Maman, regarde !', bien: 'Miam ! C\'est trop bon !', moyen: 'C\'est bon… mais c\'est pas tout à fait ce que j\'ai demandé.', rate: 'Beurk ! Je le veux PAS, celui-là !' },
-        papiResto: { parfait: '… C\'est lui. Le Paris-Brest d\'il y a soixante ans. Merci, mon garçon.', bien: 'Délicieux. Presque comme dans mes souvenirs.', moyen: 'Hm. Correct. Mais mes souvenirs étaient meilleurs.', rate: 'Ce n\'est pas du tout ce que j\'ai commandé, jeune homme.' },
-        ego: { parfait: '… Ce caramel. Il me rappelle la cuisine de ma mère, quand j\'étais petit. … Mes compliments au chef.', bien: 'Hm. Remarquable. Je n\'aurais pas cru dire ça ce soir.', moyen: 'Passable. Je m\'attendais à mieux, chez Gusteau.', rate: 'Remportez ceci. Et recommencez. Je suis… patient.' },
-      },
+      // ce que dit Anton Ego en goûtant, selon la note
+      reactions: { parfait: '… Ce caramel. Il me rappelle la cuisine de ma mère, quand j\'étais petit.', bien: 'Hm. Remarquable. Je n\'aurais pas cru dire ça ce soir.', moyen: 'Passable. Mangeable, même. Je m\'attendais à pire.', rate: 'Ce n\'est pas ce que j\'ai commandé. Ce n\'est même pas un dessert.' },
       // l'aide, en bas de l'écran [au doigt, à la souris]
       consignes: {
         caramel: ['Glisse le sucre dans la casserole', 'Glisse le sucre dans la casserole'],
@@ -744,11 +765,7 @@ const CONFIG = {
         dresser: 'Le caramel avec la cuillère, puis les garnitures du ticket. Et quand c\'est beau : SERVIR !',
       },
       remy: {
-        premierTicket: 'Bien ! Commence par les choux : le four, c\'est long. Pendant qu\'ils cuisent, tu feras le caramel !',
-        ticket: ['Un nouveau ticket ! Les choux d\'abord, comme d\'habitude.', 'Allez, on enchaîne ! Le four d\'abord.'],
-        envoi: ['Linguini, en salle ! Et ne le fais pas tomber !', 'Ça part ! Croisons les doigts… et les pattes.'],
-        refaire: ['On le refait. Je n\'ai rien vu, et le client non plus… enfin, presque.', 'Pas grave ! On recommence, et cette fois, on lit bien le ticket.'],
-        fini: 'Le service est terminé ! Trois Paris-Brest… et Anton Ego qui sourit. Tu te rends compte ?!',
+        envoi: ['Magnifique. Sous la cloche, et en salle !', 'Il est prêt. Croisons les doigts… et les pattes.'],
         sucre: 'Le sucre est dedans ! Monte le feu. Et remue, hein.',
         beurreTot: 'Déjà ?! Le caramel était encore trop clair…', beurreTard: 'Un peu tard… il est plus foncé que demandé.', beurreBien: 'PILE la bonne couleur ! Ça sent la Bretagne !',
         sel: 'Et le sel ?! C\'est un caramel au beurre SALÉ ! Touche le ramequin.', caramelPret: 'Le caramel est prêt. Il attendra le dressage.',
@@ -766,21 +783,22 @@ const CONFIG = {
         ferme: 'Et voilà la couronne ! Plus que le dressage.', fermeLoin: 'Pose-le bien au-dessus de la crème !', tropCaramel: 'Doucement, ça dégouline partout !',
       },
     },
-    // la victoire, dans la cuisine
-    victoire: [
-      ['remy', 'Trois Paris-Brest, trois clients ravis ! Les Bretons peuvent être fiers de toi !'],
-      ['remy', 'Et ton caramel ! Cette fois, tu ne l\'as même pas brûlé !'],
-      ['coletteChef', 'Pas mal du tout, pour quelqu\'un qui fait du charbon d\'habitude.'],
-      ['linguini', 'Anton Ego a demandé la recette ! Et il a SOURI. Je l\'ai vu, de mes yeux vu !'],
-      ['remy', 'Gusteau serait fier de toi. Et moi aussi. Un peu. Beaucoup.'],
-      ['remy', 'Tiens, quelqu\'un a laissé ceci pour toi, sous la boîte à sucre. Une dame au pull bleu, je crois.'],
-    ],
+    // la victoire, dans la salle
+    victoire: {
+      debut: [['ego', 'Qui a fait ce dessert ?'], ['ismae', 'C\'est… moi. Avec le chef.']],
+      remy: ['Rémy saute sur la table, la toque bien droite.', ['ego', '… Un rat.'], ['remy', 'Un rat CUISINIER.'], ['ego', '…'], ['ego', 'Mes compliments. Aux deux chefs.']],
+      salle: [
+        'Toute la salle applaudit.',
+        ['linguini', 'Il a SOURI ! Anton Ego a souri ! Je l\'ai vu, de mes yeux vu !'],
+        ['remy', 'Gusteau serait fier de toi. Et moi aussi. Un peu. Beaucoup.'],
+        ['remy', 'Tiens, quelqu\'un a laissé ceci pour toi, sous la boîte à sucre. Une dame au pull bleu, je crois.'],
+      ],
+    },
     apres: [
       ['remy', 'Reviens quand tu veux. Mais laisse le chat dehors.'],
     ],
-    // l'annonce de la dernière épreuve (pas encore développée)
-    // l'annonce de la dernière épreuve (epreuve-chasse.js)
-    suite: { haut: 'Épreuve suivante', titre: 'ÉPREUVE 6/6 · La grande chasse', lieu: 'Montaigu, chez l\'antiquaire', texte: 'L\'antiquaire de Montaigu t\'attend dans la rue, juste en face du restaurant : son grenier cache quelque chose pour toi… si tu arrives à le trouver dans tout ce bazar.', bouton: 'C\'est parti !' },
+    // l'annonce de la dernière épreuve (epreuve-chasse.js : l'atelier de Geppetto)
+    suite: { haut: 'Épreuve suivante', titre: 'ÉPREUVE 6/6 · L\'atelier de Geppetto', lieu: 'Montaigu, chez Geppetto', texte: 'Geppetto, le vieil horloger qui fabrique des jouets, t\'attend dans la rue, juste en face du restaurant : son atelier cache quelque chose pour toi.', bouton: 'C\'est parti !' },
     // les répliques des habitants et des gens du restaurant : avant / après le caramel
     pnj: {
       mamie: { avant: [['mamie', 'Tu sens ? Ça sent le caramel au beurre salé jusqu\'ici. Ça vient du restaurant, à côté de l\'église.'], ['mamie', 'Paraît que le chef est tout petit. Mais alors, tout petit.']], apres: [['mamie', 'Le caramel au beurre salé de ce soir, une merveille ! C\'est toi qui l\'as fait ? Bravo, mon grand.']] },
@@ -807,37 +825,56 @@ const CONFIG = {
     },
   },
 
-  // ---------------------------------------------------------------- ÉPREUVE 6 : la grande chasse, dans le grenier de l'antiquaire
+  // ---------------------------------------------------------------- ÉPREUVE 6 : l'atelier de Geppetto (univers de Pinocchio)
   chasse: {
-    // l'antiquaire, devant sa boutique (rangée sud de la grande rue)
-    antiquaireCfg: { peau: '#ecc8a8', cheveux: '#d8dce4', coiffure: 'rase', barbe: 'pleine', lunettes: true, yeux: '#3a3a4a', chapeau: 'melon', couleurChapeau: '#3a3040', veste: '#7a5a3a', pantalon: '#4a4048', chaussures: '#2a2026' },
-    antiquaire: {
+    // Geppetto, le vieil horloger qui fabrique des jouets ; il attend Ismae dans la rue, en face du restaurant
+    geppettoCfg: { peau: '#ecc8a8', cheveux: '#eceef2', coiffure: 'rase', barbe: 'courte', couleurBarbe: '#f4f4f8', lunettes: true, yeux: '#3a3a4a', veste: '#8a3a2a', tablier: '#e8dcc0', pantalon: '#3a3a5a', chaussures: '#2a2026' },
+    geppetto: {
       avant: [
-        ['antiquaire', 'Ah ! Un garçon avec un chat noir… Tu dois être Ismae !'],
+        ['geppetto', 'Ah ! Un garçon avec un chat noir… Tu dois être Ismae !'],
         ['ismae', 'Laissez-moi deviner : Loane est passée par ici ?'],
-        ['antiquaire', 'Ce matin même ! Elle a monté des choses dans mon grenier, pour toi. Mais mon grenier… c\'est un sacré bazar.'],
-        ['antiquaire', 'Monte donc, la trappe est ouverte. Et bon courage !'],
+        ['geppetto', 'Ce matin même ! Elle a laissé quelque chose pour toi, là-haut, dans mon atelier. Je m\'appelle Geppetto : je fais des horloges… et des jouets.'],
+        ['geppetto', 'Monte, monte ! Mais attention où tu mets les pieds : c\'est un peu encombré.'],
       ],
-      pendant: [['antiquaire', 'Tu retournes au grenier ? La trappe est toujours ouverte. Fouille bien partout !']],
-      apres: [['antiquaire', 'Alors, ce drôle de message ? Moi, je n\'y comprends rien. Mais Loane avait l\'air très fière d\'elle.']],
+      pendant: [['geppetto', 'Tu retournes à l\'atelier ? Jiminy t\'attend là-haut.']],
+      apres: [['geppetto', 'Alors, Pinocchio t\'a parlé ? Ce petit bonhomme… il ne sait pas tenir sa langue. Ni son nez.']],
     },
-    // en arrivant au grenier : Georges file après une souris, puis le mot de Loane
+    // en arrivant dans l'atelier, puis la chute
     arrivee: [
-      'Le grenier de l\'antiquaire. Ça sent la poussière, le vieux bois… et les souvenirs.',
-      ['ismae', 'Waouh. Il y a de tout, ici.'],
+      'L\'atelier de Geppetto. Des dizaines d\'horloges font tic-tac en même temps, ça sent le bois, la colle et la cire.',
+      ['geppetto', 'Bienvenue dans mon atelier ! Fais comme chez toi… mais regarde où tu mets les pieds.'],
     ],
-    georgesFile: [
-      ['ismae', 'Georges ! Non ! Reviens !'],
-      ['ismae', '… Super. Il a disparu dans tout ce bazar.'],
+    chute: [
+      'Figaro, le chat de Geppetto, a poussé un canard en bois à roulettes… pile sous les pieds d\'Ismae.',
+      ['ismae', 'Aïe ! … Mon sac ! Tous mes souvenirs se sont envolés !'],
+      'Et Georges a filé derrière Figaro. Disparu.',
     ],
-    mot: [
-      'Un petit mot est épinglé à la poutre, juste au-dessus de la trappe. Cette écriture… c\'est celle de Loane.',
-      '« Ismae, cinq souvenirs de ton voyage se sont cachés dans ce grenier. Fouille partout pour les retrouver… et regarde bien leur dos. Bisous. L. »',
-      ['ismae', 'Cinq souvenirs… et un chat. C\'est parti !'],
+    geppettoChute: [['geppetto', 'Mamma mia ! Figaro ! Mille excuses, mon garçon… Ici, tout a une vie à soi. Tes souvenirs ont dû se cacher dans mes trésors.']],
+    jiminy: [
+      'Une petite boîte d\'allumettes s\'ouvre sur l\'établi.',
+      ['jiminy', 'Holà ! Pas de panique, mon garçon. Jiminy Cricket, conscience officielle de cet atelier, pour te servir.'],
+      ['jiminy', 'J\'ai tout vu : cinq souvenirs sont tombés dans cinq trésors de Geppetto. La grande horloge, le théâtre de marionnettes, le petit train, la boîte à musique et le tiroir à secret de l\'établi.'],
+      ['jiminy', 'Et ton chat s\'est fourré dans les chapeaux de l\'automate magicien. Les trésors de Geppetto ne rendent rien sans qu\'on les apprivoise : il faudra jouer avec chacun.'],
+      ['ismae', 'Alors on y va. Un par un.'],
+      ['jiminy', 'Je te suis. Va voir ce qui scintille !'],
     ],
-    deja: ['Tu as déjà fouillé ici.'],
-    vide: ['Il n\'y a plus rien ici.'],
-    rien: ['Rien d\'intéressant.'],
+    // les trésors : ce qu'on dit en arrivant devant (avant le mini-jeu), quand c'est fait, et une fois l'épreuve finie
+    postes: {
+      horloge: { intro: [['jiminy', 'Ton écharpe s\'est coincée dans la grande horloge à coucou. Son mécanisme est tout démonté !']], fait: ['La grande horloge sonne l\'heure. Le coucou salue Ismae d\'un petit cri.'], avant: ['La grande horloge à coucou, avec son cerf sculpté.'] },
+      theatre: { intro: [['jiminy', 'Le roi de bois a mis ta couronne sur sa tête. Il ne la rendra qu\'après un spectacle !']], fait: ['Le roi de bois a l\'air un peu vexé, sans sa couronne.'], avant: ['Le petit théâtre de marionnettes de Geppetto, et son roi lion.'] },
+      train: { intro: [['jiminy', 'Ton ticket est sur le wagon du petit train. Mais le circuit est en morceaux…']], fait: ['Le petit train fait le tour du village miniature. Tchou tchou !'], avant: ['Un petit train de bois, autour d\'un village miniature.'] },
+      boite: { intro: [['jiminy', 'Le Paris-Brest est tombé dans le tiroir secret de la boîte à musique. Elle ne l\'ouvre qu\'en musique !']], fait: ['La danseuse tourne, tourne, sur sa berceuse.'], avant: ['Une grande boîte à musique, et sa danseuse.'] },
+      tiroir: { intro: [['jiminy', 'Le pansement a glissé dans le tiroir à secret de l\'établi. Un casse-tête de Geppetto le garde !']], fait: ['Le tiroir à secret est ouvert. Il est vide.'], avant: ['L\'établi de Geppetto : un étau, des gouges, des copeaux, et une marionnette pas encore peinte.'] },
+      magicien: { intro: [['jiminy', 'Georges est caché sous l\'un des chapeaux de l\'automate. Mais ce magicien est un tricheur… ouvre l\'œil !']], fait: ['L\'automate soulève son chapeau. Il n\'y a plus de chat dessous.'], avant: ['Un automate magicien, ses trois chapeaux et sa baguette.'] },
+    },
+    // ce que disent les gens de l'atelier, avant / pendant / après la chasse
+    parler: {
+      geppetto: { avant: [['geppetto', 'Bienvenue !']], pendant: [['geppetto', 'Mes trésors sont un peu capricieux. Comme moi, dit Jiminy.']], apres: [['geppetto', 'Tu reviendras me voir ? Je t\'apprendrai à sculpter.']] },
+      jiminy: { avant: [['jiminy', 'Holà !']], pendant: [['jiminy', 'Courage ! Va voir ce qui scintille encore.']], apres: [['jiminy', 'Ce message… il faudra bien le traduire.']] },
+      pinocchio: { apres: [['pinocchio', 'Prêt pour le quiz ? Moi, je suis sûr que tu vas… Non. Je ne dis plus rien.']] },
+      marionnette: { avant: ['Une marionnette de petit garçon, assise tout en haut de l\'étagère. Elle a un chapeau jaune et un nez de bois.'], pendant: ['La marionnette, sur l\'étagère, a l\'air de te suivre des yeux.'], apres: ['L\'étagère est vide.'] },
+    },
+    figaro: ['Figaro te regarde, l\'air pas du tout désolé.'],
     symbole: 'Au dos : un symbole… dans une langue inconnue !',
     continuer: ['Touche l\'écran pour continuer', 'Espace pour continuer'],
     // les six trouvailles (le nom et le texte s'affichent en grand ; « trouve » : ce que dit Ismae ensuite)
@@ -849,60 +886,81 @@ const CONFIG = {
       echarpe: { nom: 'L\'écharpe de Jack', texte: 'L\'écharpe de Loane, prêtée à Jack Snow. Elle porte encore son parfum.',
         trouve: [['ismae', 'L\'écharpe de Jack Snow… Non : l\'écharpe de Loane.'], 'Ismae la respire un instant. Elle sent encore son parfum.'] },
       ticket: { nom: 'Le ticket de car pour Montaigu', texte: 'Un aller pour Montaigu, comme tous ceux pris pour venir voir Loane.',
-        trouve: [['ismae', 'Glissé entre deux étiquettes de voyage… Un ticket de car pour Montaigu.'], ['ismae', 'J\'en ai pris, des cars, pour venir la voir.']] },
-      chou: { nom: 'Le mini Paris-Brest', texte: 'Une couronne de pâte à choux et de crème pralinée : votre dessert du soir.',
-        trouve: [['ismae', 'Une boîte de pâtissier, au milieu des boîtes à chapeaux… Un mini Paris-Brest !'], ['ismae', 'Notre dessert du soir. Avec le caramel de Rémy, ce serait parfait.']] },
-      georges: { nom: 'Georges !', texte: 'Il était caché sous les draps… couvert de poussière, et très fier de lui.',
-        trouve: [['ismae', 'Georges ! Te voilà ! Tu m\'as fait peur, tu sais.'], 'Georges ronronne. Il a encore une toile d\'araignée sur l\'oreille.'] },
+        trouve: [['ismae', 'Un ticket de car pour Montaigu, tout froissé.'], ['ismae', 'J\'en ai pris, des cars, pour venir la voir.']] },
+      chou: { nom: 'Le mini Paris-Brest', texte: 'Une couronne de pâte à choux et de crème pralinée : le dessert d\'Anton Ego.',
+        trouve: [['ismae', 'Le mini Paris-Brest ! Intact. La boîte à musique l\'a bien gardé.'], ['ismae', 'Avec le caramel de Rémy, il serait parfait.']] },
+      georges: { nom: 'Georges !', texte: 'Il était sous le chapeau du magicien… et il a l\'air très fier de lui.',
+        trouve: [['ismae', 'Georges ! Te voilà ! Tu m\'as fait peur, tu sais.'], 'Georges ronronne. Figaro, de loin, fait semblant de ne pas le voir.'] },
     },
-    // ce qu'on trouve en fouillant le reste du bric-à-brac
-    fouilles: {
-      horloge: ['Une vieille horloge comtoise. Elle s\'est arrêtée à minuit pile. Comme dans un conte.'],
-      sapin: ['Un vieux sapin en plastique. Il lui reste trois boules… et beaucoup de poussière.'],
-      bureau: ['Dans les tiroirs du bureau : des lettres jaunies, des timbres et un vieux stylo-plume.'],
-      tableaux: ['Des tableaux de famille. Le monsieur moustachu a l\'air de te surveiller.'],
-      miroir: ['Dans le miroir : un garçon courageux… avec de la poussière sur le nez.'],
-      chaises: ['Des chaises empilées en équilibre. Mieux vaut ne pas trop y toucher.'],
-      luge: ['Une vieille luge en bois et une paire de skis. Elles en ont dévalé, des pentes.'],
-      drap: ['Tu soulèves le drap : un vieux fauteuil… et une araignée vexée.'],
-      cheval: ['Un cheval à bascule. Il grince : « hiii… hiii… ». Rien sous la selle.'],
-      globe: ['Un vieux globe. Il y a des pays dessus qui n\'existent même plus.'],
-      cage: ['Une cage à oiseau, vide. L\'oiseau s\'est envolé depuis longtemps.'],
-      mannequin: ['Un mannequin de couturière, plein d\'épingles. Rien dans les poches du gilet.'],
-      bibliotheque: ['Des livres reliés, des contes, un vieil atlas… Tu les feuillettes : rien entre les pages.'],
-      commode: ['Dans les tiroirs de la commode : des napperons, des boutons, une boîte de photos jaunies.'],
-      fauteuil: ['Tu fouilles sous les coussins du fauteuil : une pièce de dix centimes et beaucoup de miettes.'],
-      portemanteau: ['Dans les poches du vieux manteau : un mouchoir brodé et une bille bleue.'],
-      pommes: ['Une caisse de pommes. Elles sentent encore bon. Rien d\'autre dedans.'],
-      radio: ['Une vieille radio. Tu tournes le bouton : « … ce soir, il neige sur toute la Vendée… »'],
-      machine: ['Une machine à écrire. Sur la feuille, quelqu\'un a tapé : « azertyuiop ». Passionnant.'],
-      laine: ['Un panier de pelotes de laine. Un vrai piège à chat.'],
-      cartonA: ['Des vieux magazines. « Spécial Noël », il y a très, très longtemps.'],
-      gramophone: ['Tu tournes la manivelle du gramophone : une petite valse grésille. Rien d\'autre.'],
-      cartonB: ['Des chaussettes dépareillées. Des dizaines. Mais où sont passées les autres ?'],
-      berceau: ['Un ours en peluche dort dans le berceau. Chut… Il n\'a rien vu.'],
-      cartonNoel: ['Des guirlandes emmêlées. TRÈS emmêlées. Il faudrait la journée pour les démêler.'],
-      livres: ['Une pile de vieux livres. Des contes, surtout.'],
-      tapis: ['Tu déroules un peu le tapis : rien dedans, à part de la poussière. Atchoum !'],
-      jouets: ['Un tambour, un soldat de bois, des cubes… Pas ce que tu cherches.'],
-      poupees: ['Une maison de poupée. Tout est minuscule… même la poussière.'],
-    },
-    // le présentoir, au milieu du grenier ({n} : le nombre d'objets posés dessus)
-    presentoir: ['Une longue table, un chemin de velours et cinq petits coussins. On dirait qu\'elle attend quelque chose.', 'Le présentoir : {n} sur 5. Chaque souvenir a trouvé son coussin.'],
-    // les six retrouvés : la phrase, le traducteur, le quiz final
+    // les six retrouvés : la phrase, puis Pinocchio
     finale: {
-      debut: [['ismae', 'Les cinq souvenirs… et Georges ! Je les ai tous !'], 'Sur le présentoir, les objets se mettent à briller doucement.'],
+      debut: [['ismae', 'Les cinq souvenirs… et Georges ! Je les ai tous !'], ['jiminy', 'Pose-les sur l\'établi, mon garçon. Regarde : ils se mettent à briller.']],
       legende: 'Une phrase entière… dans une langue que personne ne connaît.',
-      apres: [
-        ['ismae', 'C\'est une phrase… Mais dans quelle langue ?!'],
-        ['ismae', 'Je ne connais aucune de ces lettres. Il me faudrait… un traducteur.'],
-        'Sous le présentoir, une petite carte, de la même écriture que le mot de l\'entrée :',
-        '« Le traducteur ne se gagne qu\'en répondant à des questions… sur moi. Prêt ? L. »',
-        ['ismae', 'Des questions sur Loane ? Ça, c\'est ma matière préférée.'],
-      ],
+      apres: [['ismae', 'C\'est une phrase… Mais dans quelle langue ?!'], ['jiminy', 'Aucune idée. Et pourtant, je connais beaucoup de langues. Même le grillon.'], 'Sur l\'étagère, la marionnette au chapeau jaune s\'éclaire d\'une lumière bleue…'],
     },
-    relire: [['ismae', 'Ce message… Il me faut ce traducteur.']],
-    suite: { haut: 'Dernière étape', titre: 'LE QUIZ FINAL', lieu: 'Le traducteur', texte: 'Pour traduire le message, il faut le traducteur… et il ne s\'obtient qu\'en répondant à des questions sur Loane. Le quiz final arrive bientôt !', bouton: 'À suivre…' },
+    // la révélation : Pinocchio s'anime (son nez s'allonge quand il ment)
+    pinocchio: {
+      debut: [
+        ['pinocchio', 'Hé ! Hé, toi ! Je suis un vrai petit garçon ! Enfin… presque. Je m\'appelle Pinocchio.'],
+        ['pinocchio', 'Bravo pour les souvenirs. Mais attention : le vrai boss final n\'est pas encore vaincu.'],
+        ['ismae', 'Un boss final ? Qui ça ?'],
+        ['pinocchio', 'C\'est LOANE !'],
+        ['pinocchio', 'Elle seule peut traduire ce message. Mais elle ne le fera que si tu réponds à SES questions… sur elle.'],
+        ['ismae', 'Des questions sur Loane ? Ça, c\'est ma matière préférée.'],
+        ['pinocchio', 'Oh, toi, je suis sûr que tu vas gagner FACILEMENT !'],
+      ],
+      nez: ['Le nez de Pinocchio s\'allonge d\'un coup. Une petite feuille pousse au bout.'],
+      fin: [['pinocchio', '… Bon. Peut-être pas si facilement.'], ['jiminy', 'Ah, ce garçon ! Allez, Ismae. La boss finale t\'attend.']],
+    },
+    relire: [['ismae', 'Ce message… La boss finale me le traduira.']],
+    suite: { haut: 'Dernière étape', titre: 'LE QUIZ FINAL', lieu: 'La boss finale : Loane', texte: 'Pour traduire le message, il faut affronter la boss finale : Loane. Elle ne le traduira que si tu réponds à ses questions… sur elle. Le quiz final arrive bientôt !', bouton: 'À suivre…' },
+    // les mini-jeux de l'atelier (jeux-atelier.js) : titres, aides [au doigt, à la souris], ce que dit Jiminy
+    jeux: {
+      retour: 'RETOUR', bravo: ['Bravo !', 'Bien joué !', 'Magnifique !'],
+      horloge: {
+        titre: 'La grande horloge', plateau: 'ROUES',
+        aide: ['Glisse les roues sur les axes · tourne la manivelle avec le doigt', 'Glisse les roues sur les axes · tourne la manivelle à la souris'],
+        debut: 'Relie la manivelle (à gauche) à la roue de la porte du coucou (à droite). Et retiens bien : la manivelle ne tourne que dans un sens !',
+        relie: 'Ça engrène jusqu\'à la porte ! Tourne la manivelle pour voir…', manque: 'La porte du coucou ne bouge pas : il manque des roues entre les deux.',
+        sens: 'La roue de la porte tourne à l\'envers ! Il faut une roue de plus… ou de moins.', coince: 'Ça coince ! Des roues se bloquent les unes les autres.',
+        chevauche: 'Trop grosse pour cet axe : elle frotte contre une autre roue.', gagne: 'Coucou ! Et voilà ton écharpe autour de son cou.',
+      },
+      theatre: {
+        titre: 'Le théâtre de marionnettes', membres: ['BRAS G', 'BRAS D', 'JAMBE G', 'JAMBE D'],
+        aide: ['Refais la danse en touchant les poignées', 'Refais la danse en cliquant sur les poignées'], regarde: ['Regarde bien la danse…', 'Regarde bien la danse…'],
+        debut: 'Le roi va danser. Chaque fil a sa note : écoute et regarde bien, puis refais la même danse avec les poignées.',
+        erreur: 'Oups ! Il s\'est emmêlé dans ses fils. On reprend la figure.', manche: ['Bravo ! Une figure plus longue, maintenant.', 'Le roi est ravi. Encore une !', 'Dernière figure : la plus difficile !'],
+        gagne: 'Le roi salue… et te lance ta couronne !',
+      },
+      train: {
+        titre: 'Le petit train', siffler: 'SIFFLER',
+        aide: ['Touche les rails pour les tourner · puis SIFFLER', 'Clique sur les rails pour les tourner · puis SIFFLER'],
+        debut: 'Relie la gare (à gauche) au tunnel (à droite), en passant par la petite gare du village. Puis siffle !',
+        deraille: 'Déraillé ! Le circuit est coupé quelque part.', gare: 'Il est passé à côté de la petite gare du village ! Il faut y passer.',
+        niveau: 'Un deuxième circuit, plus grand !', gagne: 'Tchou tchou ! Et voilà ton ticket.',
+      },
+      boite: {
+        titre: 'La boîte à musique', touches: ['GRAVE', 'MOYEN', 'AIGU'],
+        aideCle: ['Remonte la clé : tourne le doigt autour', 'Remonte la clé : tourne la souris autour'], aide: ['Touche la bonne touche quand le picot passe le peigne', 'Clique la bonne touche quand le picot passe le peigne'],
+        debut: 'Remonte la clé, puis joue la berceuse : chaque picot qui passe le peigne, c\'est une note. Grave, moyen ou aigu !',
+        stop: 'La musique s\'est arrêtée… Remonte la clé, on recommence.', rate: 'Seulement {n} notes sur {t}. La danseuse veut une vraie berceuse ! On recommence.',
+        gagne: 'La danseuse tourne… et le tiroir secret s\'ouvre !',
+      },
+      tiroir: {
+        titre: 'Le tiroir à secret', remettre: 'RECOMMENCER', bouton: 'UN INDICE', coups: 'COUPS :',
+        aide: ['Fais glisser les blocs pour sortir la clé dorée à droite', 'Fais glisser les blocs pour sortir la clé dorée à droite'],
+        debut: 'Un casse-tête de Geppetto ! Chaque bloc ne glisse que dans son sens. Libère le chemin de la clé dorée jusqu\'à la fente, à droite.',
+        indice: 'Regarde le bloc qui clignote : c\'est lui qu\'il faut bouger.', cale: 'Tu peux demander un indice, tu sais. Même les grands menuisiers en demandent.',
+        gagne: 'Clic ! Le tiroir s\'ouvre.',
+      },
+      magicien: {
+        titre: 'L\'automate magicien',
+        aideCle: ['Touche trois fois la clé pour remonter l\'automate', 'Clique trois fois sur la clé pour remonter l\'automate'], regarde: ['Suis bien le bon chapeau…', 'Suis bien le bon chapeau…'], aide: ['Touche le chapeau où se cache Georges', 'Clique sur le chapeau où se cache Georges'],
+        debut: 'Remonte l\'automate. Il va montrer où est Georges, puis mélanger ses chapeaux. Ne le quitte pas des yeux !',
+        figaro: 'Raté : c\'est Figaro ! Il se moque de toi. On recommence.', manche: ['Bien vu ! Il va plus vite, maintenant.', 'Encore ! Attention : quatre chapeaux.'],
+        gagne: 'Georges ! Le voilà !',
+      },
+    },
   },
 
   textes: {
@@ -1044,7 +1102,23 @@ const CONFIG = {
     fromagerieMontaigu: ['La fromagerie. Même à travers la vitre, ça sent très fort. Georges adore.'],
     cafeMontaigu: ['Le café d\'en face. Des gens rient au chaud derrière la vitre embuée.'],
     patisserieMontaigu: ['La pâtisserie : des macarons, des choux, des éclairs… et une affiche « Plus de caramel au beurre salé ! Désolés ! ».'],
-    antiquaireMontaigu: ['Un antiquaire. Dans la vitrine, une vieille horloge, un gramophone et un chapeau melon.'],
+    antiquaireMontaigu: ['La boutique de Geppetto, horloger et fabricant de jouets. Dans la vitrine : des coucous, des pantins, un cheval à bascule.'],
+    // l'atelier de Geppetto (épreuve 6)
+    fenetreAtelier: ['La fenêtre donne sur les toits enneigés de Montaigu. Sur le rebord, un petit sapin et une bougie.'],
+    outilsAtelier: ['Le panneau des outils : scies, marteaux, ciseaux à bois, rabot, équerre. Chacun à sa place, dessiné à la craie.'],
+    jouetsAtelier: ['Des étagères pleines de jouets : chevaux, soldats, bateaux, toupies, poupées. Tous en bois, tous peints à la main.'],
+    poeleAtelier: ['Le vieux poêle en fonte ronronne. La bouilloire siffle doucement.'],
+    fauteuilAtelier: ['Le fauteuil à bascule de Geppetto, et son plaid tricoté.'],
+    litFigaro: ['Le petit lit de Figaro. Un coussin rose, des poils noirs et blancs partout.'],
+    comtoise: ['Une grande horloge comtoise. Son balancier doré fait tic… tac… tic… tac…'],
+    cleo: ['Cléo, la poissonne rouge, fait des bulles. Elle a l\'air de bien s\'entendre avec Georges. Enfin, de loin.'],
+    chevalBascule: ['Un grand cheval à bascule pommelé, à la crinière de laine.'],
+    tissus: ['Des rouleaux de tissu de toutes les couleurs, pour habiller les marionnettes.'],
+    peintures: ['Des pots de peinture et leurs pinceaux. Il reste du rouge sur le nez d\'un pantin.'],
+    caisseJouets: ['Une caisse pleine de jouets à réparer.'],
+    armoireAtelier: ['L\'armoire de l\'horloger : trente petits tiroirs. Rouages, ressorts, aiguilles, clochettes… et un tiroir marqué « nez de rechange ».'],
+    treteaux: ['Une planche de pin sur deux tréteaux, et la scie encore plantée dedans. Ça sent la sciure fraîche.'],
+    maisonPoupee: ['Une maison de poupée, avec de minuscules meubles. Il y a même une horloge à coucou grande comme un ongle.'],
     atelierMontaigu: ['Un atelier de peinture. Des tableaux de Montaigu sous la neige sèchent sur des chevalets.'],
     mairieMontaigu: ['La mairie, avec son drapeau et ses fenêtres illuminées.'],
     presseMontaigu: ['La maison de la presse. Un gros titre : « Noël à Montaigu : un dîner exceptionnel ce soir chez Gusteau ».'],
@@ -1092,8 +1166,8 @@ Object.assign(CONFIG.personnages, {
   ego: { nom: 'Anton Ego', couleur: '#b8a0c8', bip: 190 }, clienteResto: { nom: 'Une cliente', couleur: '#e7a0c8' }, clientResto: { nom: 'Un client', couleur: '#a8c0e0', bip: 300 },
   mamie: { nom: 'Mamie Jeannette', couleur: '#d8b0e0', bip: 700 }, vendeuse: { nom: 'La marchande', couleur: '#9ad0a0' }, petitGarcon: { nom: 'Un petit garçon', couleur: '#f2c230', bip: 900 },
   facteur: { nom: 'Le facteur', couleur: '#e8c840', bip: 380 }, monsieur: { nom: 'Un monsieur', couleur: '#c8b8a0', bip: 260 }, dameChien: { nom: 'Une dame', couleur: '#f0a080' },
-  // le grenier de l'antiquaire (épreuve 6)
-  antiquaire: { nom: 'L\'antiquaire', couleur: '#d8b878', bip: 340 },
+  // l'atelier de Geppetto (épreuve 6)
+  geppetto: { nom: 'Geppetto', couleur: '#e8c890', bip: 300 }, jiminy: { nom: 'Jiminy Cricket', couleur: '#9ad05a', bip: 1600 }, pinocchio: { nom: 'Pinocchio', couleur: '#f8e070', bip: 820 },
   dameResto: { nom: 'Madame Duval', couleur: '#8ad0a0' }, enfantResto: { nom: 'Lou', couleur: '#ff9a9a', bip: 980 }, papiResto: { nom: 'Monsieur Maurice', couleur: '#c8c0b0', bip: 240 },
   pianiste: { nom: 'Le pianiste', couleur: '#b0b0c8', bip: 360 }, mustafa: { nom: 'Mustafa', couleur: '#e8c890', bip: 280 },
   horst: { nom: 'Horst', couleur: '#d0d8e8', bip: 220 }, lalo: { nom: 'Lalo', couleur: '#a8d8f0', bip: 520 }, larousse: { nom: 'Larousse', couleur: '#e8b890', bip: 330 }, commis: { nom: 'Le commis', couleur: '#f0b070', bip: 760 },

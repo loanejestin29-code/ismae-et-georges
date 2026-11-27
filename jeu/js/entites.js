@@ -39,6 +39,19 @@ const Entites = (() => {
   function ismaeTablier() {
     return SPR.ismaeTablier || (SPR.ismaeTablier = Sprites.person(Object.assign({}, CONFIG.ismae, { tablier: CONFIG.tom.tablier, rayures: CONFIG.tom.rayures })));
   }
+  // Ismae en tablier blanc de serveur (épreuve 5, prêté par Linguini)
+  function ismaeServeur() {
+    return SPR.ismaeServeur || (SPR.ismaeServeur = Sprites.person(Object.assign({}, CONFIG.ismae, { tablier: '#f6f4ee', rayures: '#dcd8ce' })));
+  }
+  // l'assiette sous cloche qu'Ismae porte à deux mains
+  function cloche() {
+    if (SPR.cloche) return SPR.cloche;
+    const c = PX.canvas(13, 9), P = PX.painter(c);
+    P.ellipse(6, 7, 6, 1, '#d8d4cc'); P.hline(1, 7, 11, '#ffffff');
+    P.ellipse(6, 5, 5, 4, '#a0a6b4'); P.ellipse(6, 5, 4, 3, '#d4d8e2'); P.px(4, 3, '#ffffff'); P.px(3, 4, '#ffffff'); P.rect(1, 6, 11, 1, '#7c8290');
+    P.rect(5, 0, 3, 2, '#7c8290'); P.px(6, 0, '#e6e9f0');
+    return (SPR.cloche = PX.outline(c, '#1d1626'));
+  }
   function chat(name) { return SPR.chats[name] || (SPR.chats[name] = Sprites.cat(name)); }
   function chaton(name) { return SPR.chatons[name] || (SPR.chatons[name] = Sprites.chaton(name)); }
 
@@ -139,11 +152,19 @@ const Entites = (() => {
     get sortY() { return this.y; }
     draw(g) {
       if (this.visible === false) return; // (dans le bus, par exemple)
-      const set = (this.tenue === 'tablier' ? ismaeTablier() : SPR.ismae)[this.dir];
+      const set = (this.tenue === 'tablier' ? ismaeTablier() : this.tenue === 'serveur' ? ismaeServeur() : SPR.ismae)[this.dir];
       const img = this.moving ? set.walk[Math.floor(this.anim) % 4] : this.blink ? set.blink : set.idle;
       const dy = hauteurSaut(this.saut);
       ombre(g, this.x, this.y, 6);
+      // l'assiette sous cloche, tenue devant lui (derrière lui quand il s'éloigne)
+      const assiette = (devant) => {
+        if (this.porte !== 'cloche' || (this.dir === 'up') === devant) return;
+        const ox = this.dir === 'left' ? -6 : this.dir === 'right' ? 6 : 0, rebond = this.moving && Math.floor(this.anim) % 2 ? 1 : 0;
+        poser(g, cloche(), this.x + ox, this.y - 9 + dy - rebond - (this.dir === 'up' ? 4 : 0));
+      };
+      assiette(false);
       poser(g, img, this.x, this.y + dy);
+      assiette(true);
       // le couteau monte et descend sur la planche (de profil uniquement)
       if (this.couteau > 0 && (this.dir === 'left' || this.dir === 'right')) {
         const s = this.dir === 'left' ? -1 : 1, lame = s < 0 ? SPR.couteauG : SPR.couteau;

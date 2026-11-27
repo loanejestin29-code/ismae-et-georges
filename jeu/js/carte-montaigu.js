@@ -14,7 +14,7 @@
 //    y 196-222  le trottoir nord, ses bornes et ses lanternes
 //    y 222-300  la rue pavée : le car s'arrête à l'ouest ; à l'est, les chalets, le manège,
 //               puis la rue barrée
-//    (après le caramel, l'antiquaire attend Ismae devant sa boutique, rangée sud : épreuve 6, le grenier)
+//    (après le caramel, Geppetto attend Ismae devant sa boutique, rangée sud : épreuve 6, son atelier)
 //    y 300-330  le trottoir sud (l'abribus, les réverbères et leurs guirlandes)
 //    y 330-452  la rangée sud, dont on voit les façades plus bas
 // =====================================================================
@@ -196,9 +196,9 @@ Jeu.enregistrerCarte('montaigu', () => {
   // Linguini, qui vient chercher Ismae à la descente du car puis rentre l'attendre au restaurant (bus.js)
   C.linguini = new Entites.Perso({ id: 'linguini', cfg: P5.linguini, x: porteResto, y: NORD + 14, dir: 'down', visible: false, vitesse: 110, dialogue: (J) => EpreuveCaramel.repliques('linguiniRue', J) });
   C.pnj.push(C.linguini);
-  // l'antiquaire, qui attend Ismae dans la rue, juste en face du restaurant, après le caramel ; il le fait monter
-  // au grenier (epreuve-chasse.js)
-  C.antiquaire = new Entites.Perso({ id: 'antiquaire', cfg: CONFIG.chasse.antiquaireCfg, x: ANTIQUAIRE + 16, y: RUE2 - 26, dir: 'down', visible: false, dialogue: (J) => Chasse.antiquaire(J) });
+  // Geppetto (l'horloger de la boutique à l'horloge), qui attend Ismae dans la rue, juste en face du restaurant,
+  // après le caramel ; il le fait monter à son atelier (epreuve-chasse.js)
+  C.antiquaire = new Entites.Perso({ id: 'geppetto', cfg: CONFIG.chasse.geppettoCfg, x: ANTIQUAIRE + 16, y: RUE2 - 26, dir: 'down', visible: false, dialogue: (J) => Chasse.antiquaire(J) });
   C.pnj.push(C.antiquaire);
   C.arrivees.antiquaire = { x: ANTIQUAIRE - 8, y: TROT2 - 14, dir: 'up' };
 

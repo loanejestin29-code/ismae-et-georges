@@ -41,22 +41,8 @@ Jeu.enregistrerCarte('restaurant', () => {
   }
   P.dither(0, FOND, W, 12, '#1a0a06', 9); P.dither(0, FOND + 12, W, 10, '#1a0a06', 4);
   P.dither(0, FOND, 16, H - FOND, '#1a0a06', 6); P.dither(W - 16, FOND, 16, H - FOND, '#1a0a06', 6);
-  // ---- le grand tapis d'Orient au milieu, et le chemin de l'entrée
-  const tapis = (x, y, w, h) => {
-    P.rect(x - 2, y, w + 4, h, '#efe6d0'); for (let xx = x - 2; xx < x + w + 2; xx += 2) { P.vline(xx, y - 3, 3, '#e0d4b8'); P.vline(xx, y + h, 3, '#e0d4b8'); }
-    P.rect(x, y, w, h, '#22183a'); P.rect(x + 3, y + 3, w - 6, h - 6, OR[2]); P.rect(x + 5, y + 5, w - 10, h - 10, '#22183a');
-    for (let xx = x + 9; xx < x + w - 6; xx += 8) for (const yy of [y + 8, y + h - 9]) { P.px(xx, yy - 1, OR[3]); P.hline(xx - 1, yy, 3, V[4]); P.px(xx, yy + 1, OR[3]); }
-    for (let yy = y + 12; yy < y + h - 8; yy += 8) for (const xx of [x + 8, x + w - 9]) { P.px(xx, yy - 1, OR[3]); P.hline(xx - 1, yy, 3, V[4]); P.px(xx, yy + 1, OR[3]); }
-    P.rect(x + 12, y + 12, w - 24, h - 24, V[2]); P.rect(x + 13, y + 13, w - 26, 1, OR[1]); P.rect(x + 13, y + h - 14, w - 26, 1, OR[1]);
-    for (let yy = y + 16; yy < y + h - 16; yy += 6) for (let xx = x + 16 + ((yy / 6) % 2) * 6; xx < x + w - 16; xx += 12) { P.px(xx, yy, V[4]); P.px(xx - 1, yy + 1, V[1]); P.px(xx + 1, yy + 1, V[1]); }
-    const cx = x + w / 2, cy = y + h / 2;
-    P.ellipse(cx, cy, 34, 16, '#22183a'); P.ellipse(cx, cy, 31, 14, OR[2]); P.ellipse(cx, cy, 28, 12, V[3]); P.ellipse(cx, cy, 16, 7, '#22183a'); P.ellipse(cx, cy, 9, 4, OR[3]); P.ellipse(cx, cy, 4, 2, V[4]);
-    P.dither(x, y, w, h, '#000000', 2);
-  };
-  tapis(150, 158, 276, 136);
-  P.rect(262, 294, 52, H - 294, V[2]); P.vline(263, 294, H - 294, OR[2]); P.vline(312, 294, H - 294, OR[2]); P.dither(262, 294, 52, H - 294, V[1], 4);
   // le seuil de l'entrée : damier de marbre noir et blanc, paillasson, porte vitrée
-  for (let y = H - 22, j = 0; y < H; y += 6, j++) for (let x = 232 + (j % 2) * 6, k = 0; x < 344; x += 6, k++) if (x < 262 || x > 312) P.rect(x, y, 6, 6, k % 2 ? '#e8e4dc' : '#2a2430');
+  for (let y = H - 22, j = 0; y < H; y += 6, j++) for (let x = 232 + (j % 2) * 6, k = 0; x < 344; x += 6, k++) P.rect(x, y, 6, 6, k % 2 ? '#e8e4dc' : '#2a2430');
   P.rect(266, H - 12, 44, 8, '#4a2a1a'); P.dither(266, H - 12, 44, 8, '#6a3a24', 6); P.rect(258, H - 3, 60, 3, '#120a0c');
 
   // ---- le mur du fond : corniche, papier peint, cimaise, lambris
@@ -83,8 +69,9 @@ Jeu.enregistrerCarte('restaurant', () => {
   P.rect(0, FOND, 6, H - FOND, N[1]); P.rect(W - 6, FOND, 6, H - FOND, N[1]); P.vline(5, FOND, H - FOND, N[3]); P.vline(W - 6, FOND, H - FOND, N[3]);
   C.solide(0, 0, W, FOND + 4); C.solide(0, 0, 8, H); C.solide(W - 8, 0, 8, H);
   C.porte(504, FOND - 2, 36, 14, 'cuisine', 'entree', 'up');
+  C.portes[C.portes.length - 1].condition = () => EpreuveCaramel.cuisineOuverte();
   C.arrivees.devantCuisine = { x: 522, y: FOND + 16, dir: 'down' };
-  C.zone(502, FOND, 40, 10, 'portesCuisine');
+  C.zone(502, FOND, 40, 10, null, { dialogue: () => EpreuveCaramel.portesCuisine() });
 
   // ---- la cheminée, son feu, la pendule
   const ch = poser(D.cheminee(), 56, FOND + 4, { solide: [-40, -8, 80, 8], rayonFlamme: 14 });
@@ -142,8 +129,13 @@ Jeu.enregistrerCarte('restaurant', () => {
 
   // ---- les clients
   const P5 = CONFIG.caramel.persos;
-  const assis = (id, x, y, dir = 'down') => { const p = new Entites.Perso({ id, cfg: P5[id], x, y, dir, fixe: true, dialogue: (J) => EpreuveCaramel.repliques(id, J) }); p.zone = () => ({ x: x - 12, y: y + 6, w: 24, h: 18, dialogue: p.dialogue }); C.pnj.push(p); return p; };
-  assis('ego', 290, 170);
+  const assis = (id, x, y, dir = 'down') => { const p = new Entites.Perso({ id, cfg: P5[id], x, y, dir, fixe: true, dialogue: (J) => EpreuveCaramel.repliques(id, J) }); p.zone = () => ({ x: x - 14, y: y + 6, w: 28, h: 30, dialogue: p.dialogue }); C.pnj.push(p); return p; };
+  C.ego = assis('ego', 290, 170);
+  // le dessert d'Ego, posé devant lui (quand Ismae le lui a apporté)
+  C.dynamiques.push({ sortY: 190.5, draw(g) { if (Q.caramel === 'deguste' || Q.caramel === 'gagne') Service.assiette(g, 290, 176); } });
+  // Rémy, qui sort de la cuisine pour la fin (debout sur la table d'Ego)
+  C.remy = new Resto.Remy({ x: 304, y: 191, h: 17, visible: false });
+  C.pnj.push(C.remy);
   assis('clienteResto', 138, FOND + 22); assis('clientResto', 178, FOND + 22);
   assis('dameResto', 101, 176); assis('enfantResto', 119, 176);
   assis('papiResto', 432, 178);

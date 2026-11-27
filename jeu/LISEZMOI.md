@@ -1,4 +1,4 @@
-# Juste un indice… — la rue des chats, le Carrefour, Sherwood, Arendelle, la route de Montaigu, le grenier
+# Juste un indice… — la rue des chats, le Carrefour, Sherwood, Arendelle, la route de Montaigu, l'atelier de Geppetto
 
 Petit jeu d'aventure en pixel art, vue de dessus en trois quarts, à jouer sur iPhone, à
 l'horizontale. Tout le décor, les personnages et la musique sont générés par le code : aucune
@@ -185,7 +185,7 @@ image ni aucun son externe.
   tour carrée, sa galerie à balustrade, son horloge, ses portes rouges), le restaurant du chef Gusteau,
   la librairie Les Trois Mondes, le bar-tabac et sa carotte rouge, l'office de tourisme, la fromagerie.
   Au sud (on voit leurs façades plus bas) : la pâtisserie, la maison de la presse, le fleuriste, la
-  mairie et son drapeau, l'antiquaire, l'atelier de peinture, un café. Pour « Noël à Montaigu », le
+  mairie et son drapeau, la boutique de Geppetto (horloges et jouets), l'atelier de peinture, un café. Pour « Noël à Montaigu », le
   haut de la rue est fermé aux voitures : chalets (chocolat chaud, marrons, crêpes) et manège de
   chevaux de bois ; tout au bout, la rue est barrée : la sixième épreuve viendra plus tard. L'abribus
   et le panneau MONTAIGU à l'ouest, des réverbères et leurs guirlandes. Une musique de Noël originale.
@@ -196,14 +196,14 @@ image ni aucun son externe.
 - **Le restaurant du chef Gusteau** (dans la rue, à côté de l'église ; Linguini attend devant) :
   devanture bleu nuit et lettres dorées, vitrines aux chandelles. Dedans, une grande salle à la
   lueur des bougies (`js/decor-resto.js`, `js/carte-restaurant.js`) : parquet à chevrons usé au
-  milieu, grand tapis d'Orient, papier peint bordeaux et doré, pilastres de noyer, miroirs dorés,
+  milieu, damier de marbre à l'entrée, papier peint bordeaux et doré, pilastres de noyer, miroirs dorés,
   deux lustres de cristal, appliques, la cheminée de marbre (feu animé, guirlande, chaussettes,
   pendule), le portrait de Gusteau et ses cinq étoiles, le bar en zinc (bouteilles devant un
   miroir, caisse enregistreuse, percolateur qui fume, tabourets), le chariot des desserts (le
   Paris-Brest y apparaît après l'épreuve), le piano à queue et son pianiste (des notes s'envolent),
   la banquette de velours, six tables nappées jusqu'au sol (chandelles, couverts, roses, vin), le
   sapin et ses cadeaux, le pupitre du maître d'hôtel, le portemanteau, deux palmiers, l'ardoise du
-  menu. Anton Ego attend son dessert, Lou et sa maman, Monsieur Maurice, un couple sur la
+  menu. Anton Ego attend son dessert à la table 5, Lou et sa maman, Monsieur Maurice, un couple sur la
   banquette, Mustafa le maître d'hôtel, le pianiste ; Linguini fait le tour de la salle en patins.
 - **La cuisine** : tomettes, faïence blanche et frise bleue, la grande hotte « GUSTEAU » et ses
   casseroles de cuivre, le piano de cuisson (six feux animés, bouillons, vapeur, fours qui
@@ -213,88 +213,110 @@ image ni aucun son externe.
   marbre de la pâtisserie (le poste de Rémy) et, au premier plan, le passe et ses lampes
   chauffantes. Colette coupe ses légumes, Horst touille sa sauce, Lalo fait la vaisselle, Larousse
   dresse les assiettes, un commis fait la navette.
-- **La rencontre** : Rémy explique que ce soir, au dessert, c'est Paris-Brest au caramel au beurre
-  salé, que son pâtissier a la grippe et que Linguini a fait le caramel avec du beurre doux ; une
-  certaine Loane lui a parlé du dernier caramel d'Ismae… « un morceau de charbon ».
-- **Le mini-jeu : le service de Noël** (`js/service.js`, façon « Papa's Pizzeria ») : trois clients
-  l'un après l'autre, de plus en plus exigeants : Lou (6 ans), Monsieur Maurice, puis Anton Ego.
-  Chacun commande un Paris-Brest avec ses manies (couleur du caramel, crème, nombre de rosaces,
-  nappage, garnitures, « pas de sucre glace ! »…) ; chaque client a deux commandes possibles.
-  Cinq postes en bas de l'écran, on passe librement de l'un à l'autre (le four et le caramel
-  continuent de cuire pendant qu'on est ailleurs : les onglets clignotent quand il faut y aller) :
-  1. *Commande* : le client, à sa table, dicte sa commande ; le ticket s'écrit, puis reste affiché en
-     haut à droite. Plus tard, Linguini lui apporte le dessert en patins, il goûte et réagit.
+- **En salle** : Linguini, terrifié, confie son tablier de serveur et son carnet à Ismae : un seul
+  client attend encore son dessert, **Anton Ego**. La porte de la cuisine reste fermée tant que la
+  commande n'est pas prise. Ego dicte son Paris-Brest au caramel au beurre salé, avec toutes ses
+  exigences (deux commandes possibles, tirées au hasard) ; Ismae la note lui-même sur le carnet :
+  couleur du caramel, crème, nombre de rosaces, nappage, sel, noisettes, et amandes / sucre glace /
+  pralin (« oui », « non » ou « sans » : Ego précise ce qu'il ne veut surtout pas). Le bouton
+  FAIRE RÉPÉTER lui fait redire sa commande (il soupire, et ça compte un peu dans la note) ;
+  C'EST NOTÉ valide le carnet.
+- **La rencontre** : en cuisine, Rémy saute sur l'îlot de pâtisserie, explique que son pâtissier a
+  la grippe et que Linguini a fait le caramel avec du beurre doux ; une certaine Loane lui a parlé
+  du dernier caramel d'Ismae… « un morceau de charbon ». Il va l'aider.
+- **Le mini-jeu : le Paris-Brest d'Anton Ego** (`js/service.js`). Le ticket affiché en haut est celui
+  qu'Ismae a écrit (une erreur de notation se paiera à la dégustation). Quatre postes en bas de
+  l'écran, on passe librement de l'un à l'autre (le four et le caramel continuent de cuire pendant
+  qu'on est ailleurs : les onglets clignotent quand il faut y aller) :
+  1. *Four* : tracer la couronne de pâte à choux en suivant le cercle, glisser la plaque dans le
+     four, la sortir quand elle est dorée (jamais trop tôt : les choux retombent ; trop tard, ils
+     brûlent).
   2. *Caramel* : glisser le sac de sucre dans la casserole de cuivre, choisir le feu (éteint, doux,
      moyen, vif), remuer en rond (sinon des points noirs apparaissent) ; quand la jauge de couleur
      est dans le vert du ticket (blond, ambré ou brun), glisser le beurre demi-sel ; remuer pour
      calmer la mousse (sinon ça déborde) ; maintenir le pichet de crème jusqu'au trait vert (trop
      tôt, ça éclabousse) ; une ou deux pincées de fleur de sel ; « retirer du feu ». Trop cuit, il
      brûle : on recommence.
-  3. *Four* : tracer la couronne de pâte à choux en suivant le cercle, glisser la plaque dans le
-     four, la sortir quand elle est dorée (jamais trop tôt : les choux retombent ; trop tard, ils
-     brûlent).
-  4. *Garnir* : couper la couronne en deux d'un trait, prendre la crème du ticket (praliné,
-     caramel ou vanille), pocher chaque rosace (elle grossit tant qu'on maintient : relâcher quand
-     le cercle devient vert), puis reposer le chapeau dessus.
-  5. *Dresser* : napper de caramel avec la cuillère (« un filet » ou « bien nappé »), puis les
-     garnitures demandées : amandes et pralin (on secoue le bocal), noisettes une à une, sucre glace
-     au tamis… et « SERVIR ! ».
-  La note du client mêle l'attente, le caramel, les choux, le montage et le dressage (en étoiles,
-  avec un pourboire). En dessous de sa note minimale (45 pour Lou, 50 pour Monsieur Maurice, 65
-  pour Anton Ego), le client renvoie son assiette et on la refait. Rémy, en bas à gauche, donne des
-  conseils au premier client et réagit à tout. Les réglages sont `REGLAGES`, en haut de
-  `js/service.js` ; les textes dans `config.js` → `caramel.service`.
-- **La victoire** : « Trois Paris-Brest, trois clients ravis ! », Linguini raconte qu'Anton Ego a
-  souri, puis « ÉPREUVE 5/6 TERMINÉE ! — CINQUIÈME INDICE OBTENU ! ». Ismae peut ensuite ressortir
-  et se promener dans Montaigu (les habitants et les gens du restaurant ont de nouvelles répliques).
-- **La suite** : un écran annonce l'épreuve 6 : l'antiquaire attend Ismae dans la rue, juste en face
-  du restaurant (une flèche le montre quand il sort de l'écran).
+  3. *Garnir* : couper la couronne en deux d'un trait, prendre la bonne crème (praliné, caramel ou
+     vanille), pocher chaque rosace (elle grossit tant qu'on maintient : relâcher quand le cercle
+     devient vert), puis reposer le chapeau dessus.
+  4. *Dresser* : napper de caramel avec la cuillère (« un filet » ou « bien nappé »), puis les
+     garnitures : amandes et pralin (on secoue le bocal), noisettes une à une, sucre glace au
+     tamis… et « SERVIR ! ».
+  Rémy, en bas à gauche, donne ses conseils la première fois et réagit à tout.
+- **Le service** : Ismae porte lui-même l'assiette sous cloche jusqu'à la table 5 (une flèche montre
+  le chemin). Ego goûte, puis sa carte de notes s'affiche, en étoiles : la commande (bien notée ?
+  combien de « répétez » ?), le caramel, les choux, le montage, le dressage, et le total. Il juge
+  d'après ce qu'il a *vraiment* demandé. En dessous de 60, il renvoie l'assiette (bouton ON LE
+  REFAIT) : retour en cuisine, Rémy remotive Ismae et on recommence. Les réglages sont `REGLAGES`,
+  en haut de `js/service.js` (dont les poids de la note et le seuil) ; les textes dans `config.js`
+  → `caramel` (`commande`, `service`, `table`, `victoire`…).
+- **La victoire** : Ego donne son verdict, Rémy se montre sur la table, la salle applaudit (des
+  cœurs s'envolent), Linguini accourt, puis « ÉPREUVE 5/6 TERMINÉE ! — CINQUIÈME INDICE OBTENU ! ».
+  Ismae peut ensuite ressortir et se promener dans Montaigu (les habitants et les gens du
+  restaurant ont de nouvelles répliques).
+- **La suite** : un écran annonce l'épreuve 6 : Geppetto, l'horloger qui fabrique des jouets, attend
+  Ismae dans la rue, juste en face du restaurant (une flèche le montre quand il sort de l'écran).
 
-## Épreuve 6 : « La grande chasse » (le grenier de l'antiquaire, à Montaigu)
+## Épreuve 6 : « L'atelier de Geppetto » (l'univers de Pinocchio, à Montaigu)
 
-- **L'antiquaire** (barbe blanche, lunettes, chapeau melon) attend dans la rue, juste en face du
-  restaurant, et fait signe (« ! ») : Loane est passée ce matin et a monté des choses dans son grenier… un sacré bazar. Il
-  fait monter Ismae par la trappe.
-- **Le grenier**, la nuit : le pignon en planches et son œil-de-bœuf (la lune, la neige), la
-  charpente, des toiles d'araignée, deux ampoules nues, un lampadaire, la lampe verte du bureau, le
-  clair de lune par terre. Et partout du bric-à-brac : armoire, bibliothèque, horloge comtoise
-  arrêtée à minuit, vieux sapin en plastique, tableaux de famille, miroir, chaises empilées, luge et
-  skis, meubles sous des draps, malle, cheval à bascule, globe, cage à oiseau, mannequin de
-  couturière, valises à étiquettes, boîtes à chapeaux, cartons (« LIVRES », « NOËL », « FRAGILE »),
-  gramophone, berceau et son ours, machine à coudre, coffre à jouets, maison de poupée, commode,
-  fauteuil, portemanteau, caisse de pommes, radio, machine à écrire, guitare, panier de laine…
-- **L'arrivée** : une souris détale, Georges file derrière elle et disparaît dans le coin sombre.
-  Un mot de Loane, épinglé à une poutre : cinq souvenirs se sont cachés dans le grenier, « regarde
-  bien leur dos ».
-- **La chasse** : presque tout se fouille (bouton A : le meuble tremble, la poussière vole) ;
-  trente-cinq cachettes, dont six bonnes. Rien n'est visible avant d'avoir fouillé. Tout près d'une
-  bonne cachette, une petite étincelle brille de temps en temps ; dans le coin sombre, on devine
-  deux yeux jaunes qui clignent, et on entend miauler quand on s'approche. Les cinq souvenirs :
-  le pansement (le doigt coupé chez le boucher, et le bisou magique), la mini-couronne du Prince
-  Jean (Sherwood), l'écharpe de Jack (celle de Loane, qui porte son parfum), un ticket de car pour
-  Montaigu, le mini Paris-Brest (le dessert du soir) ; et Georges.
-- **Une découverte** : le jeu s'arrête, l'objet apparaît en grand au milieu de l'écran, puis se
-  retourne comme une carte : au dos, un symbole d'une langue inconnue, inventée pour le jeu (un par
-  objet). Il file ensuite dans la collection (en haut à gauche : six cases et « n/6 » ; un toucher
-  ouvre la fenêtre des objets retrouvés, avec leurs symboles) et sur le présentoir, la longue table
-  de velours au milieu du grenier. Un objet trouvé ne peut pas l'être deux fois.
-- **Georges** : il surgit en grand, couvert de poussière et d'une toile d'araignée, se secoue,
-  éternue (« ATCHOUM ! »), puis saute rejoindre Ismae et le suit de nouveau. Pas de symbole pour lui.
-- **La fin** : les six retrouvés, les objets se rangent sur le présentoir, dans l'ordre des
-  épreuves, se retournent un à un, et leurs cinq symboles montent former une phrase… illisible.
-  Ismae comprend qu'il lui faudrait un traducteur ; une carte de Loane explique qu'il ne se gagne
-  qu'en répondant à des questions sur elle. « ÉPREUVE 6/6 TERMINÉE ! — SIXIÈME INDICE OBTENU ! »,
-  puis l'écran annonce le quiz final. La phrase flotte ensuite au-dessus du présentoir (le toucher
-  la remontre en grand).
-- **Sauvegarde** : les trouvailles et les endroits déjà fouillés restent sur le téléphone ; une
-  chasse commencée reprend directement dans le grenier.
+- **Geppetto** (cheveux blancs, lunettes, gilet rouge, tablier) attend dans la rue, en face du
+  restaurant, et fait signe (« ! ») : Loane est passée ce matin et a laissé quelque chose pour Ismae
+  dans son atelier. Il le fait monter.
+- **L'atelier**, un soir d'hiver (`js/decor-atelier.js`, `js/carte-atelier.js`) : plâtre et
+  colombages, le mur des horloges à coucou (balanciers et coucous animés, la grande au milieu), les
+  étagères de jouets peints (et, tout en haut, une marionnette au chapeau jaune…), le poêle en fonte
+  (feu, bouilloire qui fume), la grande fenêtre sur les toits enneigés et son rayon de lune sur le
+  plancher, le panneau d'outils, l'horloge comtoise, des marionnettes suspendues qui se balancent,
+  des lampes à huile. Dans la pièce : l'établi de Geppetto (son tiroir à secret, une marionnette pas
+  encore peinte, les copeaux), le théâtre de marionnettes, le village miniature et son petit train,
+  la boîte à musique et sa danseuse, l'automate magicien, l'armoire aux trente tiroirs de
+  l'horloger, la maison de poupée, les tréteaux, la table à peindre, le cheval à bascule, le
+  fauteuil, le bocal de Cléo, le panier de Figaro, des jouets oubliés par terre… Une vingtaine de
+  choses à regarder.
+- **La chute** : Figaro pousse un canard à roulettes sous les pieds d'Ismae, qui tombe ; ses cinq
+  souvenirs s'envolent du sac, chacun vers un trésor de l'atelier, et Georges file se cacher.
+  Geppetto accourt, puis **Jiminy Cricket** sort de sa boîte d'allumettes sur l'établi : c'est le
+  guide de l'épreuve.
+- **Les six trésors**, un mini-jeu chacun (`js/jeux-atelier.js`), qui se joue d'un seul doigt à la
+  fois ; Jiminy, en bas à gauche, conseille et réagit ; RETOUR ramène dans l'atelier (on peut
+  revenir). Une étincelle brille sur les trésors qui gardent encore quelque chose.
+  1. *La grande horloge* (→ l'écharpe de Jack) : glisser des roues dentées sur les axes pour relier
+     la manivelle à la roue de la porte du coucou, puis tourner la manivelle (dans un seul sens). Le
+     chemin le plus court est un piège : la porte tourne à l'envers. Le coucou sort avec l'écharpe.
+  2. *Le théâtre de marionnettes* (→ la couronne) : le roi lion de bois danse une figure (chaque fil
+     a sa note) ; on la refait avec les quatre poignées. Quatre figures, de 3 à 6 mouvements.
+  3. *Le petit train* (→ le ticket de car) : tourner les rails d'un toucher pour relier la gare au
+     tunnel en passant par la petite gare du village, puis SIFFLER. Deux circuits.
+  4. *La boîte à musique* (→ le mini Paris-Brest) : remonter la clé en tournant le doigt, puis
+     toucher GRAVE, MOYEN ou AIGU quand chaque picot du cylindre passe le peigne ; il faut au moins
+     72 % de notes justes.
+  5. *Le tiroir à secret de l'établi* (→ le pansement) : un casse-tête de blocs de bois qui
+     glissent chacun dans son sens ; sortir la clé dorée (12 coups au minimum ; bouton UN INDICE).
+  6. *L'automate magicien* (→ Georges) : le remonter (trois touchers sur la clé), suivre le chapeau
+     où se cache Georges pendant qu'il les mélange ; trois manches, la dernière avec quatre
+     chapeaux. Sous les mauvais chapeaux : Figaro, qui se moque.
+- **Une découverte** : l'objet apparaît en grand, se retourne comme une carte (au dos, un symbole
+  d'une langue inconnue, un par objet), puis file dans la collection (en haut à gauche : six cases
+  et « n/6 » ; un toucher ouvre la fenêtre des objets retrouvés). Georges, lui, surgit, se secoue,
+  éternue, puis saute rejoindre Ismae.
+- **La fin** : les six retrouvés, les objets se rangent sur un présentoir, se retournent, et leurs
+  symboles montent former une phrase… illisible. La marionnette de l'étagère s'éclaire de bleu :
+  **Pinocchio** s'anime, saute rejoindre Ismae et révèle que la vraie boss finale, c'est **Loane** :
+  elle seule peut traduire le message, si Ismae répond à ses questions sur elle. « Je suis sûr que
+  tu vas gagner FACILEMENT ! »… et son nez s'allonge. « ÉPREUVE 6/6 TERMINÉE ! — SIXIÈME INDICE
+  OBTENU ! », puis l'écran annonce le quiz final. La phrase flotte ensuite au-dessus de l'établi
+  (Jiminy la remontre en grand).
+- **Sauvegarde** : les souvenirs retrouvés restent sur le téléphone ; une chasse commencée reprend
+  directement dans l'atelier. Les textes sont dans `config.js` → `chasse` (dont `jeux` pour les
+  mini-jeux).
 
 ## Sauvegarde
 
 Le carnet d'indices sert aussi de sauvegarde. Sur l'écran titre, s'il y a déjà des épreuves réussies,
 le bouton devient « Reprendre l'aventure » (on repart au début de l'épreuve suivante), avec en dessous
 « Recommencer depuis le début » (qui vide le carnet). Après l'épreuve 5, on reprend devant le
-restaurant, à Montaigu ; après l'épreuve 6, dans le grenier, devant le message.
+restaurant, à Montaigu ; après l'épreuve 6, dans l'atelier de Geppetto, devant le message.
 
 Dans le carnet (bouton ✦ en haut à droite), chaque indice déjà obtenu porte « ▶ Rejouer l'épreuve » :
 le toucher téléporte Ismae et Georges au début de cette épreuve (l'épreuve 1 commence en entrant au
@@ -336,7 +358,9 @@ se met à jour tout seul en moins d'une minute.
 - `tournoi` : nombre de flèches et score du shérif à battre. La difficulté de chaque flèche est le
   tableau `NIVEAUX` de `js/tir-arc.js`.
 - `animaux` et `figurants` : les couleurs des personnages de la forêt (les dessins sont dans `js/betes.js`).
-- `caramel` : l'épreuve 5 (habitants de Montaigu, gens du restaurant, Rémy, textes du mini-jeu).
+- `caramel` : l'épreuve 5 (habitants de Montaigu, gens du restaurant, Anton Ego et ses deux commandes,
+  Rémy, textes du carnet et du mini-jeu).
+- `chasse` : l'épreuve 6 (Geppetto, Jiminy, Pinocchio, les six trésors, les textes des mini-jeux).
 - `arendelle` : les répliques de l'épreuve 3, les couleurs d'Anna, Elsa, Kristoff, Oaken et des gardes,
   les enfants, et les noms des sept éléments du bonhomme de neige.
 - `vitesseLoane` : vitesse de Loane pendant la poursuite (Ismae court à 104) ; plus bas = plus facile.
@@ -375,12 +399,14 @@ se met à jour tout seul en moins d'une minute.
 | `js/decor-resto.js` | les objets du restaurant : tables nappées, chaises bistrot, banquette, cheminée, lustres, bar, piano, fourneau, îlot de pâtisserie, billot, plonge, passe… |
 | `js/carte-restaurant.js` | la salle du restaurant et sa cuisine (le placement, les personnages, les animations) |
 | `js/persos-resto.js` | Rémy (petit sur la carte, grand dans le mini-jeu) et le portrait de Gusteau |
-| `js/epreuve-caramel.js` | l'épreuve 5 : les habitants, la rencontre avec Rémy, la victoire |
-| `js/service.js` | le mini-jeu du service de Noël : trois clients, cinq postes (commande, caramel, four, montage, dressage), les notes |
-| `js/carte-grenier.js` | le grenier de l'antiquaire : le pignon, la charpente, les meubles et les cachettes |
-| `js/decor-grenier.js` | les meubles et le bric-à-brac du grenier, les cinq souvenirs, leur verso et les symboles de la langue inconnue |
-| `js/epreuve-chasse.js` | l'épreuve 6 : l'antiquaire, la fouille, les découvertes (l'objet qui se retourne), Georges, la collection, la phrase |
-| `js/musique.js` | l'orchestre de jazz, la poursuite, la forêt, la valse d'Arendelle, la route, Montaigu, la valse musette du restaurant, la boîte à musique du grenier, et les bruitages |
+| `js/epreuve-caramel.js` | l'épreuve 5 : Linguini et le tablier, la commande d'Anton Ego, la rencontre avec Rémy, le service, la victoire |
+| `js/service.js` | le carnet de commande, le mini-jeu du Paris-Brest (four, caramel, garnir, dresser) et la carte de notes d'Ego |
+| `js/decor-atelier.js` | l'atelier de Geppetto : mur des coucous, établi, théâtre, boîte à musique, automate, meubles ; Jiminy et Pinocchio |
+| `js/carte-atelier.js` | l'atelier de Geppetto : le placement, les animations, les six trésors, Geppetto, Figaro, Jiminy, Pinocchio |
+| `js/jeux-atelier.js` | les six mini-jeux de l'atelier (engrenages, chorégraphie, circuit, rythme, casse-tête, chapeaux) |
+| `js/decor-grenier.js` | les cinq souvenirs, leur verso et les symboles de la langue inconnue |
+| `js/epreuve-chasse.js` | l'épreuve 6 : Geppetto, la chute, les trésors, les découvertes (l'objet qui se retourne), Georges, la collection, la phrase, Pinocchio |
+| `js/musique.js` | l'orchestre de jazz, la poursuite, la forêt, la valse d'Arendelle, la route, Montaigu, la valse musette du restaurant, la boîte à musique de l'atelier, et les bruitages |
 | `js/titre.js` | le décor animé de l'écran d'accueil (le titre lui-même est dans `index.html`) |
 | `js/characters.js` | tous les sprites, dont Ismae (grilles de lettres : une lettre = un pixel) |
 | `js/entites.js` | Ismae, Georges, les chats, les musiciens, les habitants |
@@ -394,8 +420,10 @@ se met à jour tout seul en moins d'une minute.
 - `#sherwood` à la fin de l'adresse : commence directement dans la forêt (pour essayer l'épreuve 2).
 - `#arendelle` à la fin de l'adresse : commence directement à Arendelle (pour essayer l'épreuve 3).
 - `#bus` : directement à l'arrêt de bus d'Arendelle (épreuve 4) ; `#montaigu` : à l'arrivée à Montaigu
-  (épreuve 5) ; `#caramel` : devant le restaurant, l'épreuve 5 déjà réussie ; `#grenier` : directement
-  dans le grenier (épreuve 6).
+  (épreuve 5) ; `#caramel` : devant le restaurant, l'épreuve 5 déjà réussie ; `#atelier` : directement
+  dans l'atelier de Geppetto (épreuve 6).
+- `#test` au début de l'adresse (par exemple `#test-atelier`) : mode d'essai, le jeu continue de tourner
+  même quand l'onglet est caché.
 - `apercu.html` : tous les personnages en grand (non publié sur le site).
 
 ## Pas encore fait

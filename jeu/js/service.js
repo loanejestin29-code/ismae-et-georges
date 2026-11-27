@@ -1,27 +1,22 @@
 // =====================================================================
-//  service.js — le mini-jeu de l'épreuve 5 : LE SERVICE DE NOËL chez Gusteau,
-//  façon « Papa's Pizzeria », dans la cuisine de Ratatouille.
+//  service.js — le mini-jeu de l'épreuve 5 : LE PARIS-BREST D'ANTON EGO, dans la cuisine de Ratatouille.
 //
-//  Trois clients, l'un après l'autre (de plus en plus exigeants) : Lou, Monsieur Maurice,
-//  puis Anton Ego. Chacun commande un Paris-Brest au caramel au beurre salé, avec ses
-//  petites manies (couleur du caramel, crème, nombre de rosaces, nappage, garnitures…).
-//  Cinq postes, en bas de l'écran ; on passe librement de l'un à l'autre :
-//   1. COMMANDE : le client, à sa table, passe commande ; le ticket s'écrit. Plus tard,
-//      Linguini lui apporte le dessert, il goûte et réagit.
-//   2. CARAMEL : glisser le sucre dans la casserole, régler le feu, remuer en rond pour
-//      éviter les points noirs ; quand la couleur est la bonne, glisser le beurre ; remuer
-//      pour calmer la mousse ; maintenir le pichet pour la crème (jusqu'au trait) ; une
-//      ou deux pincées de fleur de sel ; retirer du feu. Le caramel continue de cuire
-//      quand on va ailleurs : gare au brûlé !
-//   3. FOUR : pocher la couronne de pâte à choux en suivant le cercle, glisser la plaque
-//      dans le four, la sortir quand elle est dorée (et pas avant : les choux retombent !).
-//   4. GARNIR : couper la couronne en deux d'un trait, choisir la bonne crème, pocher les
-//      rosaces (maintenir : elles grossissent ; relâcher à la bonne taille), reposer le chapeau.
-//   5. DRESSER : napper de caramel avec la cuillère, puis les finitions demandées (amandes,
-//      noisettes une à une, sucre glace au tamis, pralin)… et SERVIR.
-//  La note de chaque client mêle l'attente, le caramel, les choux, le montage et le dressage.
-//  Un client mécontent renvoie son assiette : on la refait. Les réglages sont en haut (REGLAGES),
-//  les textes dans config.js → caramel.service.
+//  Dans la salle, Ismae a pris lui-même la commande d'Anton Ego sur le carnet de Linguini (carnet()) :
+//  couleur du caramel, crème, nombre de rosaces, nappage, sel, garnitures (et ce qu'Ego ne veut pas).
+//  En cuisine, avec Rémy, il prépare ce dessert. Quatre postes, en bas de l'écran ; on passe librement
+//  de l'un à l'autre (le four et le caramel continuent de cuire pendant qu'on est ailleurs) :
+//   1. FOUR : pocher la couronne de pâte à choux en suivant le cercle, glisser la plaque dans le four,
+//      la sortir quand elle est dorée (et pas avant : les choux retombent !).
+//   2. CARAMEL : glisser le sucre dans la casserole, régler le feu, remuer en rond pour éviter les points
+//      noirs ; quand la couleur est la bonne, glisser le beurre ; remuer pour calmer la mousse ; maintenir
+//      le pichet pour la crème (jusqu'au trait) ; une ou deux pincées de fleur de sel ; retirer du feu.
+//   3. GARNIR : couper la couronne en deux d'un trait, choisir la bonne crème, pocher les rosaces
+//      (maintenir : elles grossissent ; relâcher à la bonne taille), reposer le chapeau.
+//   4. DRESSER : napper de caramel avec la cuillère, puis les finitions (amandes, noisettes une à une,
+//      sucre glace au tamis, pralin)… et SERVIR.
+//  Le ticket affiché est celui qu'Ismae a écrit ; Ego, lui, juge d'après ce qu'il a VRAIMENT demandé.
+//  Ismae porte ensuite l'assiette à Ego, sur la carte ; Ego goûte et donne sa note (note()).
+//  Les réglages sont en haut (REGLAGES), les textes dans config.js → caramel.service.
 // =====================================================================
 'use strict';
 
@@ -40,17 +35,17 @@ const Service = (() => {
       // la crème : débit du pichet ; la cible est 1 (le trait) ; elle refait mousser un peu ; ça éclabousse si la mousse dépasse « eclabousse »
       creme: { debit: 0.34, mousse: 0.3, max: 1.5 }, eclabousse: 0.6 },
     // le four : durée de cuisson (s) pour chaque client ; on ne doit pas ouvrir avant « min » ; doré entre cible[0] et cible[1]
-    four: { duree: [20, 17, 15], min: 0.42, brule: 1, cible: [0.55, 0.8], bins: 48 },
+    four: { duree: 19, min: 0.42, brule: 1, cible: [0.55, 0.8], bins: 48 },
     // les couleurs de caramel demandées (0 : sucre blanc, 1 : charbon)
     bandes: { blond: [0.34, 0.47], ambre: [0.5, 0.62], brun: [0.65, 0.76] },
     // une rosace grossit tant qu'on maintient ; la bonne taille est 1 (± tol) ; au-delà de max, elle s'écroule
     rosace: { pousse: 0.9, tol: 0.3, max: 1.75 },
     // le nappage de caramel : la quantité demandée (un filet / bien nappé) ; au-delà de « trop », ça coule partout
     nappe: { filet: [0.2, 0.5], nappe: [0.56, 0.9], trop: 1.2, parPixel: 0.0042 },
-    // la part de chaque poste dans la note du client
-    poids: { attente: 0.12, caramel: 0.24, choux: 0.2, montage: 0.22, dressage: 0.22 },
+    // la part de chaque chose dans la note d'Ego (la commande : bien notée, sans le faire répéter) ; la note minimale
+    poids: { commande: 0.14, caramel: 0.22, choux: 0.2, montage: 0.22, dressage: 0.22 }, seuil: 60,
   };
-  const POSTES = ['commande', 'caramel', 'four', 'garnir', 'dresser'];
+  const POSTES = ['four', 'caramel', 'garnir', 'dresser'];
   // la couleur du caramel selon la cuisson
   const NUANCES = [[0, '#fbf6ea'], [0.25, '#f6e6b8'], [0.38, '#f0cc78'], [0.5, '#e4a440'], [0.62, '#c8782a'], [0.74, '#9a4a18'], [0.86, '#5a240c'], [1, '#1d0e0a']];
   const nuance = (c, N = NUANCES) => {
@@ -69,37 +64,32 @@ const Service = (() => {
   }
   let E = null;
 
-  // ------------------------------------------------------------ démarrage, clients, messages
+  // ------------------------------------------------------------ démarrage, messages
+  // o : { cmd (ce qu'Ismae a noté), vrai (ce qu'Ego a demandé), repete (combien de fois il l'a fait répéter), fin(resultat) }
+  const vus = {}; // les conseils de Rémy déjà donnés (pas deux fois, même si l'on refait le dessert)
   function lancer(J, o) {
-    E = { J, fin: o.fin, n: 0, t: 0, poste: 'commande', doigts: new Map(), parts: [], alertes: {}, vus: {}, notes: [], remyPose: 'neutre', bulleT: 0, pourboires: 0, renvois: 0 };
+    const base = { noisettes: 0, amandes: false, sucre: false, pralin: false, sans: [], sel: 1 };
+    E = { J, fin: o.fin, t: 0, poste: 'four', phase: 'attend', tPhase: 0, doigts: new Map(), parts: [], alertes: {}, remyPose: 'neutre', bulleT: 0,
+      cmd: Object.assign({}, base, o.cmd, { guides: true }), vrai: Object.assign({}, base, o.vrai), repete: o.repete || 0, resultat: null };
+    E.caramel = neufCaramel(); E.four = neufFour(); E.garni = neufGarni(); E.dress = neufDress();
     J.vue = vue; J.cinematique = true;
     document.body.classList.add('cuisine', 'service');
     $('cuisine').hidden = false;
     Musique.morceau('resto');
-    nouveauClient(0);
-  }
-  function nouveauClient(n) {
-    const C = T().clients[n], v = choix(C.variantes);
-    Object.assign(E, { n, client: C, cmd: Object.assign({ noisettes: 0, amandes: false, sucre: false, pralin: false, sans: [], sel: 1 }, v.cmd, { guides: C.guides }), dit: v.dit,
-      phase: 'arrive', tPhase: 0, ecrit: 0, attente: 0, poste: 'commande', resultat: null, mange: 0 });
-    E.caramel = neufCaramel(); E.four = neufFour(); E.garni = neufGarni(); E.dress = neufDress();
-    E.alertes = {};
-    titre();
-    aide(null);
-    remy('neutre', null);
+    titre(); aidePoste(); conseil('four');
   }
   const neufCaramel = () => ({ etape: 'sucre', c: 0.04, fondu: 0, feu: 0, taches: 0, remue: 0, mousse: 0, monte: 0, creme: 0, sel: 0, deborde: 0, eclabousse: 0, cBeurre: null, verse: false, note: null, tSel: 0 });
   const neufFour = () => ({ etape: 'pocher', bins: new Array(REGLAGES.four.bins).fill(-1), points: [], hors: 0, cuisson: 0, degonfle: false, plaque: null, note: null });
   const neufGarni = () => ({ etape: 'couper', trait: null, coupe: null, poche: null, rosaces: [], pousse: null, couvercle: null, note: null });
   const neufDress = () => ({ filets: [], nappe: 0, coule: 0, salete: 0, amandes: [], pralin: [], noisettes: [], sucre: [], sucreQ: 0, outil: null });
 
-  function titre() { $('cui-titre').textContent = E.poste === 'commande' ? (E.phase === 'arrive' || E.phase === 'parle' ? T().titres.commande : E.phase === 'attend' ? T().titres.attend : T().titres.service) : T().titres[E.poste]; }
+  function titre() { $('cui-titre').textContent = T().titres[E.poste]; }
   function aide(t) { const a = $('cui-aide'); a.textContent = t || ''; a.hidden = !t; }
   // l'aide du poste, selon l'étape où l'on en est
   function aidePoste() {
     const ca = E.caramel.etape, fo = E.four.etape, ga = E.garni.etape;
     const cle = E.phase !== 'attend' ? null : {
-      commande: null, dresser: 'dresser',
+      dresser: 'dresser',
       caramel: { sucre: 'caramel', cuisson: 'cuisson', mousse: 'mousse', creme: 'mousse', sel: 'mousse' }[ca],
       four: { pocher: 'four', poche: 'enfourner', cuit: 'cuisson4' }[fo],
       garnir: { couper: 'garnir', poche: 'poche', rosaces: 'rosaces', fermer: 'fermer' }[ga],
@@ -111,7 +101,7 @@ const Service = (() => {
   function message(t, k = '') {
     const m = $('cui-message'); m.hidden = !t; if (!t) return;
     m.textContent = t; m.className = k; m.classList.remove('arrive'); void m.offsetWidth; m.classList.add('arrive');
-    E.messageT = 1.8;
+    if (E) E.messageT = 1.8;
   }
   // Rémy prend une pose et dit sa réplique dans sa bulle
   function remy(pose, texte, duree = 4.2) {
@@ -125,11 +115,10 @@ const Service = (() => {
     E.alertes[cle] = E.t + delai;
     remy(pose, T().remy[cle]);
   }
-  // les petits conseils de Rémy, la première fois qu'on arrive à un poste (et à chaque étape, pour le premier client)
+  // les petits conseils de Rémy, la première fois qu'on arrive à un poste
   function conseil(cle) {
-    const k = E.n + ':' + cle;
-    if (E.vus[k] || (E.n > 0 && E.vus['0:' + cle])) return;
-    E.vus[k] = true;
+    if (vus[cle]) return;
+    vus[cle] = true;
     const t = T().conseils[cle];
     if (t) remy('parle', t, 5.5);
   }
@@ -138,7 +127,7 @@ const Service = (() => {
   function mise(V) {
     const w = V.w, h = V.h, haut = 22, bas = h - 25, ht = bas - haut;
     const L = { w, h, haut, bas, ht };
-    const ow = Math.floor((w - 6) / 5);
+    const ow = Math.floor((w - 6) / POSTES.length);
     L.onglets = POSTES.map((p, k) => ({ p, x: 3 + k * ow, y: h - 23, w: ow - 2, h: 22 }));
     L.ticket = { x: w - 76, y: 2, w: 74 };
     L.remy = { x: 18, y: bas - 2 };
@@ -166,12 +155,6 @@ const Service = (() => {
     L.pots = [['amandes', 0], ['noisettes', 1], ['sucre', 2], ['pralin', 3]].map(([c, k]) => ({ c, x: Math.round(w * 0.2) + k * 46, y: haut + 4, w: 38, h: 36 }));
     L.casserole = { x: Math.round(w * 0.03), y: bas - 92, w: 50, h: 44 };
     L.servir = { x: Math.round(w * 0.78), y: bas - 28, w: 74, h: 22 };
-    // COMMANDE (la scène de la salle, dessinée deux fois plus grosse)
-    L.hw = Math.ceil(w / 2); L.hh = Math.ceil(h / 2);
-    L.grandTicket = { x: Math.round(w * 0.6), y: haut + 2, w: Math.round(Math.min(150, w * 0.32)), h: ht - 30 };
-    L.btnNote = { x: L.grandTicket.x + Math.round(L.grandTicket.w / 2) - 50, y: bas - 24, w: 100, h: 20 };
-    L.bilan = { w: Math.round(Math.min(176, w * 0.36)) }; L.bilan.x = w - L.bilan.w - 8; L.bilan.y = haut + 2; L.bilan.h = 30 + 5 * 11 + 14;
-    L.btnBilan = { x: L.bilan.x + Math.round(L.bilan.w / 2) - 50, y: Math.min(bas - 22, L.bilan.y + L.bilan.h + 6), w: 100, h: 20 };
     return L;
   }
   // la bulle de Rémy, juste au-dessus de lui (en pixels de l'écran)
@@ -183,13 +166,13 @@ const Service = (() => {
 
   // ------------------------------------------------------------ les postes : disponibles ? en alerte ?
   function dispo(p) {
-    if (E.phase !== 'attend') return p === 'commande';
+    if (E.phase !== 'attend') return false;
     if (p === 'garnir') return E.four.etape === 'sorti';
     if (p === 'dresser') return E.garni.etape === 'fini' && E.caramel.etape === 'pret';
     return true;
   }
   function fait(p) {
-    return { commande: E.phase !== 'arrive' && E.phase !== 'parle', caramel: E.caramel.etape === 'pret', four: E.four.etape === 'sorti', garnir: E.garni.etape === 'fini', dresser: false }[p];
+    return { caramel: E.caramel.etape === 'pret', four: E.four.etape === 'sorti', garnir: E.garni.etape === 'fini', dresser: false }[p];
   }
   function alarme(p) {
     const ca = E.caramel, fo = E.four, bande = REGLAGES.bandes[E.cmd.caramel];
@@ -224,24 +207,10 @@ const Service = (() => {
   }
   const DOWN = {}, MOVE = {}, UP = {};
 
-  // ============================================================ 1. COMMANDE et SERVICE
-  DOWN.commande = (pos, id, L) => {
-    if (E.phase === 'parle' && E.tPhase > 0.6) {
-      if (E.ecrit < lignesTicket().length) { E.ecrit = lignesTicket().length; return; }
-      if (dans(pos, btnNoter(L))) noter();
-    } else if (E.phase === 'bilan' && E.tPhase > 1.2 && dans(pos, L.btnBilan)) suite();
-  };
-  MOVE.commande = () => {}; UP.commande = () => {};
-  const btnNoter = (L) => Object.assign({}, L.btnNote, { y: Math.min(L.btnNote.y, L.grandTicket.y + 16 + lignesTicket().length * 12 + 6) });
-  function noter() {
-    E.phase = 'attend'; E.tPhase = 0;
-    Musique.bip(780);
-    remy('parle', E.n === 0 ? T().remy.premierTicket : choix(T().remy.ticket));
-    aller('four');
-  }
+  // ============================================================ LE TICKET, LE SERVICE, LA NOTE
   // les lignes du ticket : [icône, texte, rouge ?]
-  function lignesTicket() {
-    const c = E.cmd, Tk = T().ticket, l = [];
+  function lignesTicket(c = E.cmd) {
+    const Tk = T().ticket, l = [];
     l.push(['caramel', Tk.caramel[c.caramel]]);
     l.push(['creme', Tk.creme[c.creme]]);
     l.push(['rosace', c.rosaces + ' ' + Tk.rosaces]);
@@ -252,21 +221,25 @@ const Service = (() => {
     for (const g of c.sans) l.push([g, Tk.sans[g], true]);
     return l;
   }
+  let dernier = null; // le dessert servi (pour le dessiner sur la table d'Ego)
   function servir() {
-    E.poste = 'commande'; E.phase = 'sert'; E.tPhase = 0; E.doigts.clear(); E.tenu = null;
-    titre(); aide(null);
-    Musique.bip(880);
+    if (E.phase !== 'attend') return;
+    E.phase = 'envoi'; E.tPhase = 0; E.doigts.clear(); E.tenu = null;
+    aide(null); Musique.bip(880);
     E.resultat = noter2();
+    dernier = { four: E.four, garni: E.garni, dress: E.dress, caramel: E.caramel, cmd: E.cmd };
     remy('content', choix(T().remy.envoi));
   }
-  // la note du client
+  // la note d'Anton Ego : il juge d'après ce qu'il a VRAIMENT demandé (E.vrai), pas d'après le ticket
   function noter2() {
-    const c = E.cmd, R = REGLAGES, n = {}, ca = E.caramel, fo = E.four, ga = E.garni, dr = E.dress;
-    const patience = E.client.patience;
-    n.attente = Math.round(clamp(1 - Math.max(0, E.attente - patience * 0.55) / (patience * 0.6), 0.25, 1) * 100);
+    const c = E.vrai, R = REGLAGES, n = {}, ca = E.caramel, fo = E.four, ga = E.garni, dr = E.dress;
+    // la commande : chaque erreur sur le carnet, chaque « vous pouvez répéter ? »
+    let fautes = 0; for (const k of ['caramel', 'creme', 'rosaces', 'nappe', 'sel', 'noisettes', 'amandes', 'sucre', 'pralin']) if (E.cmd[k] !== c[k]) fautes++;
+    for (const g of ['amandes', 'sucre', 'pralin', 'noisettes']) if (E.cmd.sans.includes(g) !== c.sans.includes(g)) fautes++;
+    n.commande = Math.round(clamp(100 - fautes * 22 - E.repete * 10, 0, 100));
     // le caramel : la couleur au moment du beurre, les points noirs, la mousse, la crème, le sel
-    const bande = R.bandes[c.caramel], serre = E.n === 2 ? 0.1 : 0.14;
-    const nc = noteBande(ca.cBeurre ?? ca.c, bande, serre), nt = 100 - ca.taches * 100, nm = ca.deborde > 0 ? Math.max(20, 100 - ca.deborde * 160) : 100;
+    const bande = R.bandes[c.caramel];
+    const nc = noteBande(ca.cBeurre ?? ca.c, bande, 0.12), nt = 100 - ca.taches * 100, nm = ca.deborde > 0 ? Math.max(20, 100 - ca.deborde * 160) : 100;
     const ncr = Math.max(0, 100 - Math.abs(ca.creme - 1) * 220) - ca.eclabousse * 40, ns = ca.sel === c.sel ? 100 : Math.abs(ca.sel - c.sel) === 1 ? 55 : 15;
     n.caramel = Math.round(clamp(nc * 0.5 + nt * 0.12 + nm * 0.12 + ncr * 0.14 + ns * 0.12, 0, 100));
     // les choux : la couronne bien ronde, la cuisson
@@ -282,46 +255,15 @@ const Service = (() => {
     n.montage = Math.round(ncrm * 0.25 + nnb * 0.2 + tailles * 0.2 + nreg * 0.15 + ncp * 0.1 + nch * 0.1);
     // le dressage : la quantité de caramel, les garnitures demandées (et pas les autres), la propreté
     const nn = noteBande(dr.nappe, R.nappe[c.nappe], 0.2) - Math.min(40, dr.coule * 60);
-    let ng = 100; const manque = [];
-    if (c.noisettes) { const d = Math.abs(dr.noisettes.length - c.noisettes); ng -= d * 18; if (!dr.noisettes.length) manque.push('noisettes'); } else if (dr.noisettes.length) ng -= 20;
-    for (const g of ['amandes', 'pralin']) { const q = dr[g].length; if (c[g] && q < 8) { ng -= q ? 12 : 30; if (!q) manque.push(g); } if (!c[g] && q) ng -= c.sans.includes(g) ? 40 : 15; }
-    if (c.sucre && dr.sucreQ < 0.25) { ng -= dr.sucreQ ? 12 : 30; if (!dr.sucreQ) manque.push('sucre'); } if (!c.sucre && dr.sucreQ > 0.05) ng -= c.sans.includes('sucre') ? 40 : 15;
+    let ng = 100;
+    if (c.noisettes) ng -= Math.abs(dr.noisettes.length - c.noisettes) * 18; else if (dr.noisettes.length) ng -= c.sans.includes('noisettes') ? 40 : 20;
+    for (const g of ['amandes', 'pralin']) { const q = dr[g].length; if (c[g] && q < 8) ng -= q ? 12 : 30; if (!c[g] && q) ng -= c.sans.includes(g) ? 40 : 15; }
+    if (c.sucre && dr.sucreQ < 0.25) ng -= dr.sucreQ ? 12 : 30; if (!c.sucre && dr.sucreQ > 0.05) ng -= c.sans.includes('sucre') ? 40 : 15;
     n.dressage = Math.round(clamp(nn * 0.45 + clamp(ng, 0, 100) * 0.45 + Math.max(0, 100 - dr.salete * 4) * 0.1, 0, 100));
     const P = R.poids;
-    n.total = Math.round(n.attente * P.attente + n.caramel * P.caramel + n.choux * P.choux + n.montage * P.montage + n.dressage * P.dressage);
-    n.niveau = n.total >= 88 ? 'parfait' : n.total >= 72 ? 'bien' : n.total >= E.client.seuil ? 'moyen' : 'rate';
-    n.manque = manque;
-    n.pourboire = n.niveau === 'rate' ? 0 : Math.round(n.total / 10) + (n.niveau === 'parfait' ? 5 : 0);
+    n.total = Math.round(n.commande * P.commande + n.caramel * P.caramel + n.choux * P.choux + n.montage * P.montage + n.dressage * P.dressage);
+    n.niveau = n.total >= 88 ? 'parfait' : n.total >= 72 ? 'bien' : n.total >= P.seuil ? 'moyen' : 'rate';
     return n;
-  }
-  function suite() {
-    const r = E.resultat;
-    if (r.niveau === 'rate') { E.renvois++; const n = E.n; remy('parle', choix(T().remy.refaire)); nouveauClient(n); E.phase = 'parle'; E.tPhase = 0.7; E.ecrit = 99; return; }
-    E.notes.push(r); E.pourboires += r.pourboire;
-    if (E.n + 1 < T().clients.length) { nouveauClient(E.n + 1); return; }
-    // fin du service
-    E.phase = 'fini'; E.tPhase = 0;
-    message(T().fini, 'bon'); remy('joie', T().remy.fini);
-    Musique.victoireCourte && Musique.victoireCourte();
-  }
-  function majCommande(dt) {
-    E.tPhase += dt;
-    if (E.phase === 'arrive' && E.tPhase > 1.6) { E.phase = 'parle'; E.tPhase = 0; E.ecrit = 0; titre(); Musique.bip(600); }
-    if (E.phase === 'parle') { const n = lignesTicket().length; if (E.tPhase > 1.4 + E.ecrit * 0.55 && E.ecrit < n) { E.ecrit++; Musique.bip(900 + E.ecrit * 40, 0.02); } }
-    if (E.phase === 'sert' && E.tPhase > 2.2) { E.phase = 'mange'; E.tPhase = 0; }
-    if (E.phase === 'mange') {
-      E.mange = clamp(E.tPhase / 2.2);
-      if (E.tPhase > 2.4) {
-        E.phase = 'bilan'; E.tPhase = 0; const r = E.resultat;
-        const rep = T().reactions[E.client.id][r.niveau];
-        remy({ parfait: 'joie', bien: 'content', moyen: 'inquiet', rate: 'desespoir' }[r.niveau], null);
-        message(T().verdicts[r.niveau], r.niveau === 'rate' ? 'rate' : 'bon');
-        E.repliqueClient = rep;
-        if (r.niveau === 'rate') Musique.oh(); else Musique.trouve();
-        if (r.niveau === 'parfait' || r.niveau === 'bien') for (let k = 0; k < 14; k++) E.parts.push({ type: 'coeur', x: 0, y: 0, vx: (Math.random() - 0.5) * 30, vy: -20 - Math.random() * 30, t: 0, max: 1.6 + Math.random() });
-      }
-    }
-    if (E.phase === 'fini' && E.tPhase > 3.2 && !E.ferme) { E.ferme = true; fermer(true); }
   }
 
   // ============================================================ 2. LE CARAMEL
@@ -444,7 +386,7 @@ const Service = (() => {
     const err = Math.abs(rr - 1);
     fo.bins[b] = fo.bins[b] < 0 ? err : Math.min(fo.bins[b], err);
   }
-  function enfourner() { const fo = E.four; fo.etape = 'cuit'; fo.cuisson = 0; Musique.porte(); remy('parle', E.n === 0 ? T().remy.fourPremier : T().remy.four); aide(T().consignes.cuisson4[doigt() ? 0 : 1]); }
+  function enfourner() { const fo = E.four; fo.etape = 'cuit'; fo.cuisson = 0; Musique.porte(); remy('parle', T().remy.fourPremier); aide(T().consignes.cuisson4[doigt() ? 0 : 1]); }
   function sortir() {
     const fo = E.four, R = REGLAGES.four;
     if (fo.cuisson < R.min) { fo.degonfle = true; Musique.oh(); remy('panique', T().remy.ouvert); message(T().echecs.degonfle, 'rate'); }
@@ -457,7 +399,7 @@ const Service = (() => {
   function majFour(dt) {
     const fo = E.four, R = REGLAGES.four;
     if (fo.etape !== 'cuit') return;
-    fo.cuisson += dt / R.duree[E.n];
+    fo.cuisson += dt / R.duree;
     if (fo.cuisson >= R.cible[0] && fo.cuisson <= R.cible[1]) alerte(E.poste === 'four' ? 'fourPret' : 'fourPretLoin', 'parle', 8);
     if (fo.cuisson > R.cible[1] + 0.06) alerte('fourFonce', 'panique', 5);
     if (fo.cuisson >= R.brule) { fo.etape = 'brule'; Musique.alarme(); message(T().echecs.chouxBrules, 'rate'); remy('panique', T().remy.chouxBrules); }
@@ -571,9 +513,8 @@ const Service = (() => {
     const L = mise(J.V);
     if (E.bulleT > 0 && (E.bulleT -= dt) <= 0) $('cui-bulle').hidden = true;
     if (E.messageT > 0 && (E.messageT -= dt) <= 0) $('cui-message').hidden = true;
-    if (E.phase === 'attend') E.attente += dt;
-    majCommande(dt);
-    if (!E) return; // le service vient de se terminer
+    E.tPhase += dt;
+    if (E.phase === 'envoi' && E.tPhase > 1.6) { fermer(E.resultat); return; } // le dessert part en salle
     if (E.phase === 'attend') { majCaramel(dt); majFour(dt); majGarnir(dt, L); }
     // le chapeau qu'on vient de lâcher
     if (E.poste === 'garnir' && E.tenuPrec && !E.tenu) E.lache = E.tenuPrec;
@@ -582,12 +523,12 @@ const Service = (() => {
     E.parts = E.parts.filter((q) => q.t < q.max);
     placerBulle(L);
   }
-  function fermer(gagne) {
+  function fermer(resultat) {
     const fin = E.fin, J = E.J;
     E = null; J.vue = null; J.cinematique = false;
     document.body.classList.remove('cuisine', 'service');
     $('cuisine').hidden = true; $('cui-bulle').hidden = true; $('cui-message').hidden = true; $('cui-client').hidden = true; aideVide();
-    if (fin) fin(gagne);
+    if (fin) fin(resultat);
   }
   function aideVide() { const a = $('cui-aide'); a.textContent = ''; a.hidden = true; a.style.bottom = ''; $('cui-bulle').style.left = ''; $('cui-bulle').style.bottom = ''; }
 
@@ -701,7 +642,7 @@ const Service = (() => {
     const lignes = lignesTicket(), lh = grand ? 12 : 8, h = 16 + lignes.length * lh;
     P.rect(x + 1, y + 1, w, h, 'rgba(0,0,0,0.35)');
     P.rect(x, y, w, h, '#fbf8ee'); for (let k = 0; k < w; k += 4) P.px(x + k + 2, y + h, '#fbf8ee');
-    P.rect(x, y, w, 9, '#e8e0cc'); texteC(P, (CONFIG.personnages[E.client.id] || {}).nom ? T().ticket.table + ' ' + (E.n + 3) : 'TICKET', x + w / 2, y + 2, '#8a2a2a');
+    P.rect(x, y, w, 9, '#e8e0cc'); texteC(P, T().ticket.table, x + w / 2, y + 2, '#8a2a2a');
     P.px(x + w / 2, y - 1, '#d8323a'); P.rect(x + w / 2 - 1, y - 2, 3, 2, '#d8323a');
     lignes.slice(0, n).forEach(([ic, txt, rouge], k) => {
       const ly = y + 12 + k * lh;
@@ -712,127 +653,144 @@ const Service = (() => {
     return h;
   }
 
-  // ---- la scène de la salle (poste COMMANDE), dessinée à moitié de la taille puis agrandie ×2
-  const salle = { c: null, k: '' };
-  function sceneSalle(g, L, t) {
-    const hw = L.hw, hh = L.hh, cle = hw + 'x' + hh;
-    if (salle.k !== cle) {
-      salle.k = cle; salle.c = PX.canvas(hw, hh); salle.fond = PX.canvas(hw, hh);
-      const P = PX.painter(salle.fond), mur = Math.round(hh * 0.55);
-      D.papierPeint(P, 0, 0, hw, mur);
-      P.rect(0, mur - 4, hw, 4, D.NOYER[3]); P.hline(0, mur - 4, hw, D.NOYER[5]); P.hline(0, mur - 2, hw, D.OR[3]);
-      P.rect(0, mur, hw, 8, D.NOYER[2]); for (let x = 2; x < hw; x += 24) D.panneau(P, x, mur + 1, 22, 6);
-      D.miroir(P, Math.round(hw * 0.12), 6, 34, mur - 14); D.miroir(P, Math.round(hw * 0.62), 6, 34, mur - 14);
-      D.applique(P, Math.round(hw * 0.08), 18); D.applique(P, Math.round(hw * 0.5), 18); D.applique(P, Math.round(hw * 0.92), 18);
-      const r = PX.rng(5);
-      for (let y = mur + 8, j = 0; y < hh; y += 4, j++) for (let x = -((j * 3) % 12); x < hw; x += 12) { const a = r.pick(['#6e4024', '#7a4a28', '#84522c']), b = r.pick(['#8e5a32', '#9a6640']); P.rect(x, y, 6, 4, a); P.rect(x + 6, y, 6, 4, b); P.vline(x + 6, y, 4, '#3e2214'); }
-      P.dither(0, mur + 8, hw, 6, '#1a0a06', 8);
-      // une autre table au loin, à gauche, et le sapin à droite
-      const t0 = D.tableRonde(8, { couverts: 3, mets: true }), tx0 = Math.round(hw * 0.02), cx0 = tx0 + t0.ax, ty0 = mur - 6 + t0.ay;
-      for (const [id, dx] of [['clienteResto', -9], ['clientResto', 9]]) { const sp = Sprites.person(CONFIG.caramel.persos[id]).down.idle; P.draw(sp, cx0 + dx - Math.round(sp.width / 2), ty0 - 20 - sp.height + 2); }
-      P.draw(t0.img, tx0, mur - 6);
-      P.draw(Objets.grandSapin(41).img, hw - 44, mur - 40);
-      salle.table = D.tableRonde(31, { couverts: 2, mets: false, rose: true, vin: true });
-      salle.chaise = D.chaise('face');
-    }
-    const P = PX.painter(salle.c), sg = salle.c.getContext('2d'), mur = Math.round(hh * 0.55);
-    sg.drawImage(salle.fond, 0, 0);
-    // le client, assis à sa table
-    const tx = Math.round(hw * 0.36), ty = mur + 36, C = E.client;
-    const spr = cache('spr' + C.id, () => Sprites.person(CONFIG.caramel.persos[C.id]));
-    const arrive = E.phase === 'arrive' ? clamp(E.tPhase / 1.4) : 1;
-    sg.drawImage(salle.chaise.img, tx - salle.chaise.ax, ty - 22 - salle.chaise.ay);
-    const cxp = Math.round(tx - 40 + arrive * 40), assis = arrive >= 1;
-    const im = !assis ? spr.right.walk[Math.floor(E.t * 8) % 4] : Math.floor(E.t * 0.7) % 7 === 0 && (E.t % 1.43) < 0.15 ? spr.down.blink : spr.down.idle;
-    const saut = E.phase === 'bilan' && (E.resultat.niveau === 'parfait' || E.resultat.niveau === 'bien') ? Math.round(Math.abs(Math.sin(E.t * 9)) * 3) : 0;
-    const trem = E.phase === 'bilan' && E.resultat.niveau === 'rate' ? Math.round(Math.sin(E.t * 30)) : 0;
-    sg.drawImage(im, cxp - Math.round(im.width / 2) + trem, ty - 20 - im.height + 2 - saut);
-    sg.drawImage(salle.table.img, tx - salle.table.ax, ty - salle.table.ay);
-    // le dessert dans l'assiette (pendant le service), qui disparaît bouchée après bouchée
-    const surTable = E.phase === 'mange' || E.phase === 'bilan' || (E.phase === 'sert' && E.tPhase > 1.6);
-    if (surTable) {
-      const ax = tx, ay = ty - 22;
-      P.ellipse(ax, ay + 3, 13, 4, '#c8c4bc'); P.ellipse(ax, ay + 2, 12, 3, '#ffffff'); P.ellipse(ax, ay + 2, 10, 2, '#f4f2ec');
-      const reste = 1 - (E.phase === 'bilan' ? 1 : E.mange) * 0.85;
-      if (reste > 0.2) { sg.save(); sg.beginPath(); sg.rect(ax - 14, ay - 14, Math.round(28 * reste), 20); sg.clip(); dessinPB(sg, P, ax, ay - 1, 10, 5); sg.restore(); }
-      if (E.phase !== 'sert') for (let k = 0; k < 5; k++) P.px(ax - 7 + k * 3, ay + 3, '#d8a050');
-    }
-    // Linguini qui arrive en patins avec l'assiette
-    if (E.phase === 'sert') {
-      const lspr = cache('sprLin', () => Sprites.person(CONFIG.caramel.persos.linguini)), p = clamp(E.tPhase / 1.6);
-      const lx = Math.round(-20 + p * (tx + 18 + 20)), ly = ty + 4;
-      const lim = p < 1 ? lspr.right.walk[Math.floor(E.t * 10) % 4] : lspr.left.idle;
-      sg.drawImage(lim, lx - Math.round(lim.width / 2), ly - lim.height + 2);
-      if (p < 1) { P.ellipse(lx + 6, ly - 15, 6, 2, '#ffffff'); P.ellipse(lx + 6, ly - 17, 4, 2, '#d8a050'); }
-    }
-    // les réactions : cœurs, étoiles, nuage d'orage
-    if (E.phase === 'bilan') {
-      const r = E.resultat.niveau, bx = cxp + 8, by = ty - 52;
-      if (r === 'parfait' || r === 'bien') { const b = Entites.SPR.bulles.coeur; sg.drawImage(b, bx, by - Math.round(Math.abs(Math.sin(E.t * 4)) * 2)); }
-      else if (r === 'moyen') { P.ellipse(bx + 5, by + 4, 6, 4, '#fff8e8'); for (let k = 0; k < 3; k++) P.px(bx + 2 + k * 3, by + 4, '#1d1626'); }
-      else { P.ellipse(bx + 5, by + 3, 7, 4, '#5a5a6a'); P.ellipse(bx + 2, by + 2, 4, 3, '#6a6a7a'); if (Math.floor(E.t * 4) % 2) line(P, bx + 5, by + 7, bx + 3, by + 11, '#f2d020'); }
-      // Anton Ego : quand c'est parfait, son stylo lui tombe des mains
-      if (C.id === 'ego' && r === 'parfait') { const f = clamp(E.tPhase / 0.8); P.rect(cxp + 6, Math.round(ty - 26 + f * 12), 1, 4, '#1d1626'); }
-    }
-    // le passe, au premier plan : la tablette des lampes chauffantes, le comptoir d'inox
-    const I = D.INOX;
-    P.rect(0, 0, hw, 5, I[3]); P.hline(0, 4, hw, I[1]); for (let x = 16; x < hw; x += 40) { P.rect(x - 4, 5, 9, 3, '#8a2a1e'); P.hline(x - 3, 8, 7, '#ffb070'); }
-    P.rect(0, hh - 24, hw, 14, I[4]); P.hline(0, hh - 24, hw, I[6]); P.hline(0, hh - 23, hw, I[5]); P.dither(0, hh - 21, hw, 11, I[3], 5); P.hline(0, hh - 11, hw, I[1]);
-    for (let x = 6; x < hw * 0.5; x += 22) { P.ellipse(x + 7, hh - 24, 7, 2, '#c8c4bc'); P.ellipse(x + 7, hh - 25, 7, 2, '#f4f2ec'); P.ellipse(x + 7, hh - 26, 3, 1, ['#d8323a', '#3a7a3a', '#e8b54a'][(x / 22 | 0) % 3]); P.px(x + 6, hh - 27, '#5aa05a'); }
-    g.drawImage(salle.c, 0, 0, hw * 2, hh * 2);
-    // la chaleur des lampes et la lueur des bougies (par-dessus, à la taille réelle)
-    g.globalAlpha = 0.18; g.fillStyle = '#ffb060'; g.fillRect(0, 0, L.w, 30); g.globalAlpha = 1;
+  // ============================================================ LE CARNET DE COMMANDE (dans la salle, devant Anton Ego)
+  // Ismae coche ce qu'Ego a demandé. « FAIRE RÉPÉTER » : Ego redit sa commande (en soupirant) ; ça se paie dans la note.
+  // La carte reste visible à gauche (Ismae devant la table d'Ego) ; le carnet est à droite.
+  const LIGNES = [
+    ['caramel', ['blond', 'ambre', 'brun']], ['creme', ['praline', 'caramel', 'vanille']], ['rosaces', [6, 8, 10]], ['nappe', ['filet', 'nappe']],
+    ['sel', [1, 2]], ['noisettes', [0, 3, 5]], ['amandes', ['oui', 'non', 'sans']], ['sucre', ['oui', 'non', 'sans']], ['pralin', ['oui', 'non', 'sans']],
+  ];
+  let K = null;
+  function carnet(J, o) {
+    K = { J, fin: o.fin, vrai: o.vrai, dit: o.dit, t: 0, repete: 0, choix: { sel: 1, noisettes: 0, amandes: 'non', sucre: 'non', pralin: 'non' }, redit: null };
+    J.vue = vueCarnet; J.cinematique = true;
+    document.body.classList.add('cuisine', 'service'); $('cuisine').hidden = false;
+    $('cui-titre').textContent = T().carnet.titre; aide(T().carnet.aide[doigt() ? 0 : 1]);
   }
-  function posteCommande(g, P, L, t) {
-    sceneSalle(g, L, t);
-    eclairer(g, L, 'commande');
-    const C = E.client, GT = L.grandTicket;
-    // ce que dit le client (dans une bulle HTML, au-dessus de lui)
-    let dit = null;
-    if (E.phase === 'parle') dit = E.dit[Math.min(E.dit.length - 1, Math.floor(E.tPhase / 2.4))];
-    else if (E.phase === 'sert') dit = T().linguini;
-    else if (E.phase === 'mange') dit = T().gouter;
-    else if (E.phase === 'bilan' && E.tPhase > 0.6) dit = E.repliqueClient;
-    else if (E.phase === 'attend') dit = E.client.attend[Math.floor(E.attente / 7) % E.client.attend.length];
-    bulleClient(dit, L, E.phase === 'sert' ? 'linguini' : E.client.id);
-    if (E.phase === 'parle' || E.phase === 'arrive') {
-      const h = ticket(P, GT.x, GT.y, GT.w, E.ecrit, true);
-      void h; if (E.phase === 'parle' && E.ecrit >= lignesTicket().length) bouton(P, btnNoter(L), T().boutons.noter, true, '#a8343c');
-    }
-    if (E.phase === 'bilan' || E.phase === 'fini') bilan(g, P, L, t);
+  function miseCarnet(V) {
+    const w = V.w, h = V.h, cw = 236, ch = Math.min(h - 8, 214), x = w - cw - 6, y = Math.max(4, Math.round((h - ch) / 2));
+    const L = { w, h, x, y, cw, ch, lignes: [] };
+    LIGNES.forEach(([cle, opts], k) => {
+      const ly = y + 22 + k * 17, ow = opts.length === 2 ? 70 : 46;
+      L.lignes.push({ cle, y: ly, opts: opts.map((v, j) => ({ v, x: x + 82 + j * (ow + 2), y: ly - 3, w: ow, h: 14 })) });
+    });
+    L.repeter = { x: x + 10, y: y + ch - 24, w: 104, h: 18 };
+    L.noter = { x: x + cw - 114, y: y + ch - 24, w: 104, h: 18 };
+    return L;
   }
-  // la bulle du client (en HTML, pour que le texte reste net) : en haut à gauche de la scène
-  function bulleClient(txt, L, qui) {
+  const valeurCarnet = (cle, v) => ({ amandes: 1, sucre: 1, pralin: 1 }[cle] ? T().carnet.garniture[v] : (T().carnet.options[cle] || {})[v] ?? String(v));
+  function cmdCarnet() {
+    const c = K.choix, cmd = { caramel: c.caramel, creme: c.creme, rosaces: c.rosaces, nappe: c.nappe, sel: c.sel, noisettes: c.noisettes, sans: [] };
+    for (const g of ['amandes', 'sucre', 'pralin']) { cmd[g] = c[g] === 'oui'; if (c[g] === 'sans') cmd.sans.push(g); }
+    return cmd;
+  }
+  const vueCarnet = {
+    update(dt, J) {
+      if (!K) return;
+      K.t += dt;
+      // Ego redit sa commande, une phrase après l'autre
+      if (K.redit) { K.redit.t += dt; if (K.redit.t > 3.2) { K.redit.t = 0; K.redit.k++; } const txt = K.redit.lignes[K.redit.k]; if (txt) bulleEgo(txt, miseCarnet(J.V)); else { K.redit = null; bulleEgo(null); } }
+    },
+    draw(g, V, t) {
+      if (!K) return;
+      const L = miseCarnet(V), P = PX.painter(g.canvas);
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = 'rgba(14,8,18,0.45)'; g.fillRect(L.x - 10, 0, V.w - L.x + 10, V.h);
+      // la page du carnet : lignes bleues, marge rouge, spirale
+      P.rect(L.x + 3, L.y + 4, L.cw, L.ch, 'rgba(0,0,0,0.35)');
+      P.rect(L.x, L.y, L.cw, L.ch, '#1d1626'); P.rect(L.x + 1, L.y + 1, L.cw - 2, L.ch - 2, '#fbf8ee'); P.dither(L.x + 1, L.y + 1, L.cw - 2, L.ch - 2, '#f2ecd8', 2);
+      for (const l of L.lignes) P.hline(L.x + 2, l.y + 11, L.cw - 4, '#b8d0e8');
+      P.vline(L.x + 76, L.y + 14, L.ch - 44, '#e8a0a0');
+      for (let k = 0; k < 11; k++) { const sx = L.x + 12 + k * 21; P.ellipse(sx, L.y + 1, 3, 3, '#1d1626'); P.ellipse(sx, L.y + 1, 2, 2, D.INOX[5]); P.px(sx - 1, L.y, '#ffffff'); }
+      A.texte(P, T().carnet.entete, L.x + 10, L.y + 8, '#a81a2a');
+      for (const l of L.lignes) {
+        A.texte(P, T().carnet.lignes[l.cle], L.x + 8, l.y + 2, '#3a2a24');
+        for (const o of l.opts) {
+          const pris = K.choix[l.cle] === o.v, txt = valeurCarnet(l.cle, o.v), cx = o.x + o.w / 2;
+          if (pris) { D.anneau(P, Math.round(cx), o.y + 7, Math.round(o.w / 2) - 1, 6, '#2c3a8a'); D.anneau(P, Math.round(cx) + 1, o.y + 7, Math.round(o.w / 2) - 2, 6, '#3a4aa8'); }
+          texteC(P, txt, cx, o.y + 5, pris ? '#1e2a7a' : '#9a98a8');
+        }
+      }
+      bouton(P, L.repeter, T().carnet.repeter, true, '#7a5a3a');
+      bouton(P, L.noter, T().carnet.noter, true, '#a8343c');
+      g.restore();
+    },
+    pointeur(type, pos) {
+      if (!K || type !== 'down') return;
+      const L = miseCarnet(K.J.V);
+      for (const l of L.lignes) for (const o of l.opts) if (dans(pos, o)) { K.choix[l.cle] = o.v; Musique.bip(700 + l.opts.indexOf(o) * 80, 0.02); return; }
+      if (dans(pos, L.repeter)) { K.repete++; K.redit = { k: 0, t: 0, lignes: [T().carnet.soupirs[Math.min(K.repete, T().carnet.soupirs.length) - 1], ...K.dit] }; Musique.oh(); return; }
+      if (dans(pos, L.noter)) {
+        if (['caramel', 'creme', 'rosaces', 'nappe'].some((k) => K.choix[k] === undefined)) { message(T().carnet.manque, 'rate'); Musique.oh(); return; }
+        const fin = K.fin, J = K.J, r = { cmd: cmdCarnet(), repete: K.repete };
+        K = null; J.vue = null; J.cinematique = false; bulleEgo(null);
+        document.body.classList.remove('cuisine', 'service'); $('cuisine').hidden = true; $('cui-message').hidden = true; aideVide();
+        Musique.bip(880);
+        fin(r);
+      }
+    },
+    action() {},
+  };
+  // la bulle d'Anton Ego (en HTML, pour que le texte reste net), en haut à gauche, à côté du carnet
+  function bulleEgo(txt, L) {
     const b = $('cui-client');
-    if (!txt) { if (!b.hidden) { b.hidden = true; b.dataset.t = ''; } return; }
-    const cle = qui + ':' + txt;
-    if (b.dataset.t !== cle) {
-      b.dataset.t = cle; b.textContent = ''; b.hidden = false;
-      const n = document.createElement('b'); n.textContent = (CONFIG.personnages[qui] || { nom: '' }).nom; n.style.color = (CONFIG.personnages[qui] || {}).couleur || '#8a2a2a';
+    if (!txt) { b.hidden = true; b.dataset.t = ''; return; }
+    if (b.dataset.t !== txt) {
+      b.dataset.t = txt; b.textContent = ''; b.hidden = false;
+      const n = document.createElement('b'); n.textContent = CONFIG.personnages.ego.nom; n.style.color = '#8a5aa8';
       b.append(n, document.createElement('br'), txt);
       b.classList.remove('arrive'); void b.offsetWidth; b.classList.add('arrive');
     }
-    // au-dessus de la tête du client (la scène est dessinée deux fois plus grosse)
-    const k = E.J.V.s / Math.min(window.devicePixelRatio || 1, 3), tete = 2 * (Math.round(L.hh * 0.55) - 12);
-    b.style.left = Math.round(Math.max(4, L.hw * 0.36 * 2 - 70) * k) + 'px'; b.style.bottom = Math.round((L.h - tete + 6) * k) + 'px'; b.style.top = '';
-    b.style.maxWidth = Math.round(Math.min(L.w * 0.44, L.grandTicket.x - L.hw * 0.36 * 2 + 60) * k) + 'px';
+    const k = (K || N || E).J.V.s / Math.min(window.devicePixelRatio || 1, 3);
+    b.style.left = Math.round(6 * k) + 'px'; b.style.top = Math.round(26 * k) + 'px'; b.style.bottom = '';
+    b.style.maxWidth = Math.round((L.x - 18) * k) + 'px';
   }
-  // le bilan du client : une note par poste (en étoiles), la note finale, le pourboire
-  function bilan(g, P, L, t) {
-    if (E.phase === 'fini') { const w = 170, x = Math.round(L.w / 2 - w / 2), y = L.haut + 20; cadre(P, x, y, w, 70, '#2a1a14'); texteC(P, T().finiTitre, L.w / 2, y + 8, '#f0cc6a'); E.notes.forEach((r, k) => { A.texte(P, T().noms[k], x + 12, y + 22 + k * 12, '#f6ead2'); etoiles(P, x + w - 70, y + 21 + k * 12, r.total); }); return; }
-    const r = E.resultat, { w, x, y } = L.bilan;
-    const rows = [['attente', T().bilan.attente], ['caramel', T().bilan.caramel], ['choux', T().bilan.choux], ['montage', T().bilan.montage], ['dressage', T().bilan.dressage]];
-    const h = L.bilan.h;
-    cadre(P, x, y, w, h, '#2a1a14');
-    texteC(P, T().bilan.titre, x + w / 2, y + 6, '#f0cc6a');
-    const vis = Math.floor(E.tPhase / 0.25);
-    rows.forEach(([k, nom], j) => { if (j >= vis) return; const ly = y + 18 + j * 11; A.texte(P, nom, x + 8, ly, '#f6ead2'); etoiles(P, x + w - 58, ly - 1, r[k]); });
-    if (vis > rows.length) {
-      const ly = y + 22 + rows.length * 11; P.hline(x + 6, ly - 3, w - 12, D.OR[2]);
-      A.texte(P, T().bilan.total, x + 8, ly, '#f0cc6a'); texteC(P, r.total + ' / 100', x + w - 32, ly, r.niveau === 'rate' ? '#ff9a8a' : '#9ae8b0');
-      if (r.pourboire) { A.texte(P, T().bilan.pourboire, x + 8, ly + 10, '#f6ead2'); for (let k = 0; k < Math.min(8, Math.ceil(r.pourboire / 2)); k++) { P.ellipse(x + w - 54 + k * 6, ly + 12, 2, 2, '#e8b54a'); P.px(x + w - 55 + k * 6, ly + 11, '#fff0b8'); } }
-    }
-    if (E.tPhase > 1.2) bouton(P, L.btnBilan, r.niveau === 'rate' ? T().boutons.refaire : E.n + 1 < T().clients.length ? T().boutons.suivant : T().boutons.fin, true, r.niveau === 'rate' ? '#a8343c' : '#3a7a3a');
+
+  // ============================================================ LA NOTE D'ANTON EGO (dans la salle, une fois le dessert goûté)
+  let N = null;
+  function note(J, r, o) {
+    N = { J, r, fin: o.fin, t: 0 };
+    J.vue = vueNote; J.cinematique = true;
+    document.body.classList.add('cuisine', 'service'); $('cuisine').hidden = false;
+    $('cui-titre').textContent = T().note.titre;
+    message(T().verdicts[r.niveau], r.niveau === 'rate' ? 'rate' : 'bon');
+    if (r.niveau === 'rate') Musique.oh(); else Musique.trouve();
+  }
+  function miseNote(V) {
+    const w = Math.round(Math.min(184, V.w * 0.4)), h = 30 + 5 * 12 + 18, x = V.w - w - 8, y = Math.max(24, Math.round((V.h - h) / 2) - 14);
+    return { x, y, w, h, btn: { x: x + Math.round(w / 2) - 56, y: y + h + 6, w: 112, h: 20 } };
+  }
+  const vueNote = {
+    update(dt, J) { if (!N) return; N.t += dt; if (N.t > 0.8) bulleEgo(T().reactions[N.r.niveau], miseNote(J.V)); },
+    draw(g, V) {
+      if (!N) return;
+      const L = miseNote(V), P = PX.painter(g.canvas), r = N.r;
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      cadre(P, L.x, L.y, L.w, L.h, '#2a1a14');
+      texteC(P, T().note.carte, L.x + L.w / 2, L.y + 6, '#f0cc6a');
+      const rows = ['commande', 'caramel', 'choux', 'montage', 'dressage'], vis = Math.floor(N.t / 0.3);
+      rows.forEach((k, j) => { if (j >= vis) return; const ly = L.y + 19 + j * 12; A.texte(P, T().bilan[k], L.x + 8, ly, '#f6ead2'); etoiles(P, L.x + L.w - 58, ly - 1, r[k]); });
+      if (vis > rows.length) { const ly = L.y + 24 + rows.length * 12; P.hline(L.x + 6, ly - 3, L.w - 12, D.OR[2]); A.texte(P, T().bilan.total, L.x + 8, ly, '#f0cc6a'); texteC(P, r.total + ' / 100', L.x + L.w - 32, ly, r.niveau === 'rate' ? '#ff9a8a' : '#9ae8b0'); }
+      if (N.t > 2) bouton(P, L.btn, r.niveau === 'rate' ? T().boutons.refaire : T().boutons.continuer, true, r.niveau === 'rate' ? '#a8343c' : '#3a7a3a');
+      g.restore();
+    },
+    pointeur(type, pos) {
+      if (!N || type !== 'down' || N.t < 2) return;
+      if (!dans(pos, miseNote(N.J.V).btn)) return;
+      const fin = N.fin, J = N.J, r = N.r;
+      N = null; J.vue = null; J.cinematique = false; bulleEgo(null);
+      document.body.classList.remove('cuisine', 'service'); $('cuisine').hidden = true; $('cui-message').hidden = true; aideVide();
+      fin(r);
+    },
+    action() {},
+  };
+  // le dessert servi, dans son assiette, sur la table d'Ego (à la taille de la carte)
+  function assiette(g, x, y) {
+    if (!dernier) return;
+    const P = PX.painter(g.canvas);
+    P.ellipse(x, y + 2, 10, 3, '#c8c4bc'); P.ellipse(x, y + 1, 9, 2, '#ffffff'); P.hline(x - 6, y + 1, 12, '#f4f2ec');
+    const ancien = E; E = dernier;
+    try { dessinPB(g, P, x, y - 1, 7, 3); } finally { E = ancien; }
   }
   function etoiles(P, x, y, note) {
     const n = note / 20;
@@ -1263,18 +1221,11 @@ const Service = (() => {
 
   // ---- l'en-tête : le client, sa patience ; le ticket ; les onglets des postes ; Rémy
   function entete(g, P, L, t) {
-    const C = E.client;
     P.rect(0, 0, L.w, 20, 'rgba(20,12,16,0.82)'); P.hline(0, 20, L.w, D.OR[2]);
-    const spr = cache('spr' + C.id, () => Sprites.person(CONFIG.caramel.persos[C.id])), tete = spr.down.idle;
+    const tete = cache('sprEgo', () => Sprites.person(CONFIG.caramel.persos.ego)).down.idle;
     g.drawImage(tete, 0, 0, tete.width, 15, 4, 3, tete.width, 15);
-    A.texte(P, (CONFIG.personnages[C.id] || { nom: '' }).nom.toUpperCase().replace(/[ÉÈ]/g, 'E').replace(/[À]/g, 'A'), 24, 3, '#f6ead2');
-    // la patience : cinq cœurs qui se vident
-    const pat = E.phase === 'attend' ? clamp(1 - E.attente / E.client.patience) : 1;
-    for (let k = 0; k < 5; k++) { const plein = pat * 5 > k + 0.5, x = 24 + k * 8, y = 11; const col = plein ? (pat < 0.3 && Math.sin(t * 8) > 0 ? '#ff9aa8' : '#e8435a') : '#4a3a40'; P.hline(x, y, 2, col); P.hline(x + 3, y, 2, col); P.hline(x, y + 1, 5, col); P.hline(x + 1, y + 2, 3, col); P.px(x + 2, y + 3, col); }
-    // le client et le total des pourboires
-    texteC(P, (E.n + 1) + '/3', 76, 7, '#f0cc6a');
-    if (E.pourboires) { P.ellipse(L.w * 0.5 + 60, 9, 3, 3, '#e8b54a'); A.texte(P, String(E.pourboires), L.w * 0.5 + 66, 7, '#f0cc6a'); }
-    if (E.poste !== 'commande' && E.phase === 'attend') ticket(P, L.ticket.x, L.ticket.y + 22, L.ticket.w, 99, false);
+    A.texte(P, T().ticket.table, 24, 3, '#f0cc6a'); A.texte(P, 'ANTON EGO', 24, 11, '#f6ead2');
+    ticket(P, L.ticket.x, L.ticket.y + 22, L.ticket.w, 99, false);
     // les onglets
     for (const o of L.onglets) {
       const actif = o.p === E.poste, ok = dispo(o.p), al = E.phase === 'attend' ? alarme(o.p) : 0;
@@ -1283,21 +1234,18 @@ const Service = (() => {
       P.hline(o.x + 1, o.y + (actif ? 0 : 2), o.w - 2, actif ? D.OR[4] : ok ? D.OR[2] : '#3a3440');
       iconeOnglet(P, o.p, o.x + 5, o.y + 6, ok);
       A.texte(P, T().onglets[POSTES.indexOf(o.p)], o.x + 19, o.y + 9, ok ? '#f6ead2' : '#6a5a5a');
-      if (fait(o.p) && o.p !== 'commande') { P.px(o.x + o.w - 8, o.y + 7, '#5ad07a'); P.px(o.x + o.w - 7, o.y + 8, '#5ad07a'); P.px(o.x + o.w - 6, o.y + 7, '#5ad07a'); P.px(o.x + o.w - 5, o.y + 6, '#5ad07a'); P.px(o.x + o.w - 4, o.y + 5, '#5ad07a'); }
+      if (fait(o.p)) { P.px(o.x + o.w - 8, o.y + 7, '#5ad07a'); P.px(o.x + o.w - 7, o.y + 8, '#5ad07a'); P.px(o.x + o.w - 6, o.y + 7, '#5ad07a'); P.px(o.x + o.w - 5, o.y + 6, '#5ad07a'); P.px(o.x + o.w - 4, o.y + 5, '#5ad07a'); }
       if (al && Math.sin(t * (al === 2 ? 14 : 7)) > 0) { P.rect(o.x + o.w - 9, o.y + 3, 7, 9, al === 2 ? '#e8301e' : '#3aa04a'); A.texte(P, '!', o.x + o.w - 7, o.y + 5, '#ffffff'); }
       if (o.p === 'caramel' && E.caramel.etape === 'cuisson' && E.caramel.fondu > 0) { P.rect(o.x + o.w - 16, o.y + 14, 5, 5, '#1d1626'); P.rect(o.x + o.w - 15, o.y + 15, 3, 3, nuance(E.caramel.c)); }
       if (o.p === 'four' && E.four.etape === 'cuit') barre(P, o.x + 19, o.y + 16, o.w - 30, E.four.cuisson, REGLAGES.four.cible[0]);
     }
     // Rémy, en bas à gauche, qui réagit à tout
-    if (E.poste !== 'commande' || E.phase !== 'arrive') {
-      const im = Resto.grand(E.remyPose, Math.floor(t * 4) % 2), bond = E.remyPose === 'joie' ? Math.round(Math.abs(Math.sin(t * 7)) * 4) : E.remyPose === 'panique' ? Math.round(Math.sin(t * 30)) : 0;
-      g.drawImage(im, L.remy.x - Math.round(im.width / 2), L.remy.y - im.height - bond);
-    }
+    const im = Resto.grand(E.remyPose, Math.floor(t * 4) % 2), bond = E.remyPose === 'joie' ? Math.round(Math.abs(Math.sin(t * 7)) * 4) : E.remyPose === 'panique' ? Math.round(Math.sin(t * 30)) : 0;
+    g.drawImage(im, L.remy.x - Math.round(im.width / 2), L.remy.y - im.height - bond);
   }
   function iconeOnglet(P, p, x, y, ok) {
     const c = ok ? 1 : 0;
-    if (p === 'commande') { P.rect(x, y, 9, 11, c ? '#fbf8ee' : '#6a6a72'); for (let k = 0; k < 3; k++) P.hline(x + 2, y + 3 + k * 3, 5, '#8a8a9a'); }
-    else if (p === 'caramel') { P.rect(x, y + 3, 10, 6, c ? D.CUIVRE[3] : '#6a5a5a'); P.ellipse(x + 5, y + 3, 5, 2, c ? '#e4a440' : '#7a6a6a'); P.rect(x + 10, y + 4, 4, 2, D.NOYER[3]); }
+    if (p === 'caramel') { P.rect(x, y + 3, 10, 6, c ? D.CUIVRE[3] : '#6a5a5a'); P.ellipse(x + 5, y + 3, 5, 2, c ? '#e4a440' : '#7a6a6a'); P.rect(x + 10, y + 4, 4, 2, D.NOYER[3]); }
     else if (p === 'four') { P.rect(x, y, 11, 11, c ? D.INOX[4] : '#5a5a66'); P.rect(x + 2, y + 3, 7, 5, c ? '#c8501e' : '#3a3a46'); }
     else if (p === 'garnir') { P.trap(x, 9, x + 3, 3, y, 9, c ? '#e0c098' : '#6a6a72'); P.rect(x + 4, y + 9, 2, 2, D.INOX[4]); }
     else { P.ellipse(x + 5, y + 7, 6, 3, c ? '#f4f2ec' : '#6a6a72'); P.ellipse(x + 5, y + 5, 4, 2, c ? '#d8a050' : '#5a5a66'); }
@@ -1317,20 +1265,18 @@ const Service = (() => {
     const L = mise(V), P = PX.painter(g.canvas);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillStyle = '#120a0c'; g.fillRect(0, 0, V.w, V.h);
-    if (E.poste !== 'commande') bulleClient(null);
-    if (E.poste === 'commande') posteCommande(g, P, L, t);
-    else if (E.poste === 'caramel') posteCaramel(g, P, L, t);
+    if (E.poste === 'caramel') posteCaramel(g, P, L, t);
     else if (E.poste === 'four') posteFour(g, P, L, t);
     else if (E.poste === 'garnir') posteGarnir(g, P, L, t);
     else posteDresser(g, P, L, t);
-    if (E.poste !== 'commande') eclairer(g, L, E.poste);
+    eclairer(g, L, E.poste);
     entete(g, P, L, t);
     particules(g, P);
     g.restore();
   }
   const vue = { update, draw, pointeur, action() {} };
 
-  // pour les essais : un client servi d'un coup (#test)
-  const dev = { etat: () => E, servir, noter: () => noter(), aller, finir: () => fermer(true) };
-  return { lancer, REGLAGES, dev };
+  // pour les essais (#test)
+  const dev = { etat: () => E, carnet: () => K, note: () => N, servir, aller };
+  return { lancer, carnet, note, assiette, REGLAGES, dev };
 })();

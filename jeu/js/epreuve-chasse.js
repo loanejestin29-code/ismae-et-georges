@@ -1,20 +1,22 @@
 // =====================================================================
-//  epreuve-chasse.js — ÉPREUVE 6 : « La grande chasse » (le grenier de l'antiquaire, à Montaigu)
+//  epreuve-chasse.js — ÉPREUVE 6 : « L'atelier de Geppetto » (au-dessus de sa boutique, à Montaigu)
 //
-//  État (Scenes.quete.chasse) : 'aVenir' → 'quete' (dans le grenier) → 'final' → 'gagne'
-//  1. Après le caramel, l'antiquaire attend Ismae devant sa boutique (une flèche le montre) et le fait
-//     monter au grenier. En entrant, Georges file après une souris et disparaît dans le bazar ; un mot
-//     de Loane, épinglé à une poutre, explique la chasse.
-//  2. On fouille (bouton A) : l'armoire, la malle, les cartons, les draps… Cinq objets-souvenirs et
-//     Georges sont cachés. Tout près d'une bonne cachette, une petite étincelle brille ; dans le coin
-//     sombre, deux yeux jaunes clignent, et on entend miauler.
-//  3. Un objet trouvé : le jeu s'arrête, l'objet apparaît en grand, se retourne comme une carte et
-//     montre au dos un symbole d'une langue inconnue ; il rejoint la collection (en haut à gauche, un
-//     toucher l'ouvre) et le présentoir, au milieu du grenier. Georges, lui, n'a pas de symbole.
-//  4. Les six retrouvés : les objets se rangent sur le présentoir, se retournent, et leurs cinq symboles
-//     forment une phrase… illisible. Il faut un traducteur, qui ne s'obtient qu'en répondant à des
-//     questions sur Loane : le quiz final (annoncé).
-//  Les trouvailles et les endroits fouillés restent sur le téléphone (localStorage « jeu.chasse »).
+//  État (Scenes.quete.chasse) : 'aVenir' → 'quete' (dans l'atelier) → 'final' → 'gagne'
+//  1. Après le caramel, Geppetto (l'horloger qui fabrique des jouets) attend Ismae dans la rue, en face
+//     du restaurant, et le fait monter dans son atelier.
+//  2. En avançant, Ismae trébuche sur un jouet poussé par Figaro : il tombe, son sac s'ouvre, et les
+//     cinq souvenirs de son voyage s'envolent chacun dans un trésor de Geppetto ; Georges file derrière
+//     Figaro et disparaît. Jiminy Cricket sort d'une boîte d'allumettes : il sera son guide.
+//  3. Chaque endroit qui scintille (la grande horloge, le théâtre de marionnettes, le petit train, la
+//     boîte à musique, le tiroir à secret de l'établi, l'automate magicien) lance son mini-jeu
+//     (jeux-atelier.js), dans l'ordre qu'on veut. Réussi : le souvenir s'envole vers Ismae, apparaît en
+//     grand, se retourne comme une carte et montre au dos un symbole d'une langue inconnue ; il rejoint
+//     la collection (en haut à gauche, un toucher l'ouvre). Georges, lui, n'a pas de symbole.
+//  4. Les six retrouvés : les objets se retournent, et leurs cinq symboles forment une phrase… illisible.
+//     Alors la marionnette de l'étagère s'éclaire de bleu : Pinocchio s'anime, saute devant Ismae et
+//     lui annonce que le vrai boss final n'est pas encore vaincu… c'est Loane ! Le quiz final traduira
+//     le message (annoncé).
+//  Les souvenirs retrouvés restent sur le téléphone (localStorage « jeu.chasse »).
 //  Tous les textes sont dans config.js → chasse.
 // =====================================================================
 'use strict';
@@ -24,12 +26,12 @@ const Chasse = (() => {
   const $ = (id) => document.getElementById(id);
   const ORDRE = ['pansement', 'couronne', 'echarpe', 'ticket', 'chou']; // l'ordre des épreuves : celui de la phrase
   const TOUS = [...ORDRE, 'georges'];
-  // ce que cache chaque cachette (les autres ne cachent que du bric-à-brac)
-  const CONTENU = { couture: 'pansement', malle: 'couronne', armoire: 'echarpe', valises: 'ticket', chapeaux: 'chou', drapGeorges: 'georges' };
-  let S = { trouves: [], fouilles: [], commencee: false };
+  // ce que cache chaque trésor de Geppetto
+  const CONTENU = { horloge: 'echarpe', theatre: 'couronne', train: 'ticket', boite: 'chou', tiroir: 'pansement', magicien: 'georges' };
+  let S = { trouves: [], commencee: false };
   try {
     const v = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (v && Array.isArray(v.trouves)) S = { trouves: v.trouves.filter((k) => TOUS.includes(k)), fouilles: Array.isArray(v.fouilles) ? v.fouilles : [], commencee: !!v.commencee };
+    if (v && Array.isArray(v.trouves)) S = { trouves: v.trouves.filter((k) => TOUS.includes(k)), commencee: !!v.commencee };
   } catch (_) { /* rien */ }
   function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (_) { /* navigation privée */ } }
   const trouve = (k) => Q.chasse === 'gagne' || S.trouves.includes(k);
@@ -40,20 +42,21 @@ const Chasse = (() => {
   function init(J) {
     if (!Q.chasse) Q.chasse = 'aVenir';
     if (location.hash === '#reset') effacer();
+    Entites.portraits.jiminy = Atelier.portraitJiminy(); Entites.portraits.pinocchio = Atelier.portraitPinocchio();
     $('chasse-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (ouverte === null && !J.bloque()) collection(); });
     $('col-ok').addEventListener('click', fermerCollection);
     addEventListener('keydown', (e) => {
       if (ouverte !== null) { if (['Escape', 'Enter', 'NumpadEnter', 'Space'].includes(e.code)) { e.preventDefault(); fermerCollection(); } return; }
       if (e.code === 'KeyC' && !$('chasse').hidden && !J.bloque() && !J.overlay) collection();
     });
-    J.systemes.push(majGrenier);
+    J.systemes.push(majAtelier);
   }
   // nouvelle partie, ou l'épreuve rejouée depuis le carnet : la chasse repart de zéro
-  function effacer() { S = { trouves: [], fouilles: [], commencee: false }; sauver(); }
-  // une chasse commencée : on reprend directement dans le grenier
+  function effacer() { S = { trouves: [], commencee: false }; sauver(); }
+  // une chasse commencée : on reprend directement dans l'atelier
   const enCours = () => S.commencee;
 
-  // ------------------------------------------------------------ Montaigu : l'antiquaire, devant sa boutique
+  // ------------------------------------------------------------ Montaigu : Geppetto, dans la rue
   function montaigu(J) {
     const a = J.carte.antiquaire;
     if (!a) return;
@@ -62,87 +65,117 @@ const Chasse = (() => {
     if (Q.chasse === 'quete' && !trouve('georges')) cacherGeorges(J);
   }
   function antiquaire(J) {
-    const A2 = K().antiquaire;
+    const A2 = K().geppetto;
     if (Q.chasse === 'gagne') return A2.apres;
-    J.jouerScript([{ dire: Q.chasse === 'aVenir' ? A2.avant : A2.pendant }, { faire: () => { Musique.porte(); J.allerA('grenier', 'entree'); } }]);
+    J.jouerScript([{ dire: Q.chasse === 'aVenir' ? A2.avant : A2.pendant }, { faire: () => { Musique.porte(); J.allerA('atelier', 'entree'); } }]);
     return null;
   }
 
-  // ------------------------------------------------------------ le grenier
+  // ------------------------------------------------------------ l'atelier
   function cacherGeorges(J) { const G = J.georges; G.visible = false; G.mode = 'script'; G.chemin = null; G.x = -200; G.y = -200; }
   function entree(J) {
+    const C = J.carte;
     Musique.morceau('grenier');
-    if (Q.chasse === 'aVenir') { if (S.commencee) Q.chasse = 'quete'; else return intro(J); }
+    C.jiminy.visible = Q.chasse !== 'aVenir';
+    const pin = C.pinocchio; pin.vivant = Q.chasse === 'gagne'; pin.chemin = null; pin.nez = 0;
+    if (pin.vivant) { pin.x = 372; pin.y = 336; } else { pin.x = 265; pin.y = 44; } // dans l'atelier, ou sur son étagère
+    if (Q.chasse === 'aVenir') { if (S.commencee) { Q.chasse = 'quete'; C.jiminy.visible = true; } else return intro(J); }
     if (!trouve('georges')) cacherGeorges(J);
   }
-  // la première fois : une souris détale, Georges file derrière elle et disparaît ; puis le mot de Loane
+  // la première fois : Geppetto accueille Ismae ; Figaro pousse un jouet, Ismae tombe, les souvenirs s'envolent ;
+  // Georges file derrière Figaro ; Jiminy sort de sa boîte d'allumettes
   function intro(J) {
-    const C = J.carte, G = J.georges;
+    const C = J.carte, G = J.georges, p = J.joueur, fig = C.figaro, gep = C.geppetto, BANC = { x: gep.x, y: gep.y };
     J.cinematique = true;
-    const img = Grenier.souris(false);
-    const souris = { x: 296, y: 404, visible: false, chemin: [[400, 408], [520, 362], [618, 300], [690, 240], [672, 172]], get sortY() { return this.y; }, update() {},
-      draw(g) { if (this.visible) g.drawImage(img, Math.round(this.x - 5), Math.round(this.y - 6)); } };
-    C.dynamiques.push(souris);
-    const chemin = souris.chemin.map(([x, y]) => ({ x, y }));
+    const canard = { x: 250, y: 330, visible: false, get sortY() { return this.y; }, update() {}, draw(g) { if (!this.visible) return; const P = PX.painter(g.canvas); Atelier.jouet(P, 'canard', Math.round(this.x) - 6, Math.round(this.y), PX.rng(1)); } };
+    const chute = { actif: false, t: 0, vols: [], get sortY() { return p.y + 0.5; }, update(dt) { if (this.actif) this.t += dt; },
+      draw(g, J2) {
+        if (!this.actif) return;
+        const im = Entites.SPR.ismae.down.idle;
+        g.save(); g.translate(Math.round(p.x), Math.round(p.y - 4)); g.rotate(-Math.PI / 2 * Math.min(1, this.t / 0.25)); g.drawImage(im, -Math.round(im.width / 2), -im.height + 4); g.restore();
+        if (this.t < 2.5) for (let k = 0; k < 4; k++) { const a = J2.t * 6 + k * 1.57; g.fillStyle = k % 2 ? '#f2c230' : '#fff4b0'; g.fillRect(Math.round(p.x - 14 + Math.cos(a) * 9), Math.round(p.y - 14 + Math.sin(a) * 3), 2, 2); }
+        for (const v of this.vols) { const q = Math.min(1, Math.max(0, (this.t - v.d) / 1.1)); if (q <= 0 || q >= 1) continue; const e = q, x = v.x0 + (v.x1 - v.x0) * e, y = v.y0 + (v.y1 - v.y0) * e - Math.sin(e * Math.PI) * v.h, im2 = Grenier.objet(v.k); g.drawImage(im2, Math.round(x - im2.width / 2), Math.round(y - im2.height / 2)); }
+      } };
+    C.dynamiques.push(canard, chute);
     J.jouerScript([
       { attendre: 0.5 },
       { dire: K().arrivee },
-      { faire: () => { souris.visible = true; Musique.couic(); } },
-      { jusqua: (j) => { // la souris file vers le coin sombre
-        const c = souris.chemin[0]; if (!c) return true;
-        const dx = c[0] - souris.x, dy = c[1] - souris.y, d = Math.hypot(dx, dy), pas = 150 * j.dt;
-        if (d <= pas) { souris.x = c[0]; souris.y = c[1]; souris.chemin.shift(); } else { souris.x += dx / d * pas; souris.y += dy / d * pas; }
-        if (!G.chemin && souris.chemin.length < 4) { G.surprendre('!'); Musique.miaou(1.2, 0.1); G.allerVers(chemin, 135); }
-        return !souris.chemin.length;
+      { faire: () => { p.allerVers([{ x: 330, y: 340 }], 40); } },
+      { jusqua: () => !p.chemin },
+      { faire: () => { canard.visible = true; canard.x = 230; canard.y = 344; fig.x = 214; fig.y = 344; fig.mode = 'script'; Musique.miaou(1.3, 0.06); } },
+      { jusqua: (j) => { canard.x += 120 * j.dt; fig.x += 60 * j.dt; return canard.x >= p.x - 8; } },
+      { faire: () => { p.visible = false; chute.actif = true; Musique.choc ? Musique.choc() : Musique.oh(); J.secousse = 0.3;
+        const postes = C.postes, ks = Object.keys(CONTENU).filter((id) => CONTENU[id] !== 'georges');
+        ks.forEach((id, i) => { const [ex, ey] = postes[id].etincelle; chute.vols.push({ k: CONTENU[id], x0: p.x, y0: p.y - 16, x1: ex, y1: ey, h: 50 + i * 12, d: 0.35 + i * 0.18 }); });
+        for (let k = 0; k < 10; k++) J.particule('fumee', p.x + (Math.random() - 0.5) * 20, p.y - 4, { vx: (Math.random() - 0.5) * 30, vy: -6, max: 1 });
       } },
-      { faire: () => { souris.visible = false; } },
-      { jusqua: () => !G.chemin || !G.chemin.length },
-      { faire: () => { cacherGeorges(J); J.joueur.dir = 'right'; } },
-      { attendre: 0.3 },
-      { dire: K().georgesFile },
-      { faire: () => { J.joueur.dir = 'up'; } },
-      { dire: K().mot },
+      { attendre: 1.6 },
+      { faire: () => { G.surprendre && G.surprendre('!'); Musique.miaou(1.2, 0.1); G.allerVers([{ x: 520, y: 380 }, { x: 640, y: 440 }], 140); fig.mode = 'script'; fig.x = p.x + 20; } },
+      { jusqua: (j) => { fig.x += 150 * j.dt; fig.y += 40 * j.dt; return !G.chemin || !G.chemin.length; } },
+      { faire: () => { cacherGeorges(J); fig.x = 500; fig.y = 332; fig.mode = 'promeneur'; canard.visible = false; } },
+      { dire: K().chute },
+      { faire: () => { chute.actif = false; p.visible = true; p.dir = 'left'; gep.allerVers([{ x: gep.x, y: p.y - 2 }, { x: p.x - 20, y: p.y - 2 }], 70); } },
+      { jusqua: () => !gep.chemin },
+      { faire: () => { gep.dir = 'right'; } },
+      { dire: K().geppettoChute },
+      { faire: () => { C.jiminy.visible = true; C.jiminy.saut = 0.4; Musique.couic(); gep.dir = 'up'; p.dir = 'up'; } },
+      { dire: K().jiminy },
     ], () => {
+      gep.allerVers([{ x: BANC.x, y: p.y - 2 }, BANC], 60, () => { gep.dir = 'right'; });
       J.cinematique = false;
       Q.chasse = 'quete'; S.commencee = true; sauver();
       majHud();
       const h = $('chasse'); h.hidden = false; h.classList.remove('arrive'); void h.offsetWidth; h.classList.add('arrive');
     });
   }
-  // à chaque image, dans le grenier : la collection en haut à gauche ; Georges qui miaule sous son drap
-  let hudVu = null, miaouT = 2, appelT = 0;
-  function majGrenier(dt, J) {
-    // à Montaigu, l'antiquaire fait signe (un « ! » au-dessus de lui) tant qu'Ismae n'est pas monté
+  // à chaque image : la collection en haut à gauche (dans l'atelier) ; à Montaigu, Geppetto fait signe
+  let hudVu = null, appelT = 0;
+  function majAtelier(dt, J) {
     const a = J.carte.antiquaire;
     if (a && a.visible && Q.chasse === 'aVenir' && !J.bloque() && (appelT -= dt) < 0) { appelT = 2.4; a.dire('!', 1.3); }
-    const ici = J.carte.id === 'grenier' && Q.chasse !== 'aVenir';
-    if (ici !== hudVu) { hudVu = ici; $('chasse').hidden = !ici; if (ici) { majHud(); $('aide').hidden = true; } } // l'aide du début laisse la place à la collection
-    if (!ici || Q.chasse !== 'quete' || trouve('georges')) return;
-    const ca = J.carte.cachettes.drapGeorges, p = J.joueur, d = Math.hypot(p.x - ca.x, p.y - ca.y);
-    if (!J.bloque() && d < 160 && (miaouT -= dt) < 0) { miaouT = 3.5 + Math.random() * 3; Musique.miaou(1.15, d < 80 ? 0.07 : 0.035); ca.secoue = 0.45; }
-    if (ca.secoue > 0) { ca.secoue -= dt; ca.ob.x = ca.x0 + (ca.secoue > 0 && Math.floor(ca.secoue * 20) % 2 ? 1 : 0); }
+    const ici = J.carte.id === 'atelier' && Q.chasse !== 'aVenir';
+    if (ici !== hudVu) { hudVu = ici; $('chasse').hidden = !ici; if (ici) { majHud(); $('aide').hidden = true; } }
   }
 
-  // ------------------------------------------------------------ fouiller
-  function fouiller(id, J) {
-    const ca = J.carte.cachettes[id], k = CONTENU[id];
-    if (Q.chasse !== 'quete') return k ? K().vide : K().fouilles[id] || K().rien; // après la chasse, on regarde seulement
-    if (k && !trouve(k)) { secouer(J, ca, () => (k === 'georges' ? trouverGeorges(J, ca) : decouvrir(k, J, ca))); return null; }
-    if (k) return K().vide;
-    if (S.fouilles.includes(id)) return K().deja;
-    secouer(J, ca, () => { S.fouilles.push(id); sauver(); J.dire(K().fouilles[id] || K().rien); });
+  // ------------------------------------------------------------ les trésors de Geppetto : un mini-jeu chacun
+  function poste(id, J) {
+    const k = CONTENU[id], P2 = K().postes[id];
+    if (Q.chasse !== 'quete') return P2.avant;
+    if (trouve(k)) return P2.fait;
+    J.jouerScript([{ dire: P2.intro }], () => {
+      JeuxAtelier.lancer(id, J, (ok) => {
+        if (!ok) { J.cinematique = false; return; }
+        const ca = J.carte.postes[id];
+        if (k === 'georges') trouverGeorges(J, ca); else decouvrir(k, J, ca);
+      });
+    });
     return null;
   }
-  // Ismae fouille : le meuble tremble, la poussière vole
-  function secouer(J, ca, fin) {
-    let t = 0;
-    Musique.porte();
-    J.jouerScript([{ jusqua: (j) => {
-      t += j.dt;
-      ca.ob.x = ca.x0 + (t < 0.55 ? (Math.floor(t * 24) % 2 ? 1 : -1) : 0);
-      if (Math.random() < j.dt * 18) j.particule('fumee', ca.x + (Math.random() - 0.5) * ca.w * 0.8, ca.y - 4 - Math.random() * ca.h * 0.6, { vx: (Math.random() - 0.5) * 14, vy: -5 - Math.random() * 8, max: 1.3 });
-      return t > 0.7;
-    } }], () => { ca.ob.x = ca.x0; fin(); });
+  // ce que montre chaque trésor sur la carte, selon que son souvenir a été retrouvé ou non
+  function dessinPoste(id, g, J, x, y) {
+    const t = J.t || 0, P = PX.painter(g.canvas), fait = trouve(CONTENU[id]);
+    if (id === 'theatre') { // le roi lion de bois, sur la scène (avec la couronne tant qu'il ne l'a pas rendue)
+      const sw = Math.round(Math.sin(t * 1.4) * 1.5);
+      Objets.line(P, x - 8, y - 46, x - 6 + sw, y - 22, '#e8e4dc'); Objets.line(P, x + 8, y - 46, x + 6 + sw, y - 22, '#e8e4dc');
+      P.trap(x - 4 + sw, 8, x - 6 + sw, 12, y - 16, 12, '#b8343a'); P.ellipse(x + sw, y - 20, 6, 5, '#a8641e'); P.ellipse(x + sw, y - 20, 4, 4, '#e8b860'); P.px(x - 2 + sw, y - 21, '#1d1626'); P.px(x + 2 + sw, y - 21, '#1d1626');
+      if (!fait) { P.rect(x - 3 + sw, y - 28, 7, 3, '#e8b830'); P.px(x - 3 + sw, y - 29, '#f8e070'); P.px(x + sw, y - 29, '#f8e070'); P.px(x + 3 + sw, y - 29, '#f8e070'); }
+      P.vline(x - 3 + sw, y - 4, 4, '#c8943a'); P.vline(x + 3 + sw, y - 4, 4, '#c8943a');
+    } else if (id === 'train') { // arrêté et renversé… ou qui tourne gaiement autour du village
+      const items = [];
+      if (fait) { for (let w = 0; w < 3; w++) { const a = t * 0.9 - w * 0.22; items.push([x + Math.cos(a) * 74, y + Math.sin(a) * 34, w]); } }
+      else items.push([x - 30, y + 34, 0], [x - 18, y + 33, 1], [x - 4, y + 36, 2]);
+      for (const [wx, wy, w] of items) { const col = ['#b8343a', '#3a6aa8', '#e8b830'][w]; g.fillStyle = '#1d1626'; g.fillRect(Math.round(wx) - 5, Math.round(wy) - 6, 10, 8); g.fillStyle = col; g.fillRect(Math.round(wx) - 4, Math.round(wy) - 5, 8, 6); if (w === 0) { g.fillStyle = '#1d1626'; g.fillRect(Math.round(wx) - 2, Math.round(wy) - 9, 3, 4); } }
+      if (fait && Math.floor(t * 3) % 2) { g.fillStyle = '#e8e4f0'; g.fillRect(Math.round(items[0][0]) - 1, Math.round(items[0][1]) - 12, 2, 2); }
+    } else if (id === 'boite') { // la danseuse : immobile, ou qui tourne
+      const im = Atelier.danseuse(fait ? Math.floor(t * 6) : 0); g.drawImage(im, Math.round(x - 4), Math.round(y - 14));
+    }
+  }
+  // les répliques des personnages de l'atelier
+  function parler(qui, J) {
+    const L = K().parler[qui];
+    if (qui === 'jiminy' && Q.chasse === 'gagne') { phrase(J, false, () => J.dire(K().relire, () => { J.cinematique = false; })); return null; }
+    if (!L) return null;
+    return Q.chasse === 'gagne' ? L.apres : Q.chasse === 'quete' ? L.pendant : L.avant;
   }
 
   // ------------------------------------------------------------ l'animation par-dessus le jeu (découverte, Georges, la phrase)
@@ -371,61 +404,53 @@ const Chasse = (() => {
     });
   }
 
-  // ------------------------------------------------------------ le présentoir, au milieu du grenier
-  function dessinTable(g, J, T) {
-    ORDRE.forEach((k, i) => {
-      if (!trouve(k)) return;
-      const [dx, dy] = T.places[i], im = Grenier.objet(k);
-      g.drawImage(im, Math.round(T.x + dx - im.width / 2), Math.round(T.y + dy - im.height + 3));
-    });
-  }
-  function presentoir(J) {
-    if (Q.chasse === 'gagne') { phrase(J, false, () => J.dire(K().relire, () => { J.cinematique = false; })); return null; }
-    const n = ORDRE.filter(trouve).length;
-    return n ? [K().presentoir[1].replace('{n}', n)] : [K().presentoir[0]];
-  }
-  // les petites lueurs, par-dessus l'éclairage : l'étincelle près des bonnes cachettes, les yeux de Georges, la phrase
+  // les petites lueurs, par-dessus l'éclairage : les trésors qui gardent un souvenir scintillent ; la phrase, à la fin
   function lueurs(g, J, sprLum) {
     const C = J.carte, p = J.joueur;
-    if (Q.chasse === 'quete' && !trouve('georges')) { // le coin où Georges s'est caché reste dans le noir
-      const ca = C.cachettes.drapGeorges, gr = g.createRadialGradient(ca.x - 4, ca.y - 14, 8, ca.x - 4, ca.y - 14, 96);
-      gr.addColorStop(0, 'rgba(8,4,18,0.62)'); gr.addColorStop(0.6, 'rgba(8,4,18,0.4)'); gr.addColorStop(1, 'rgba(8,4,18,0)');
-      g.fillStyle = gr; g.fillRect(ca.x - 100, ca.y - 110, 200, 200);
-    }
     if (Q.chasse === 'quete') {
       for (const [id, k] of Object.entries(CONTENU)) {
-        if (k === 'georges' || trouve(k)) continue;
-        const ca = C.cachettes[id];
-        if (!ca || Math.hypot(p.x - ca.x, p.y - ca.y) > 80) continue;
-        const ph = (J.t * 0.7 + ca.x * 0.013) % 1;
-        if (ph > 0.22) continue;
-        const a = Math.sin(ph / 0.22 * Math.PI), [ex, ey] = ca.etincelle;
-        g.globalAlpha = a * 0.6; g.drawImage(sprLum(7, 'xmas'), ex - 7, ey - 7);
+        if (trouve(k)) continue;
+        const ca = C.postes[id], [ex, ey] = ca.etincelle, pres = Math.hypot(p.x - ca.x, p.y - ca.y) < 90;
+        const ph = (J.t * (pres ? 1.1 : 0.6) + ca.x * 0.013) % 1;
+        if (ph > 0.3) continue;
+        const a = Math.sin(ph / 0.3 * Math.PI);
+        g.globalAlpha = a * (pres ? 0.8 : 0.5); g.drawImage(sprLum(pres ? 10 : 7, 'xmas'), ex - (pres ? 10 : 7), ey - (pres ? 10 : 7));
         g.globalAlpha = a; g.fillStyle = '#fff6c0'; g.fillRect(ex, ey - 3, 1, 7); g.fillRect(ex - 3, ey, 7, 1); g.fillStyle = '#ffffff'; g.fillRect(ex, ey, 1, 1);
         g.globalAlpha = 1;
       }
-      if (!trouve('georges')) { // deux yeux jaunes, sous le drap, qui clignent
-        const ca = C.cachettes.drapGeorges, x = ca.x - 10, y = ca.y - 3;
-        if ((J.t % 3.2) < 2.95) { g.globalAlpha = 0.45; g.drawImage(sprLum(4, 'xmas'), x - 1, y - 3); g.drawImage(sprLum(4, 'xmas'), x + 5, y - 3); g.globalAlpha = 1; g.fillStyle = '#f2c230'; g.fillRect(x, y, 2, 2); g.fillRect(x + 6, y, 2, 2); g.fillStyle = '#1d1626'; g.fillRect(x + 1, y, 1, 2); g.fillRect(x + 7, y, 1, 2); }
-      }
     }
-    if (Q.chasse === 'gagne') { // la phrase flotte au-dessus du présentoir
-      const T = C.table;
+    const pin = C.pinocchio;
+    if (pin && pin.lueur > 0) { const r = 14 + Math.round(Math.sin(J.t * 6) * 2); g.globalAlpha = Math.min(1, pin.lueur); g.drawImage(sprLum(r, 'neon'), Math.round(pin.x - r), Math.round(pin.y - 12 - r)); for (let k = 0; k < 6; k++) { const a = J.t * 4 + k; g.fillStyle = '#cfe6ff'; g.fillRect(Math.round(pin.x + Math.cos(a) * 12), Math.round(pin.y - 12 + Math.sin(a) * 10), 1, 1); } g.globalAlpha = 1; }
+    if (Q.chasse === 'gagne') { // la phrase flotte au-dessus de l'établi
       ORDRE.forEach((k, i) => {
-        const sym = Grenier.symbole(k), x = T.x - 34 + i * 17, y = T.y - 66 + Math.round(Math.sin(J.t * 2 + i) * 1.5);
+        const sym = Grenier.symbole(k), x = 166 + i * 17, y = 196 + Math.round(Math.sin(J.t * 2 + i) * 1.5);
         g.globalAlpha = 0.55; g.drawImage(sprLum(9, 'xmas'), x - 5, y - 4); g.globalAlpha = 1;
         g.drawImage(sym, x - 4, y - 5);
       });
     }
   }
 
-  // ------------------------------------------------------------ la fin : la phrase, le traducteur, le quiz final
+  // ------------------------------------------------------------ la fin : la phrase, Pinocchio, la boss finale
   function verifierFin(J) {
     if (Q.chasse !== 'quete' || !TOUS.every(trouve)) return;
     Q.chasse = 'final';
     J.cinematique = true;
+    const C = J.carte, pin = C.pinocchio, p = J.joueur, R = K().pinocchio;
     J.jouerScript([{ attendre: 0.3 }, { dire: K().finale.debut }], () => {
-      phrase(J, true, () => J.jouerScript([{ attendre: 0.2 }, { dire: K().finale.apres }], () => {
+      phrase(J, true, () => J.jouerScript([
+        { attendre: 0.2 },
+        { dire: K().finale.apres },
+        { faire: () => { pin.lueur = 3; Musique.magie(); } },
+        { attendre: 1.4 },
+        { faire: () => { pin.vivant = true; pin.chemin = [{ x: pin.x, y: 150, v: 160 }, { x: p.x + 18, y: p.y + 2, v: 110 }]; Musique.couic(); } },
+        { jusqua: () => !pin.chemin },
+        { faire: () => { p.dir = p.x < pin.x ? 'right' : 'left'; } },
+        { dire: R.debut },
+        { faire: () => { pin.nez = 6; Musique.bip(300, 0.05); Musique.bip(200, 0.05); } },
+        { dire: R.nez },
+        { faire: () => { pin.nez = 0; } },
+        { dire: R.fin },
+      ], () => {
         Musique.victoire();
         Indices.gagner(5, () => { Q.chasse = 'gagne'; J.cinematique = false; majHud(); Indices.suite(K().suite); });
       }));
@@ -487,7 +512,7 @@ const Chasse = (() => {
   }
 
   return {
-    init, effacer, enCours, montaigu, antiquaire, entree, fouiller, presentoir, dessinTable, lueurs,
-    dev: { trouver: (k) => { if (!S.trouves.includes(k)) S.trouves.push(k); sauver(); majHud(k); }, etat: () => S, decouvrir: (k) => decouvrir(k, Jeu, Jeu.carte.cachettes[Object.keys(CONTENU).find((c) => CONTENU[c] === k)]), finale: () => verifierFin(Jeu) },
+    init, effacer, enCours, montaigu, antiquaire, entree, poste, dessinPoste, parler, lueurs,
+    dev: { trouver: (k) => { if (!S.trouves.includes(k)) S.trouves.push(k); sauver(); majHud(k); }, etat: () => S, decouvrir: (k) => decouvrir(k, Jeu, Jeu.carte.postes[Object.keys(CONTENU).find((c) => CONTENU[c] === k)]), finale: () => verifierFin(Jeu) },
   };
 })();

@@ -605,6 +605,8 @@ const Jeu = (() => {
   J.demarrer = () => { actif = true; ecran.focus && ecran.focus(); };
   J.enPause = false;
   J.pause = (oui) => { J.enPause = oui; if (oui && J.relacher) J.relacher(); };
+  // (mode d'essai #test seulement) faire avancer le jeu de n images d'un coup, sans attendre l'horloge du navigateur
+  if (location.hash.startsWith('#test')) J.pas = (n = 1, dt = 1 / 30) => { for (let k = 0; k < n; k++) { if (actif && !J.enPause && !J.overlay) update(dt); } render(); };
   J.V = V; J.cam = cam;
   return J;
 })();
