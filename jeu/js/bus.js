@@ -184,6 +184,12 @@ const Bus = (() => {
     }));
     SP.eglise.lum = [[18, 12], [10, 35], [26, 35]]; SP.chalet.lum = [[9, 26], [23, 26]]; SP.ferme.lum = [[10, 27], [26, 27]];
     SP.cimes = []; for (const rr of [4, 5, 6, 7, 8, 9]) for (let t = 0; t < 3; t++) SP.cimes.push(cime(rr, t, rr * 7 + t * 3));
+    // la forêt : des arbres tous différents, à mélanger (sapins de plusieurs tailles, pins ronds, bouleaux, buissons)
+    SP.sapinsVaries = [[18, 0.5], [22, 0.75], [26, 0.6], [30, 0.9], [34, 0.7], [38, 0.85], [24, 0.35], [42, 0.8]].map(([h, n], k) => sapinNeige(h, n, 900 + k));
+    SP.pinsRonds = [20, 26, 30].map((h, k) => pinRond(h, 950 + k));
+    SP.bouleaux = [22, 28, 32].map((h, k) => bouleau(h, 970 + k));
+    SP.buissons = [0, 1, 2].map((k) => buisson(990 + k));
+    SP.troncCouche = troncCouche(); SP.souche = souche(); SP.cabane = cabane(); SP.cabane.lum = [[9, 21], [26, 21]];
     // le grand sapin de la place du village (guirlandes) et la tour des remparts de Montaigu
     SP.grandSapin = mk(40, 58, (P) => {
       P.rect(18, 50, 4, 7, '#4a3020');
@@ -344,8 +350,49 @@ const Bus = (() => {
     return (HALOS[k] = c);
   }
 
+  // un pin au houppier arrondi (vu de trois quarts), la neige posée sur le dessus des touffes
+  function pinRond(h, seed) {
+    const r = PX.rng(seed), w = Math.round(h * 0.7) | 1, cx = (w - 1) / 2;
+    return mk(w, h, (P) => {
+      P.rect(cx - 1, Math.round(h * 0.55), 3, h - Math.round(h * 0.55), '#5a3a26'); P.vline(cx - 1, Math.round(h * 0.55), h - Math.round(h * 0.55), '#7a5236');
+      const touffes = [[0, 0.26, 0.42], [-0.28, 0.42, 0.3], [0.28, 0.44, 0.3], [-0.12, 0.6, 0.3], [0.16, 0.62, 0.28]];
+      for (const [dx, dy, rr] of touffes) {
+        const x = cx + dx * w, y = h * dy, R = rr * w * 0.9, Ry = R * 0.8;
+        P.ellipse(Math.round(x), Math.round(y), Math.round(R), Math.round(Ry), '#1e4632'); P.ellipse(Math.round(x - 1), Math.round(y - 1), Math.max(1, Math.round(R - 1)), Math.max(1, Math.round(Ry - 1)), '#2a5a40');
+        for (let k = -R; k <= R * 0.6; k++) if (r() < 0.75) P.px(Math.round(x + k), Math.round(y - Ry * Math.sqrt(Math.max(0, 1 - (k / R) ** 2))), k > R * 0.2 ? '#c8d6ea' : '#f4f8ff');
+      }
+    });
+  }
+  // un bouleau : un tronc blanc marqué de noir, de fines branches, un peu de neige
+  function bouleau(h, seed) {
+    const r = PX.rng(seed), w = Math.round(h * 0.6) | 1, c = PX.canvas(w, h), P = PX.painter(c), cx = (w - 1) / 2;
+    P.rect(cx - 1, Math.round(h * 0.25), 2, h - Math.round(h * 0.25), '#e8e4dc'); P.vline(cx, Math.round(h * 0.25), h - Math.round(h * 0.25), '#c8c2b8');
+    for (let y = Math.round(h * 0.3); y < h - 1; y += 3 + r.int(3)) P.hline(cx - 1, y, 1 + r.int(2), '#2a2630');
+    for (let k = 0; k < 6; k++) { const y = Math.round(h * (0.12 + k * 0.1)), s = k % 2 ? 1 : -1, l = Math.round(w * (0.25 + r() * 0.2)); Objets.line(P, cx, y + 4, cx + s * l, y, '#6a5a50'); P.px(cx + s * l, y - 1, '#f4f8ff'); if (r() < 0.5) P.px(cx + s * (l - 1), y, '#c8a040'); }
+    return PX.outline(c, '#3a3440');
+  }
+  const buisson = (seed) => { const r = PX.rng(seed); return mk(14, 9, (P) => { P.ellipse(7, 5, 6, 4, '#2a4a30'); P.ellipse(6, 4, 5, 3, '#365a3c'); for (let x = 2; x < 12; x++) if (r() < 0.8) P.px(x, 1 + Math.round(Math.abs(x - 6.5) * 0.5), '#f4f8ff'); }); };
+  const troncCouche = () => mk(26, 8, (P) => { P.rect(2, 2, 22, 5, '#6a4428'); P.hline(2, 2, 22, '#8a5e3a'); P.hline(2, 6, 22, '#4a2e1a'); P.ellipse(24, 4, 2, 3, '#c8a070'); P.px(24, 4, '#8a6a44'); P.rect(3, 0, 18, 2, '#f4f8ff'); P.hline(5, 1, 12, '#dfe8f4'); });
+  const souche = () => mk(10, 9, (P) => { P.rect(1, 3, 8, 5, '#6a4428'); P.vline(1, 3, 5, '#8a5e3a'); P.ellipse(5, 3, 4, 2, '#c8a070'); P.ellipse(5, 2, 4, 1, '#f4f8ff'); P.rect(0, 7, 2, 2, '#5a3a20'); P.rect(8, 7, 2, 2, '#5a3a20'); });
+  const cabane = () => mk(34, 30, (P) => {
+    P.rect(3, 14, 28, 14, '#7a4a2a'); for (let y = 15; y < 28; y += 3) { P.hline(3, y, 28, '#8a5a34'); P.hline(3, y + 2, 28, '#5a3420'); }
+    P.trap(17, 2, 1, 32, 2, 13, '#eef3fb'); P.hline(1, 14, 32, '#c8d6ea'); P.rect(24, 0, 4, 6, '#6a6a7a'); P.rect(14, 19, 6, 9, '#3a2418'); P.rect(6, 18, 5, 5, '#ffcf72'); P.rect(23, 18, 5, 5, '#ffcf72'); P.vline(8, 18, 5, '#7a4a2a'); P.vline(25, 18, 5, '#7a4a2a');
+  });
+
   const TR = 128, OBJETS = new Map(), TRANCHES = new Map();
   let largeurTr = 0;
+  // un bosquet : quelques arbres mêlés autour d'un centre, assez espacés pour qu'on les distingue un à un
+  function bosquet(r, pose, gx, gy, n, etendue, especes) {
+    const pris = [];
+    for (let t = 0, essais = 0; t < n && essais < n * 6; essais++) {
+      const a = r() * Math.PI * 2, d = Math.sqrt(r()) * etendue, x = gx + Math.cos(a) * d * 1.4, y = gy + Math.sin(a) * d * 0.7;
+      if (pris.some(([px, py]) => Math.abs(px - x) < 9 && Math.abs(py - y) < 6)) continue;
+      pris.push([x, y]); t++;
+      const q = r(); let im = especes[0][1][0];
+      for (let s = 0, acc = 0; s < especes.length; s++) { acc += especes[s][0]; if (q < acc) { const l = especes[s][1]; im = l[Math.floor(r() * l.length)]; break; } }
+      pose(im, x, y);
+    }
+  }
   function objetsTranche(k, G) {
     if (OBJETS.has(k)) return OBJETS.get(k);
     const r = PX.rng(9001 + k * 7919), out = [], y0 = k * TR, dyn = [];
@@ -382,29 +429,21 @@ const Bus = (() => {
             }
             if (d0 > 120) for (let n = 0; n < 2; n++) pose(pick(SP.sapins), xa + r() * (xb - xa), py0 + r() * (py1 - py0));
           } else if (p === 'foret') {
-            // la forêt vue d'en haut : des cimes de tailles différentes, serrées en masses (de l'ombre entre elles),
-            // tassées au cœur, plus clairsemées vers la route (la lisière : de jeunes sapins et des arbres nus). Une
-            // clairière de temps en temps (un cerf), jamais rien sur la rivière gelée.
-            const dist = (x) => (x - bord) * c;
-            const clair = r() < 0.35 ? { x: xa + 20 + r() * Math.max(0, xb - xa - 40), y: py0 + 20 + r() * (py1 - py0 - 40), r: 14 + r() * 10 } : null;
-            const mel = melange((py0 + py1) / 2 / LONGUEUR), doux = mel.a.id !== mel.b.id;
-            const auBord = (x, y) => Math.min(x - xa, xb - x, y - py0, py1 - y);
-            for (let y = py0 + r() * 4; y < py1; y += 6 + r() * 4) {
-              for (let x = xa + r() * 6; x < xb; x += 6 + r() * 5) {
-                const px = x + (r() - 0.5) * 4, py = y + (r() - 0.5) * 4, dd = dist(px);
-                if (Math.abs(py - RIV.y - RIV.h / 2) < RIV.h / 2 + 8) continue;
-                if (clair && Math.hypot((px - clair.x) / 1.3, py - clair.y) < clair.r) continue;
-                if (dd < 30 && r() < (30 - dd) / 18) continue;
-                if (doux && auBord(px, py) < 18 && r() < (18 - auBord(px, py)) / 14) continue;
-                const coeur = Math.min(1, dd / 90), rr = 4 + Math.floor(r() * 3 + coeur * 3);
-                out.push({ cime: SP.cimes[(rr - 4) * 3 + Math.floor(r() * 3)], x: Math.round(px), y: Math.round(py), rr });
-              }
+            // une forêt dessinée, pas un papier peint : des bosquets d'arbres différents (sapins, pins ronds,
+            // bouleaux, buissons), de la neige entre eux ; un tronc couché, une souche, parfois une cabane de
+            // bûcheron ou un cerf ; jamais rien sur la rivière gelée, peu d'arbres au bord de la route
+            const surRiv = (y) => Math.abs(y - RIV.y - RIV.h / 2) < RIV.h / 2 + 14;
+            const ESP = [[0.55, SP.sapinsVaries], [0.18, SP.pinsRonds], [0.15, SP.bouleaux], [0.12, SP.buissons]];
+            const aire = (xb - xa) * (py1 - py0), nb = Math.max(1, Math.round(aire / 4200 + r() * 0.6));
+            for (let gI = 0; gI < nb; gI++) {
+              const gx = xa + 14 + r() * Math.max(1, xb - xa - 28), gy = py0 + 16 + r() * Math.max(1, py1 - py0 - 28);
+              if (surRiv(gy) || ((gx - bord) * c < 26 && r() < 0.7)) continue;
+              bosquet(r, (im, x, y) => { if (!surRiv(y) && (x - bord) * c > 12) pose(im, x, y); }, gx, gy, 3 + Math.floor(r() * 5), 10 + r() * 10, ESP);
             }
-            if (clair && r() < 0.6 && Math.abs(clair.y - RIV.y - RIV.h / 2) > RIV.h + 20) pose(SP.cerf, clair.x, clair.y + 5);
-            if (d0 < 20) for (let y = py0 + r() * 16; y < py1; y += 16 + r() * 20) {
-              if (Math.abs(y - RIV.y - RIV.h / 2) < RIV.h / 2 + 8) continue;
-              pose(r() < 0.5 ? pick(SP.arbresNus) : SP.sapins[r() < 0.5 ? 0 : 4], X(10 + r() * 14), y);
-            }
+            for (let n = Math.floor(r() * 3); n > 0; n--) { const x = xa + 10 + r() * (xb - xa - 20), y = py0 + 8 + r() * (py1 - py0 - 16); if (!surRiv(y)) pose(pick([SP.troncCouche, SP.souche, ...SP.buissons]), x, y); }
+            if (r() < 0.12 && d0 > 30) { const y = py0 + 30 + r() * (py1 - py0 - 50); if (!surRiv(y)) pose(SP.cabane, (xa + xb) / 2, y); }
+            if (r() < 0.2) { const y = py0 + 20 + r() * (py1 - py0 - 30); if (!surRiv(y)) pose(SP.cerf, xa + 20 + r() * (xb - xa - 40), y); }
+            if (d0 < 20) for (let y = py0 + r() * 30; y < py1; y += 40 + r() * 40) { if (!surRiv(y)) pose(pick(SP.bouleaux), X(16 + r() * 12), y); }
           } else {
             // la montagne : de grandes étendues de neige, des bosquets de sapins serrés, des rochers, parfois un chalet,
             // un lac gelé ou un bonhomme de neige ; les sapins ne passent jamais devant ce qui est déjà posé, et rien ne
@@ -420,20 +459,13 @@ const Bus = (() => {
             const maison = r() < 0.8 ? SP.chalet : SP.bonhomme;
             if (r() < 0.3 && d0 > 30) poseSi(maison, xa + 20 + r() * (xb - xa - 40), ou(maison), true);
             for (let n = Math.floor(r() * 2.4); n > 0; n--) { const ro = SP.rochers[r() < 0.6 ? 1 : Math.floor(r() * 3)]; poseSi(ro, xa + 12 + r() * (xb - xa - 24), ou(ro), true); }
-            // les bosquets : des sapins serrés autour d'un centre, les plus grands au milieu
-            for (let n = (Math.sin(k * 1.7 + d0 * 0.05 + c) > -0.3 ? 1 : 0) + (r() < 0.5 ? 1 : 0); n > 0; n--) {
-              const rx = 14 + r() * 14, ry = Math.min(9 + r() * 8, (hy - 36) / 2), gx = xa + 16 + r() * (xb - xa - 32), gy = py0 + ry + 2 + r() * Math.max(0, hy - 2 * ry - 34);
-              for (let y = Math.ceil((gy - ry) / 8) * 8; y <= gy + ry; y += 8) {
-                const dec = (y / 8) % 2 ? 5 : 0;
-                for (let x = Math.ceil((gx - rx - dec) / 10) * 10 + dec; x <= gx + rx; x += 10) {
-                  const e = ((x - gx) / rx) ** 2 + ((y - gy) / ry) ** 2;
-                  if (e > 1 || (e > 0.6 && r() < 0.5)) continue;
-                  poseSi(SP.sapins[e < 0.3 ? (r() < 0.5 ? 3 : 5) : e < 0.65 ? (r() < 0.5 ? 2 : 6) : (r() < 0.5 ? 0 : 4)], x + Math.floor(r() * 3) - 1, y);
-                }
-              }
+            // des bosquets lâches de sapins de tailles différentes (et un buisson de temps en temps)
+            for (let n = (Math.sin(k * 1.7 + d0 * 0.05 + c) > -0.3 ? 1 : 0) + (r() < 0.4 ? 1 : 0); n > 0; n--) {
+              const gx = xa + 22 + r() * Math.max(1, xb - xa - 44), gy = py0 + 30 + r() * Math.max(1, hy - 44);
+              bosquet(r, (im, x, y) => poseSi(im, x, y, false), gx, gy, 4 + Math.floor(r() * 4), 8 + r() * 7, [[0.85, SP.sapinsVaries], [0.15, SP.buissons]]);
             }
             // et quelques sapins isolés
-            for (let n = 1 + Math.floor(r() * 3); n > 0; n--) poseSi(SP.sapins[r() < 0.5 ? 0 : 4], xa + 10 + r() * (xb - xa - 20), py0 + 2 + r() * (hy - 26));
+            for (let n = Math.floor(r() * 2); n > 0; n--) poseSi(SP.sapins[r() < 0.5 ? 0 : 4], xa + 10 + r() * (xb - xa - 20), py0 + 2 + r() * (hy - 26));
           }
         }
         d0 = d1;
@@ -790,16 +822,7 @@ const Bus = (() => {
       for (let y = Math.floor((top - (Math.floor(E.d) % 22)) / 22) * 22 + (Math.floor(E.d) % 22); y < bot; y += 22) { g.fillStyle = '#8a8e9a'; g.fillRect(rx - 12, y, 8, 6); g.fillStyle = '#b4b8c4'; g.fillRect(rx - 12, y, 8, 2); g.fillStyle = 'rgba(20,24,50,0.4)'; g.fillRect(rx - 4, y + 2, 10, 3); }
       g.fillStyle = '#6a6e7a'; g.fillRect(rx + rw + 4, top, 3, bot - top); // le bord du toit, au-dessus de la route
     } }
-    // le premier plan, qui défile plus vite : de grandes cimes sombres au bord de l'écran dans la forêt, l'ombre des
-    // nuages sur la montagne et la campagne (de la profondeur, sans rien cacher de la route)
-    const pp = (E.d * 1.45);
-    for (let k = -1; k < 4; k++) {
-      const yy = Math.floor(pp / 140) - k, ry = Math.round(busY - (yy * 140 - pp)), rr = PX.rng(yy * 13 + 7), cote = rr() < 0.5 ? -1 : 1;
-      if (ici(ry) !== 'foret') continue;
-      const cx = cote < 0 ? -4 + rr() * 22 : w + 4 - rr() * 22, im = SP.cimes[15 + Math.floor(rr() * 3)], z = 3 + Math.round(rr() * 2);
-      g.globalAlpha = 0.5; g.drawImage(ombreDe(im), Math.round(cx - im.width * z / 2 + 10), Math.round(ry - im.height * z / 2 + 8), im.width * z, im.height * z);
-      g.globalAlpha = 0.93; g.drawImage(im, Math.round(cx - im.width * z / 2), Math.round(ry - im.height * z / 2), im.width * z, im.height * z); g.globalAlpha = 1;
-    }
+    // l'ombre des nuages qui glisse sur la montagne et la campagne (de la profondeur, sans rien cacher de la route)
     for (let k = 0; k < 3; k++) {
       const per = 520, yy = ((E.d * 0.9 + k * 190) % per), ry = Math.round(h - yy + 60), p2 = ici(Math.max(0, Math.min(h - 1, ry)));
       if (p2 !== 'montagne' && p2 !== 'campagne') continue;
