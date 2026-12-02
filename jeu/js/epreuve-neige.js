@@ -183,7 +183,7 @@ const EpreuveNeige = (() => {
       // Georges trottine à sa rencontre, un peu à l'écart d'Ismae, et Olaf le rejoint
       { faire: () => { const G = J.georges, H = { x: p.x + 30, y: p.y + 10 }; J.acteurs = [o]; J.regard = { x: H.x, y: H.y - 4 }; G.allerVers([{ x: H.x - 6, y: H.y }], 46); o.allerVers([{ x: H.x + 8, y: H.y - 6 }, { x: H.x + 7, y: H.y + 1 }], 40, (q) => { q.dir = 'left'; }); } },
       { jusqua: () => !o.chemin && !(J.georges.chemin && J.georges.chemin.length) },
-      { faire: () => { J.zoomer(0.75, 0.6); } }, // gros plan sur le câlin
+      { faire: () => { J.zoomer(0.6, 0.6); } }, // gros plan sur le câlin (environ 1,5 fois plus près)
       { attendre: 0.5 },
       { faire: () => { calin.debut(J, o); Musique.miaou(1.1, 0.1); } },
       { attendre: 2.6 },
