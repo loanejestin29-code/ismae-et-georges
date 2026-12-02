@@ -354,13 +354,22 @@ image ni aucun son externe.
   vrais symboles et trois leurres, mélangés). Le symbole à traduire clignote ; on touche le même sur
   la fiche, et ses lettres s'écrivent : « Deux jours, deux mondes, une aventure à vivre ensemble… ».
 - **La cinématique** : la caméra recule ; Loane rejoint Ismae, et ils remontent l'allée côte à côte
-  (Georges derrière). La brume se lève devant eux : la forêt enchantée et ses guirlandes, un portique
-  de lumières, la grande rue illuminée où les amis de l'aventure les acclament (Olaf, Anna, Elsa,
-  Robin, Linguini avec Rémy sur la tête, Geppetto, Pinocchio et Jiminy), la place et la foule des
-  habitants de Montaigu, et le château. Ils s'arrêtent, de dos ; le feu d'artifice commence au-dessus
-  du château (fusées, cœurs, saules dorés), et au plus beau moment le texte final s'affiche (il est
-  codé dans `config.js` → `finale.fin`, pour que la surprise ne se lise pas dans le code). Le feu
-  d'artifice continue ensuite, plus doucement.
+  (Georges derrière), dans la forêt enchantée : la brume s'ouvre juste devant eux. Puis un éclair de
+  magie, et c'est **le parc** (`js/parc.js`), vu de côté comme au cinéma, en plusieurs plans qui
+  défilent : ils passent les grilles (deux mascottes en costume accueillent les visiteurs) et remontent la
+  grande rue de Noël, ses façades à l'ancienne collées les unes aux autres (enseignes, auvents rayés,
+  vitrines allumées, guirlandes), le grand sapin, le carrousel, le tramway à cheval, une foule de
+  promeneurs (oreilles de souris, ballons) et, au-dessus des toits, les attractions qui tournent : la
+  tour qui monte et descend, la grande roue, le manège volant, la montagne rouge et son petit train,
+  les montagnes russes. Les amis de l'aventure les acclament au passage (Olaf, Anna, Elsa, Robin,
+  Linguini avec Rémy sur la tête, Geppetto, Pinocchio et Jiminy). Au bout, le château : ils
+  s'arrêtent et se retournent vers lui.
+- **L'image finale** : le château en grand, éclairé par des projecteurs et les couleurs du spectacle,
+  ses reflets dans les douves, les sapins illuminés, la foule de dos, et Ismae, Loane et Georges de
+  dos au premier plan. Le feu d'artifice monte en puissance ; une fée trace un arc d'étincelles
+  jusqu'à la grande flèche, des gerbes jaillissent des tours, trois cœurs éclatent, et le texte final
+  s'affiche (il est codé dans `config.js` → `finale.fin`, pour que la surprise ne se lise pas dans le
+  code). Le feu d'artifice continue ensuite, plus doucement.
 - **Sauvegarde** : le quiz réussi n'est pas à refaire (`localStorage` → `jeu.finale`) : en revenant,
   Loane propose directement d'y retourner.
 
@@ -469,8 +478,9 @@ se met à jour tout seul en moins d'une minute.
 | `js/jeux-atelier.js` | les six mini-jeux de l'atelier (engrenages, chorégraphie, circuit, rythme, casse-tête, chapeaux) |
 | `js/decor-grenier.js` | les cinq souvenirs (en petit), leur verso et les symboles de la langue inconnue |
 | `js/souvenirs.js` | les grandes illustrations des souvenirs et leurs cartes de collection (écran d'indice, carnet, découverte) |
-| `js/carte-final.js` | le lieu de la fin : la clairière dans la brume, la forêt enchantée, la grande rue, la place, le château |
-| `js/finale.js` | la fin : Loane, le quiz, la fiche de traduction, la cinématique, le feu d'artifice, l'écran final |
+| `js/carte-final.js` | le lieu de la fin : la clairière dans la brume, la forêt enchantée et son portique de lumières |
+| `js/parc.js` | la toute fin : le travelling dans le parc (la grande rue, les attractions, la foule, les amis) et l'image finale (le château, le feu d'artifice) |
+| `js/finale.js` | la fin : Loane, le quiz, la fiche de traduction, la cinématique dans la forêt, l'écran final |
 | `js/epreuve-chasse.js` | l'épreuve 6 : Geppetto, la chute, les trésors, les découvertes (l'objet qui se retourne), Georges, la collection, la phrase, Pinocchio |
 | `js/musique.js` | l'orchestre de jazz, la poursuite, la forêt, la valse d'Arendelle, la route, Montaigu, la valse musette du restaurant, la boîte à musique de l'atelier, et les bruitages |
 | `js/titre.js` | le décor animé de l'écran d'accueil (le titre lui-même est dans `index.html`) |

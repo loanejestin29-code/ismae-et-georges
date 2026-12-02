@@ -5,10 +5,10 @@
 //      « seuil » des points pour la fiche ; sinon, on refait les questions ratées.
 //   3. La fiche de traduction (dechiffrer()) : le message des cinq symboles ; on retrouve chacun sur la fiche, et
 //      ses lettres apparaissent : « Deux jours, deux mondes, une aventure à vivre ensemble… »
-//   4. La cinématique (cinematique()) : la caméra recule, la brume se lève devant Ismae et Loane qui remontent
-//      l'allée main dans la main (la forêt enchantée, la grande rue, les amis de l'aventure qui les acclament)
-//      jusqu'à la place du château. Ils s'arrêtent, de dos ; le feu d'artifice commence ; au plus beau moment,
-//      le texte final s'affiche (codé dans config.js → finale.fin).
+//   4. La cinématique (cinematique()) : la caméra recule ; Ismae et Loane remontent ensemble l'allée de la forêt
+//      enchantée, la brume s'ouvre devant eux… puis un éclair de magie, et c'est le parc (parc.js) : la grande
+//      rue, les attractions, les amis de l'aventure, le château, le feu d'artifice ; au plus beau moment, le
+//      texte final s'affiche (codé dans config.js → finale.fin).
 //  Sauvegarde : localStorage 'jeu.finale' (le quiz réussi n'est pas à refaire).
 //  Tous les textes : config.js → finale.
 // =====================================================================
@@ -36,9 +36,9 @@ const Finale = (() => {
     const C = J.carte;
     Musique.morceau('grenier'); Musique.etouffer(false);
     if (!C.pret) preparer(J, C);
-    C.brume = 1; C.front = null; C.feu.actif = false; C.feu.parts = []; C.feu.fusees = [];
+    C.brume = 1; C.front = null;
     if (!C.solides.includes(C.murBrume)) C.solides.push(C.murBrume);
-    $('fin-ecran').hidden = true; document.body.classList.remove('cinema');
+    $('fin-ecran').hidden = true; document.body.classList.remove('cinema'); Parc.arreter();
     const p = J.joueur, L = C.loane;
     Object.assign(L, { x: 440, y: 1330, dir: 'down', visible: true, chemin: null });
     J.cinematique = true; J.acteurs = [L];
@@ -52,36 +52,13 @@ const Finale = (() => {
       { dire: S.quiz ? K().revoir : K().loane },
     ], () => { if (S.quiz) apresQuiz(J, true); else quiz(J); });
   }
-  // une seule fois par carte : Loane, la brume, le feu d'artifice, les amis de l'aventure
+  // une seule fois par carte : Loane, et le front de la brume
   function preparer(J, C) {
     C.pret = true;
     const tenue = Object.assign({}, CONFIG.loane, K().tenue);
     C.loane = new Entites.Perso({ id: 'loane', cfg: tenue, x: 440, y: 1330, dir: 'down', vitesse: 36, dialogue: () => (C.brume > 0.5 ? K().parler : null) });
     C.pnj.push(C.loane);
-    C.feu = { actif: false, t: 0, fusees: [], parts: [], flashs: [], prochain: 0, rythme: 1.2 };
-    C.dynamiques.push({ sortY: -1, update(dt) { majFeu(C, dt); if (C.front !== null && C.front !== undefined) C.front -= dt * C.vFront; }, draw() {} });
-    // les amis de l'aventure, le long de la grande rue (ils acclament Ismae et Loane au passage)
-    const P5 = CONFIG.caramel.persos, AP = CONFIG.arendelle.persos;
-    const ami = (id, o) => { const e = new Entites.Perso(Object.assign({ id, dir: o.x < 440 ? 'right' : 'left', fixe: true }, o)); e.ami = true; C.pnj.push(e); return e; };
-    C.amis = [
-      ami('olaf', { spr: Neige.olaf(), x: 336, y: 612 }),
-      ami('anna', { cfg: Object.assign({}, AP.anna, { modele: Neige.MODELES.anna }), x: 540, y: 600 }),
-      ami('elsa', { cfg: Object.assign({}, AP.elsa, { modele: Neige.MODELES.elsa }), x: 556, y: 622 }),
-      ami('robin', { cfg: CONFIG.animaux.robin, x: 336, y: 728 }),
-      ami('linguini', { cfg: P5.linguini, x: 544, y: 740 }),
-      ami('geppetto', { cfg: CONFIG.chasse.geppettoCfg, x: 336, y: 852 }),
-    ];
-    const lin = C.amis[4];
-    C.remy = new Resto.Remy({ x: lin.x, y: lin.y + 0.5, h: 26, dir: 'left' }); C.pnj.push(C.remy); // Rémy, sur la tête de Linguini
-    // Pinocchio et Jiminy, à côté de Geppetto
-    C.petits = { x: 320, y: 864, saut: 0, get sortY() { return this.y; }, update(dt) { if (this.saut > 0) this.saut = Math.max(0, this.saut - dt); },
-      draw(g) { const b = this.saut > 0 ? Math.round(Math.sin(this.saut / 0.4 * Math.PI) * 4) : 0, im = Atelier.pinocchio({}), ji = Atelier.jiminy(); Entites.ombre(g, this.x, this.y, 5); g.drawImage(im, Math.round(this.x - 8), Math.round(this.y - im.height + 1 - b)); g.drawImage(ji, Math.round(this.x + 6), Math.round(this.y - ji.height - 4 - b)); } };
-    C.pnj.push(C.petits);
-    // la foule des habitants de Montaigu sur la place, de dos, qui regarde le château
-    C.foule = [];
-    [['mamie', 300, 520], ['facteur', 262, 506], ['vendeuse', 590, 516], ['petitGarcon', 620, 530], ['monsieur', 330, 540], ['dameChien', 560, 540]].forEach(([id, x, y]) => {
-      const e = new Entites.Perso({ id: 'foule-' + id, cfg: P5[id], x, y, dir: 'up', fixe: true }); C.pnj.push(e); C.foule.push(e);
-    });
+    C.dynamiques.push({ sortY: -1, update(dt) { if (C.front !== null && C.front !== undefined) C.front -= dt * C.vFront; }, draw() {} });
   }
 
   // ------------------------------------------------------------ la brume (dessinée par-dessus l'éclairage)
@@ -104,8 +81,6 @@ const Finale = (() => {
   }
   function apresLumiere(g, J, sprLum) {
     const C = J.carte, V = J.V, cx = Math.round(J.cam.x), cy = Math.round(J.cam.y);
-    // le feu d'artifice (sous la brume : on ne le voit que quand elle est levée)
-    dessinFeu(g, C, sprLum);
     if (!(C.brume > 0.01)) return;
     const T = tuileBrume(), t = J.t || 0;
     for (let y = cy - (cy % 4); y < cy + V.h + 4; y += 4) {
@@ -326,105 +301,50 @@ const Finale = (() => {
   }
 
   // ------------------------------------------------------------ la cinématique, jusqu'au château
+  // la cinématique : Loane rejoint Ismae, ils partent ensemble vers le nord ; la brume s'ouvre juste devant eux
+  // dans la forêt aux lanternes… puis un éclair de magie, et c'est le parc (parc.js)
   function cinematique(J) {
-    const C = J.carte, p = J.joueur, L = C.loane, G = J.georges;
+    const C = J.carte, p = J.joueur, L = C.loane;
     J.cinematique = true; J.acteurs = [L]; document.body.classList.add('cinema');
     C.solides = C.solides.filter((s) => s !== C.murBrume);
-    C.front = 1420; C.vFront = 46;
+    C.front = p.y - 30; C.vFront = 0;
     J.zoomer(1.6, 2);
-    const yStop = 408;
-    // la caméra suit le couple, un peu devant eux
-    J.regard = { get x() { return 440; }, get y() { return Math.max(300, p.y - 30); } };
+    J.regard = { get x() { return 440; }, get y() { return p.y - 40; } };
     Musique.morceau('arendelle');
-    const vus = new Set();
+    const yStop = 1060;
     J.jouerScript([
       { faire: () => { L.allerVers([{ x: 452, y: p.y - 2 }], 40, (l) => { l.dir = 'left'; }); p.dir = 'right'; } },
       { jusqua: () => !L.chemin },
       { faire: () => { L.dire('coeur', 1.4); } },
       { attendre: 1 },
       { faire: () => { p.allerVers([{ x: 432, y: p.y }, { x: 432, y: yStop }], 34); L.allerVers([{ x: 452, y: L.y }, { x: 452, y: yStop }], 34); } },
-      { jusqua: () => {
-        // les amis acclament le couple au passage
-        for (const a of (C.amis || []).concat(C.petits ? [C.petits] : [], C.remy ? [C.remy] : [])) {
-          if (vus.has(a) || Math.abs(a.y - p.y) > 28) continue;
-          vus.add(a); a.saut = 0.4; if (a.dire) a.dire('coeur', 1.6); Musique.foule(0.5);
-          for (let k = 0; k < 4; k++) J.particule('coeur', a.x + (k - 1.5) * 5, a.y - 30, { vy: -14 - k * 3, max: 1.4 });
-        }
-        if (p.y < 900 && L.dir !== 'up') { L.dir = 'up'; }
-        return !p.chemin && !L.chemin;
-      } },
-      { faire: () => { p.dir = 'up'; L.dir = 'up'; if (G) { G.etat = 'assis'; G.dir = 'up'; } J.regard = { x: 440, y: 250 }; C.vFront = 400; } },
-      { attendre: 2.2 },
-      { faire: () => { C.brume = 0; C.feu.actif = true; C.feu.t = 0; C.feu.prochain = 0.2; } },
-      { attendre: 12 },
-      { faire: () => { C.feu.final = true; } },
-      { attendre: 2.4 },
-      { faire: () => ecranFinal() },
+      { jusqua: () => { C.front = Math.min(C.front, p.y - 40); return p.y < yStop + 40; } },
+      { faire: () => magie(J) },
     ]);
   }
-
-  // ------------------------------------------------------------ le feu d'artifice
-  const TEINTES = [['#ff6a8a', '#ffd0dc'], ['#6ab0ff', '#d8ecff'], ['#ffd24a', '#fff4c0'], ['#7aff9a', '#e0ffe8'], ['#c08aff', '#f0e4ff'], ['#ffffff', '#fff8e0'], ['#ff9a4a', '#ffe0c0']];
-  function fusee(C, x, cible, type) { C.feu.fusees.push({ x, y: 300, vx: (Math.random() - 0.5) * 10, cible, type, teinte: choix(TEINTES), trace: [] }); Musique.fusee(); }
-  function eclate(C, f) {
-    const F = C.feu, n = f.type === 'coeur' ? 90 : f.type === 'saule' ? 90 : f.type === 'anneau' ? 64 : 110;
-    for (let k = 0; k < n; k++) {
-      let vx, vy; const a = k / n * Math.PI * 2;
-      if (f.type === 'coeur') { const t = a; vx = 16 * Math.sin(t) ** 3; vy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)); vx *= 3.4; vy *= 3.4; }
-      else if (f.type === 'anneau') { vx = Math.cos(a) * 62; vy = Math.sin(a) * 62; }
-      else { const v = 22 + Math.random() * 58; vx = Math.cos(a + Math.random() * 0.2) * v; vy = Math.sin(a + Math.random() * 0.2) * v; }
-      F.parts.push({ x: f.x, y: f.y, vx, vy, t: 0, max: f.type === 'saule' ? 2.6 : 1.5 + Math.random() * 0.5, col: k % 3 ? f.teinte[0] : f.teinte[1], saule: f.type === 'saule', grav: f.type === 'saule' ? 22 : f.type === 'coeur' ? 4 : 14 });
-    }
-    F.flashs.push({ x: f.x, y: f.y, t: 0, col: f.teinte[0] });
-    Musique.boum(f.type === 'coeur' ? 1.2 : 0.8);
-  }
-  function majFeu(C, dt) {
-    const F = C.feu; if (!F) return;
-    for (const f of F.fusees) { f.trace.push([f.x, f.y]); if (f.trace.length > 8) f.trace.shift(); f.y -= 150 * dt; f.x += f.vx * dt; if (f.y <= f.cible) { f.fini = true; eclate(C, f); } }
-    F.fusees = F.fusees.filter((f) => !f.fini);
-    for (const q of F.parts) { q.t += dt; q.vx *= 1 - dt * 1.4; q.vy *= 1 - dt * 1.4; q.vy += q.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
-    F.parts = F.parts.filter((q) => q.t < q.max);
-    for (const fl of F.flashs) fl.t += dt;
-    F.flashs = F.flashs.filter((fl) => fl.t < 0.6);
-    if (!F.actif) return;
-    F.t += dt; F.prochain -= dt;
-    if (F.prochain <= 0) {
-      const crescendo = clamp(F.t / 12), cote = () => 440 + (Math.random() - 0.5) * 380, haut = () => 60 + Math.random() * 100;
-      if (F.final && !F.coeurs) { F.coeurs = true; fusee(C, 440, 110, 'coeur'); setTimeout(() => { fusee(C, 330, 140, 'coeur'); fusee(C, 550, 140, 'coeur'); }, 500); F.prochain = 1.4; return; }
-      const n = F.apres ? 1 + Math.floor(Math.random() * 2) : 1 + Math.floor(crescendo * 2 + (F.final ? 2 : 0));
-      for (let k = 0; k < n; k++) fusee(C, cote(), haut(), choix(['sphere', 'sphere', 'anneau', 'saule', F.t > 6 ? 'coeur' : 'sphere']));
-      F.prochain = F.apres ? 1 + Math.random() * 0.8 : F.final ? 0.6 + Math.random() * 0.5 : 1.3 - crescendo * 0.6 + Math.random() * 0.4;
-    }
-  }
-  const LUEURS = {};
-  function lueurDe(col) {
-    if (LUEURS[col]) return LUEURS[col];
-    const c = PX.canvas(10, 10), g = c.getContext('2d'), gr = g.createRadialGradient(5, 5, 0, 5, 5, 5);
-    gr.addColorStop(0, PX.rgba(col, 0.9)); gr.addColorStop(1, PX.rgba(col, 0)); g.fillStyle = gr; g.fillRect(0, 0, 10, 10);
-    return (LUEURS[col] = c);
-  }
-  function dessinFeu(g, C, sprLum) {
-    const F = C.feu; if (!F || (!F.parts.length && !F.fusees.length && !F.flashs.length)) return;
-    g.save(); g.globalCompositeOperation = 'lighter';
-    for (const fl of F.flashs) { const a = 1 - fl.t / 0.6; g.globalAlpha = a * 0.5; g.drawImage(sprLum(70, 'xmas'), Math.round(fl.x - 70), Math.round(fl.y - 70)); g.globalAlpha = a * 0.22; g.drawImage(sprLum(180, 'xmas'), Math.round(fl.x - 180), Math.round(fl.y - 180)); }
-    for (const f of F.fusees) { f.trace.forEach(([x, y], k) => { g.globalAlpha = (k + 1) / f.trace.length * 0.8; g.fillStyle = '#ffe8b0'; g.fillRect(Math.round(x), Math.round(y), 1, 2); }); g.globalAlpha = 1; g.fillStyle = '#ffffff'; g.fillRect(Math.round(f.x), Math.round(f.y), 2, 2); }
-    for (const q of F.parts) {
-      const a = 1 - q.t / q.max, x = Math.round(q.x), y = Math.round(q.y);
-      g.globalAlpha = Math.min(1, a * 1.4) * 0.7; g.drawImage(lueurDe(q.col), x - 4, y - 4); // un petit halo coloré
-      g.globalAlpha = Math.min(1, a * 1.8); g.fillStyle = q.col; g.fillRect(x, y, 2, 2);
-      g.globalAlpha = Math.min(1, a * 1.8) * 0.8; g.fillStyle = '#ffffff'; g.fillRect(x, y, 1, 1);
-      // la traînée (plus longue pour les saules dorés)
-      const tr = q.saule ? 0.16 : 0.07; g.globalAlpha = a * 0.5; g.fillStyle = q.col; g.fillRect(Math.round(q.x - q.vx * tr), Math.round(q.y - q.vy * tr), 1, 1); g.fillRect(Math.round(q.x - q.vx * tr * 0.5), Math.round(q.y - q.vy * tr * 0.5), 1, 1);
-      if (q.t > q.max * 0.6 && Math.random() < 0.08) { g.globalAlpha = a; g.fillStyle = '#ffffff'; g.fillRect(x, y, 1, 1); } // le crépitement de la fin
-    }
-    g.restore(); g.globalCompositeOperation = 'source-over';
+  // l'éclair de magie : l'écran se remplit d'étincelles et de blanc, puis le parc apparaît
+  function magie(J) {
+    Musique.magie();
+    let t = 0, zoome = false;
+    const etincelles = Array.from({ length: 70 }, () => ({ x: Math.random(), y: 0.4 + Math.random() * 0.7, v: 0.12 + Math.random() * 0.3, ph: Math.random() * 6 }));
+    J.vue = {
+      update(dt) {
+        t += dt;
+        if (t > 1.5 && !zoome) { zoome = true; J.zoomer(1, 0.01); }
+        if (t > 1.8) { J.vue = null; Parc.lancer(J, { fin: ecranFinal }); }
+      },
+      draw(g, V) {
+        g.fillStyle = `rgba(255,250,240,${clamp((t - 0.3) / 1.1).toFixed(3)})`; g.fillRect(0, 0, V.w, V.h);
+        for (const e of etincelles) { const x = Math.round(e.x * V.w + Math.sin(t * 3 + e.ph) * 4), y = Math.round((e.y - t * e.v) * V.h); g.fillStyle = Math.sin(t * 12 + e.ph) > 0 ? '#fff4b0' : '#ffd0e8'; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); }
+      },
+      pointeur() {}, action() {},
+    };
   }
 
   // ------------------------------------------------------------ l'écran final
   function decode(s) { try { return JSON.parse(decodeURIComponent(escape(atob(s.split('').reverse().join(''))))); } catch (_) { return []; } }
   function ecranFinal() {
-    const L = decode(K().fin), el = $('fin-ecran'), C = J0 && J0.carte;
-    if (C && C.feu) setTimeout(() => { C.feu.apres = true; }, 9000); // puis le feu d'artifice continue, plus doucement
+    const L = decode(K().fin), el = $('fin-ecran');
     ['fin-l1', 'fin-l2', 'fin-l3', 'fin-l4'].forEach((id, k) => { const e = $(id); e.textContent = L[k] || ''; e.classList.remove('montre'); });
     el.hidden = false;
     Musique.fanfare();
