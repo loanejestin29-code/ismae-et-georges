@@ -185,7 +185,7 @@ const Finale = (() => {
     } else {
       q.choix.forEach((txt, n) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'qz-choix';
-        b.append(Object.assign(document.createElement('span'), { className: 'qz-lettre', textContent: 'ABC'[n] }), Object.assign(document.createElement('span'), { textContent: txt }));
+        b.append(Object.assign(document.createElement('span'), { className: 'qz-lettre', textContent: 'ABCD'[n] }), Object.assign(document.createElement('span'), { textContent: txt }));
         b.addEventListener('click', () => { if (Z.etat === 'question') { Z.rep = n; valider(); } });
         zone.append(b);
       });
@@ -240,6 +240,7 @@ const Finale = (() => {
     cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0);
     return cv;
   }
+  const coeurIcone = (P, x, y) => { for (const [r, s] of [['.X.X.', 0], ['XXXXX', 1], ['.XXX.', 2], ['..X..', 3]]) [...r].forEach((ch, i) => { if (ch === 'X') P.px(x + i, y + s, '#e8608a'); }); };
   function dessinIcone(id) {
     if (id === 'georges') { const s = Entites.SPR.georges.sit[0], c = PX.canvas(26, 26); c.getContext('2d').drawImage(s, Math.round(13 - s.width / 2), 25 - s.height); return c; }
     const c = PX.canvas(24, 24), P = PX.painter(c), line = Objets.line;
@@ -247,6 +248,7 @@ const Finale = (() => {
       sushi() { P.ellipse(12, 15, 9, 5, '#2a2a2e'); P.ellipse(12, 13, 9, 5, '#3a3a40'); P.ellipse(12, 12, 7, 4, '#f6f4ee'); P.ellipse(12, 11, 5, 3, '#f08a5a'); P.hline(9, 10, 6, '#ffc0a0'); P.px(10, 12, '#c84a3a'); P.ellipse(4, 20, 2, 1, '#2a8a4a'); line(P, 16, 4, 22, 9, '#c89a6a'); line(P, 18, 3, 23, 7, '#c89a6a'); },
       lasagnes() { P.ellipse(12, 18, 11, 4, '#f4f2ee'); P.ellipse(12, 17, 10, 3, '#dcdad4'); for (let k = 0; k < 4; k++) { P.rect(5, 15 - k * 3, 14, 2, '#f0d08a'); P.rect(5, 14 - k * 3, 14, 1, k % 2 ? '#c8402a' : '#f4ecc8'); } P.rect(5, 4, 14, 2, '#e8a040'); P.px(8, 4, '#c87a2a'); P.px(14, 5, '#c87a2a'); P.vline(19, 5, 11, '#c89a50'); },
       fajitas() { P.ellipse(12, 14, 10, 7, '#e8c890'); P.ellipse(11, 13, 9, 6, '#f4dcaa'); for (const [x, y, col] of [[8, 12, '#c8343a'], [12, 11, '#3a8a3a'], [15, 13, '#f0c040'], [10, 15, '#c8343a'], [14, 16, '#3a8a3a'], [7, 15, '#8a5a3a']]) { P.rect(x, y, 3, 1, col); } P.hline(4, 13, 3, '#d8b070'); P.hline(17, 15, 3, '#d8b070'); },
+      sandwich() { P.trap(3, 18, 2, 20, 6, 4, '#e8b060'); P.hline(3, 6, 18, '#f4cc80'); P.rect(2, 10, 20, 2, '#5aa04a'); P.px(5, 12, '#3a8a3a'); P.px(16, 12, '#3a8a3a'); P.rect(2, 12, 20, 2, '#e86a5a'); P.rect(3, 14, 18, 2, '#f4d070'); P.trap(2, 20, 3, 18, 16, 4, '#d89a48'); P.hline(3, 19, 18, '#b8783a'); for (const x of [7, 12, 17]) P.px(x, 7, '#fff4d8'); coeurIcone(P, 9, 1); },
       frites() { for (let k = 0; k < 7; k++) { const x = 6 + k * 2; P.rect(x, 3 + (k % 3), 2, 10, k % 2 ? '#f8d850' : '#f0c040'); P.px(x, 3 + (k % 3), '#fff0a0'); } P.trap(5, 14, 7, 10, 11, 11, '#c8343a'); P.hline(5, 11, 14, '#e85a50'); P.rect(10, 15, 4, 3, '#f8d850'); },
       mac() { P.rect(4, 4, 16, 11, '#a8acb8'); P.rect(5, 5, 14, 9, '#2a3a5a'); P.rect(6, 6, 7, 4, '#5a8ad0'); P.hline(6, 11, 10, '#3a4a6a'); P.trap(2, 20, 1, 22, 15, 4, '#c8ccd6'); P.hline(1, 18, 22, '#8a8e9a'); P.rect(10, 16, 4, 1, '#8a8e9a'); },
       guitare() { P.ellipse(10, 16, 6, 6, '#c8843a'); P.ellipse(13, 10, 4, 4, '#c8843a'); P.ellipse(10, 16, 2, 2, '#3a2a1a'); line(P, 13, 10, 21, 2, '#5a3a20', 2); P.rect(19, 1, 4, 3, '#3a2a1a'); line(P, 10, 16, 20, 3, '#e8e4dc'); },

@@ -341,12 +341,12 @@ image ni aucun son externe.
   noyé dans une brume épaisse : on ne voit presque rien, juste une vieille lanterne, un banc, des arbres
   noirs… et **Loane**, en long manteau d'hiver. Elle a la fiche pour traduire le message, mais il faut
   la mériter : la boss finale, c'est elle.
-- **Le quiz de Loane** : neuf questions sur elle, dans une fenêtre aux couleurs du jeu, au doigt.
-  1. *Le classement des plats* : on touche deux plats pour les échanger (3 points par plat à sa
-     place, 1 point à une place près).
+- **Le quiz de Loane** : onze questions sur elle, dans une fenêtre aux couleurs du jeu, au doigt.
+  1. *Le classement des plats* : cinq plats, on touche deux plats pour les échanger (3 points par plat
+     à sa place, 1 point à une place près).
   2. *L'inventaire* : choisir les 5 objets qui la représentent parmi 10 (2 points par bon objet).
-  3. puis sept questions à trois choix (3 points chacune) : un toucher sur la réponse.
-  Loane réagit à chaque réponse (sans donner la bonne). Il faut 80 % des points (35 sur 43) pour la
+  3. puis neuf questions à choix (3 points chacune) : un toucher sur la réponse.
+  Loane réagit à chaque réponse (sans donner la bonne). Il faut 80 % des points (42 sur 52) pour la
   fiche ; sinon, une deuxième chance sur les questions ratées seulement, autant de fois qu'il faut.
   Les questions et les bonnes réponses sont dans `config.js` → `finale.quiz` (on peut en ajouter :
   `type: 'qcm'` avec `choix` et `bon`, le numéro de la bonne réponse en partant de 0).
@@ -494,5 +494,4 @@ se met à jour tout seul en moins d'une minute.
 
 ## Pas encore fait
 
-- Le quiz : la question sur le Disney préféré de Loane (réponse à définir), le cinquième plat du
-  classement (à définir), et la question mise de côté (les heures de colle au collège).
+Rien : le jeu est complet, du début à la fin.
