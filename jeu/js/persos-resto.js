@@ -37,7 +37,7 @@ const Resto = (() => {
 
   // Rémy posé sur la carte (souvent sur un plan de travail : h = hauteur du meuble)
   class Remy {
-    constructor(o) { Object.assign(this, { dir: 'down', h: 0, visible: true, pose: null, t: 0, saut: 0, renifle: 0 }, o); }
+    constructor(o) { Object.assign(this, { id: 'remy', hauteur: 18, dir: 'down', h: 0, visible: true, pose: null, t: 0, saut: 0, renifle: 0 }, o); }
     get sortY() { return this.y + 0.5; }
     regarder(x) { this.dir = Math.abs(x - this.x) < 10 ? 'down' : x < this.x ? 'left' : 'right'; }
     update(dt) {

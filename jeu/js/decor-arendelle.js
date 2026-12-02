@@ -28,8 +28,9 @@ const Arendelle = (() => {
     4: ['#.#', '#.#', '###', '..#', '..#'], 5: ['###', '#..', '###', '..#', '###'], 6: ['###', '#..', '###', '#.#', '###'], 7: ['###', '..#', '.#.', '.#.', '.#.'],
     8: ['###', '#.#', '###', '#.#', '###'], 9: ['###', '#.#', '###', '..#', '###'],
   };
-  function texte(P, mot, x, y, col) { [...mot].forEach((ch, k) => { const g = L[ch]; if (g) g.forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') P.px(x + k * 4 + i, y + j, col); })); }); }
-  const largeurTexte = (mot) => mot.length * 4 - 1;
+  // (lettres accentuées : la police n'a pas la place pour l'accent, on écrit la lettre de base : É → E)
+  function texte(P, mot, x, y, col) { [...mot.normalize('NFD').replace(/[\u0300-\u036f]/g, '')].forEach((ch, k) => { const g = L[ch]; if (g) g.forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') P.px(x + k * 4 + i, y + j, col); })); }); }
+  const largeurTexte = (mot) => mot.normalize('NFD').replace(/[\u0300-\u036f]/g, '').length * 4 - 1;
 
   // stalactites sous un bord de toit
   function glacons(P, r, x0, x1, y, max = 4) { for (let x = x0; x < x1; x += 2 + r.int(3)) { const l = 1 + r.int(max); P.vline(x, y, l, GLACE); P.px(x, y + l - 1, '#ffffff'); } }

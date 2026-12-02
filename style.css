@@ -27,6 +27,8 @@ body {
     var(--nuit);
   color: var(--encre);
   font-family: var(--pixel);
+  font-variant-ligatures: none; /* la police pixel a des ligatures illisibles (« fi ») */
+  font-feature-settings: "liga" 0, "clig" 0;
 }
 
 .carton {

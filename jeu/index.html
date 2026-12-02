@@ -27,6 +27,8 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--nuit); color: var(--encre); touch-action: none;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
   body { position: fixed; inset: 0; font-family: var(--pixel); }
+  /* la police pixel dessine « fi » et « fl » en ligatures illisibles (« final » devenait « Anal ») : jamais de ligatures */
+  body, button, input { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0; }
   #ecran { position: fixed; inset: 0; width: 100vw; height: 100%; display: block; outline: none; touch-action: none;
     image-rendering: pixelated; image-rendering: crisp-edges; }
   canvas.pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
@@ -43,6 +45,8 @@
       -3px -3px 0 0 #0b0816, 3px -3px 0 0 #0b0816, -3px 3px 0 0 #0b0816, 3px 3px 0 0 #0b0816,
       0 10px 0 2px rgba(0, 0, 0, 0.35); }
   #dialogue::before { content: ""; position: absolute; inset: 3px; border: 2px solid var(--nuit-3); pointer-events: none; }
+  /* en haut de l'écran, quand en bas elle cacherait la scène (moteur.js → placerDialogue) */
+  #dialogue.haut { bottom: auto; top: calc(36px + env(safe-area-inset-top, 0px)); }
   #dialogue.narration { background: #1a1430; font-style: normal; }
   #dialogue.narration #dlg-texte { color: var(--encre-2); }
   #dlg-portrait { flex: none; width: 68px; height: 60px; background: radial-gradient(circle at 50% 70%, #3a2f5e, #1a1430 70%);
@@ -57,6 +61,7 @@
     #dialogue { left: calc(18px + env(safe-area-inset-left, 0px)); transform: none; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
       width: min(580px, calc(100vw - 236px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); font-size: 16px; }
     #dlg-portrait { width: 51px; height: 45px; }
+    #dialogue.haut { bottom: auto; top: calc(26px + env(safe-area-inset-top, 0px)); }
     #aide { font-size: 12px; }
   }
 
@@ -177,7 +182,7 @@
     text-shadow: 2px 0 0 #0b0816, -2px 0 0 #0b0816, 0 2px 0 #0b0816, 0 -2px 0 #0b0816, 0 4px 0 #0b0816; }
   #cui-message.bon { color: #9ae8b0; } #cui-message.rate { color: #ffb0a0; }
   #cui-message.arrive { animation: tirMsg 0.35s steps(4); }
-  #cui-bulle { position: absolute; left: calc(10px + env(safe-area-inset-left, 0px)); bottom: 51%; margin: 0; max-width: min(300px, 34vw); padding: 7px 10px 6px;
+  #cui-bulle { position: absolute; left: calc(10px + env(safe-area-inset-left, 0px)); bottom: 51%; margin: 0; max-width: min(240px, 28vw); padding: 7px 10px 6px;
     font-size: 16px; font-weight: 700; line-height: 1.25; color: #2a1e18; background: #fff8ec; box-shadow: 0 -2px 0 0 #1d1626, 0 2px 0 0 #1d1626, -2px 0 0 0 #1d1626, 2px 0 0 0 #1d1626; }
   #cui-bulle::after { content: ""; position: absolute; left: 22px; bottom: -8px; border: 5px solid transparent; border-top-color: #1d1626; }
   #cui-bulle.arrive { animation: bullePop 0.25s steps(3); }
@@ -185,7 +190,7 @@
   #cui-aide { position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); margin: 0; white-space: nowrap;
     font-size: 15px; padding: 6px 12px 5px; background: rgba(18, 13, 34, 0.86); color: var(--or); animation: rebondCentre 0.8s steps(2) infinite;
     box-shadow: 0 -2px 0 0 #0b0816, 0 2px 0 0 #0b0816, -2px 0 0 0 #0b0816, 2px 0 0 0 #0b0816; }
-  body.cuisine #btn-b, body.cuisine #btn-a, body.cuisine #btn-indices, body.cuisine #aide, body.cuisine #inventaire { display: none; }
+  body.cuisine #btn-b, body.cuisine #btn-a, body.cuisine #btn-indices, body.cuisine #aide, body.cuisine #inventaire, body.cuisine #chasse { display: none; }
   /* le service de Noël (service.js) : la bulle des clients, le titre plus petit, l'aide au-dessus des onglets */
   #cui-client { position: absolute; margin: 0; padding: 6px 10px 6px; font-size: 16px; font-weight: 700; line-height: 1.25; color: #2a1e18; background: #fff8ec;
     box-shadow: 0 -2px 0 0 #1d1626, 0 2px 0 0 #1d1626, -2px 0 0 0 #1d1626, 2px 0 0 0 #1d1626; }
@@ -248,6 +253,15 @@
   .fiche { margin: 0 auto 16px; max-width: 420px; padding: 10px 14px 12px; background: #f6ead2; color: #2a1a2e; text-align: left;
     box-shadow: 0 -2px 0 0 #9a6a20, 0 2px 0 0 #9a6a20, -2px 0 0 0 #9a6a20, 2px 0 0 0 #9a6a20, 4px 4px 0 0 rgba(0, 0, 0, 0.35); }
   .fiche-nom { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #8a3a4a; }
+  .fiche { display: flow-root; }
+  /* le souvenir lui-même, en grand, à gauche de la fiche (et en petit dans le carnet) */
+  .fiche-objet, .carnet-objet { float: left; image-rendering: pixelated; image-rendering: crisp-edges; background: radial-gradient(circle, #fff8e4 30%, #ead6aa 75%);
+    box-shadow: 0 0 0 2px #9a6a20; }
+  .fiche-objet { height: 66px; width: auto; margin: 2px 12px 4px 0; padding: 6px; }
+  .fiche-objet.large { float: none; display: block; height: 48px; margin: 4px auto 10px; background: #2a1f48; }
+  .fiche-objet-nom { margin: 0 0 3px; font-size: 18px; font-weight: 700; color: #2a1a2e; }
+  .carnet-objet { height: 36px; width: auto; margin: 0 9px 2px 0; padding: 3px; }
+  .carnet-objet.large { background: #2a1f48; }
   .fiche-texte { margin: 0; font-size: 17px; line-height: 1.35; text-wrap: pretty; }
   .btn-pixel { font-family: var(--titre); font-size: 12px; line-height: 1.2; padding: 12px 18px 10px; color: var(--nuit); background: var(--or); border: 0; cursor: pointer;
     box-shadow: 0 -3px 0 0 #fff1c0 inset, 0 -3px 0 0 #0b0816, 0 3px 0 0 #0b0816, -3px 0 0 0 #0b0816, 3px 0 0 0 #0b0816, 0 6px 0 0 var(--or-2); }
@@ -370,7 +384,7 @@
     <div class="etoiles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <h2 id="vic-titre">ÉPREUVE 1/6 TERMINÉE !</h2>
     <p id="vic-indice" class="vic-indice">PREMIER INDICE OBTENU !</p>
-    <div class="fiche"><p id="vic-nom" class="fiche-nom"></p><p id="vic-texte" class="fiche-texte"></p></div>
+    <div class="fiche"><canvas id="vic-objet" class="fiche-objet" width="1" height="1" aria-hidden="true"></canvas><p id="vic-nom" class="fiche-nom"></p><p id="vic-objet-nom" class="fiche-objet-nom"></p><p id="vic-texte" class="fiche-texte"></p></div>
     <button class="btn-pixel" id="vic-ok" type="button">Continuer</button>
   </div>
 </div>

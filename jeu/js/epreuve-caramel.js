@@ -57,15 +57,61 @@ const EpreuveCaramel = (() => {
     J.jouerScript([
       { attendre: 0.3 },
       { dire: S.debut.slice(0, 1) },
-      { faire: () => lin.allerVers([{ x: p.x + 16, y: p.y - 10 }], 90) },
+      { faire: () => { J.acteurs = [lin]; lin.allerVers([{ x: p.x + 18, y: p.y - 4 }], 90); } },
       { jusqua: () => !lin.chemin },
       { faire: () => { lin.dir = 'left'; p.dir = 'right'; } },
       { dire: S.debut.slice(1) },
-      { faire: () => { p.tenue = 'serveur'; for (let k = 0; k < 8; k++) J.particule('etoile', p.x + (k - 4) * 3, p.y - 14, { vy: -10 - k, max: 0.9 }); Musique.trouve(); } },
+      // le tablier, sans texte par-dessus : Linguini le tend, Ismae le prend et l'enfile
+      { faire: () => { J.regard = { x: (p.x + lin.x) / 2, y: p.y }; J.zoomer(0.75, 0.6); } }, // gros plan
+      { attendre: 0.7 },
+      { faire: () => tablier.debut(J, lin) },
+      { jusqua: () => tablier.fini },
+      { attendre: 0.3 },
+      { faire: () => { J.zoomer(1, 0.6); J.regard = null; } },
       { dire: S.tablier },
       { dire: S.fin },
-    ], () => { J.cinematique = false; Q.caramel = 'commande'; reperes(J); lin.pauseT = 0.5; });
+    ], () => { J.cinematique = false; J.acteurs = null; Q.caramel = 'commande'; reperes(J); lin.pauseT = 0.5; });
   }
+  // Le tablier qui change de mains (2,9 s) : Linguini le sort et le tend à bout de bras (petit saut),
+  // il passe dans les mains d'Ismae, qui tourne sur lui-même pour l'enfiler (le tablier apparaît sur lui
+  // dans une pluie d'étoiles), puis se retourne vers Linguini, tout fier.
+  let imgTablier = null;
+  function dessinTablier() {
+    if (imgTablier) return imgTablier;
+    const rows = ['.s.....s.', '.sWWWWWs.', 's.WWWWW.s', '.WWWWWWW.', '.WWWWWWww', '.WWpppWWw', '.WWpWpWWw', '.WWWWWWWw', '..wwwww..'];
+    imgTablier = PX.outline(PX.fromRows(rows, { W: '#f6f4ee', w: '#c8c4bc', s: '#8a8478', p: '#d8d4cc' }), '#1d1626');
+    return imgTablier;
+  }
+  const tablier = {
+    actif: false, fini: false, t: 0, lin: null, J: null,
+    get sortY() { return this.J ? this.J.joueur.y + 1 : 0; },
+    debut(J, lin) {
+      Object.assign(this, { actif: true, fini: false, t: 0, lin, J, mis: false });
+      if (!J.carte.dynamiques.includes(this)) J.carte.dynamiques.push(this);
+      lin.saut = 0.35; Musique.bip(660, 0.03);
+    },
+    update(dt, J) {
+      if (!this.actif) return;
+      const t0 = this.t; this.t += dt;
+      const p = J.joueur, passe = (s) => t0 < s && this.t >= s;
+      if (passe(0.75)) { Musique.bip(880, 0.03); }
+      if (this.t > 1.35 && this.t < 2.2) p.dir = ['down', 'left', 'up', 'right'][Math.floor((this.t - 1.35) / 0.11) % 4];
+      if (passe(1.95)) { p.tenue = 'serveur'; this.mis = true; Musique.trouve(); for (let k = 0; k < 10; k++) J.particule('etoile', p.x + (k - 5) * 3, p.y - 10 - (k % 3) * 4, { vy: -12 - k, max: 1 }); }
+      if (passe(2.25)) { p.dir = 'right'; p.saut = 0.35; this.lin.saut = 0.3; }
+      if (this.t > 2.9) { this.actif = false; this.fini = true; }
+    },
+    draw(g, J) {
+      if (!this.actif || this.mis) return;
+      const im = dessinTablier(), p = J.joueur, lin = this.lin, t = this.t;
+      // de la main de Linguini (bras tendu) à celle d'Ismae, en petit arc
+      const a = { x: lin.x - 7, y: lin.y - 15 }, b = { x: p.x + 5, y: p.y - 13 };
+      const u = Math.min(1, Math.max(0, (t - 0.45) / 0.5)), e = u * u * (3 - 2 * u);
+      let x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e - Math.sin(e * Math.PI) * 6;
+      if (t > 1.35) { const k = Math.min(1, (t - 1.35) / 0.5); x = b.x + (p.x - b.x) * k; y = b.y + (p.y - 12 - b.y) * k; } // il l'enfile
+      if (t < 0.95) { const P = PX.painter(g.canvas); Objets.line(P, lin.x - 3, lin.y - 15, Math.round(x) + 2, Math.round(y) + 1, '#f0c8a0'); } // le bras de Linguini
+      g.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height / 2));
+    },
+  };
 
   // ------------------------------------------------------------ Anton Ego : la commande, l'attente, le dessert
   function parlerEgo(J) {

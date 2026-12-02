@@ -96,12 +96,20 @@ const CONFIG = {
   //  Ne jamais y écrire la destination !
   // ------------------------------------------------------------------
   indices: [
-    { epreuve: 'Le bisou magique', texte: '(Premier indice à écrire ici)' },
-    { epreuve: 'Le tournoi de Sherwood', texte: '(Deuxième indice à écrire ici)' },
-    { epreuve: 'Le bonhomme de neige', texte: '(Troisième indice à écrire ici)' },
-    { epreuve: 'En route vers Montaigu', texte: '(Quatrième indice à écrire ici)' },
-    { epreuve: 'Le caramel raté', texte: '(Cinquième indice à écrire ici)' },
-    { epreuve: 'L\'atelier de Geppetto', texte: '(Sixième indice à écrire ici)' },
+    // chaque épreuve rapporte un souvenir (son dessin s'affiche à côté : objet = son nom dans decor-grenier.js) ;
+    // ce sont eux qui s'envolent du sac d'Ismae dans l'atelier de Geppetto, et leurs symboles forment le message
+    { epreuve: 'Le bisou magique', objet: 'pansement', nom: 'Le pansement',
+      texte: 'Celui du doigt coupé chez le boucher, avec le bisou magique de Loane par-dessus. Ismae le range précieusement dans son sac.' },
+    { epreuve: 'Le tournoi de Sherwood', objet: 'couronne', nom: 'La mini-couronne du Prince Jean',
+      texte: 'Le souvenir du tournoi de Sherwood. Toujours trop grande pour lui… Elle file dans le sac d\'Ismae.' },
+    { epreuve: 'Le bonhomme de neige', objet: 'echarpe', nom: 'L\'écharpe de Jack',
+      texte: 'L\'écharpe de Loane, celle que portait Jack Snow. Elle sent encore son parfum. Ismae la plie dans son sac.' },
+    { epreuve: 'En route vers Montaigu', objet: 'ticket', nom: 'Le ticket de car pour Montaigu',
+      texte: 'Tamponné et tout froissé, comme tous ceux qu\'Ismae a pris pour venir voir Loane. Il le garde dans son sac.' },
+    { epreuve: 'Le caramel raté', objet: 'chou', nom: 'Le mini Paris-Brest',
+      texte: 'La recette de Rémy, avec le caramel au beurre salé enfin réussi. Il voyage dans le sac d\'Ismae, bien emballé.' },
+    { epreuve: 'L\'atelier de Geppetto', objet: 'phrase', nom: 'Le message mystérieux',
+      texte: 'Au dos des cinq souvenirs, cinq symboles forment une phrase dans une langue inconnue. Seule Loane peut la traduire… au quiz final.' },
   ],
 
   // ------------------------------------------------------------------
@@ -919,8 +927,10 @@ const CONFIG = {
       retour: 'RETOUR', bravo: ['Bravo !', 'Bien joué !', 'Magnifique !'],
       horloge: {
         titre: 'La grande horloge', plateau: 'ROUES',
-        aide: ['Glisse les roues sur les axes · tourne la manivelle avec le doigt', 'Glisse les roues sur les axes · tourne la manivelle à la souris'],
-        debut: 'Relie la manivelle (à gauche) à la roue de la porte du coucou (à droite). Et retiens bien : la manivelle ne tourne que dans un sens !',
+        aide: ['Glisse une roue sur un axe : vert, elle engrène · puis tourne la manivelle', 'Glisse une roue sur un axe : vert, elle engrène · puis tourne la manivelle'],
+        debut: 'Pose les roues sur les axes pour relier la manivelle (à gauche) à la porte du coucou (en haut à droite). Deux roues qui se touchent tournent ensemble… chacune dans l\'autre sens !',
+        bouton: 'UN INDICE', indice: 'Regarde ce qui clignote : cette roue-là, sur cet axe-là.', indiceEnlever: 'Cette roue-là n\'est pas à sa place : enlève-la, remets-la sur le plateau.',
+        indiceManivelle: 'Tout est en place ! Tourne la manivelle dans le sens de la flèche.',
         relie: 'Ça engrène jusqu\'à la porte ! Tourne la manivelle pour voir…', manque: 'La porte du coucou ne bouge pas : il manque des roues entre les deux.',
         sens: 'La roue de la porte tourne à l\'envers ! Il faut une roue de plus… ou de moins.', coince: 'Ça coince ! Des roues se bloquent les unes les autres.',
         chevauche: 'Trop grosse pour cet axe : elle frotte contre une autre roue.', gagne: 'Coucou ! Et voilà ton écharpe autour de son cou.',
@@ -933,16 +943,17 @@ const CONFIG = {
         gagne: 'Le roi salue… et te lance ta couronne !',
       },
       train: {
-        titre: 'Le petit train', siffler: 'SIFFLER',
-        aide: ['Touche les rails pour les tourner · puis SIFFLER', 'Clique sur les rails pour les tourner · puis SIFFLER'],
-        debut: 'Relie la gare (à gauche) au tunnel (à droite), en passant par la petite gare du village. Puis siffle !',
-        deraille: 'Déraillé ! Le circuit est coupé quelque part.', gare: 'Il est passé à côté de la petite gare du village ! Il faut y passer.',
+        titre: 'Le petit train', siffler: 'SIFFLER', depart: 'DÉPART', gare: 'GARE', objectif: 'DU DÉPART À LA GARE',
+        aide: ['Touche un rail pour le tourner · les rails reliés au départ s\'allument', 'Clique sur un rail pour le tourner · les rails reliés au départ s\'allument'],
+        debut: 'Conduis le train de la gare de DÉPART (à gauche) jusqu\'à la GARE (à droite). Touche les rails pour les tourner : ceux qui sont reliés au départ s\'allument. Quand ils arrivent à la gare… siffle !',
+        pret: 'Les rails arrivent jusqu\'à la gare ! Appuie sur SIFFLER.',
+        deraille: 'Déraillé ! Les rails ne vont pas encore jusqu\'à la gare : regarde où s\'arrêtent ceux qui sont allumés.',
         niveau: 'Un deuxième circuit, plus grand !', gagne: 'Tchou tchou ! Et voilà ton ticket.',
       },
       boite: {
-        titre: 'La boîte à musique', touches: ['GRAVE', 'MOYEN', 'AIGU'],
-        aideCle: ['Remonte la clé : tourne le doigt autour', 'Remonte la clé : tourne la souris autour'], aide: ['Touche la bonne touche quand le picot passe le peigne', 'Clique la bonne touche quand le picot passe le peigne'],
-        debut: 'Remonte la clé, puis joue la berceuse : chaque picot qui passe le peigne, c\'est une note. Grave, moyen ou aigu !',
+        titre: 'La boîte à musique',
+        aideCle: ['Remonte la clé : tourne le doigt autour', 'Remonte la clé : tourne la souris autour'], aide: ['Touche chaque note quand elle arrive sur le peigne', 'Clique chaque note quand elle arrive sur le peigne'],
+        debut: 'Remonte la clé, puis joue la berceuse : touche chaque note au moment où elle arrive sur le peigne d\'acier, en bas. La danseuse tournera !',
         stop: 'La musique s\'est arrêtée… Remonte la clé, on recommence.', rate: 'Seulement {n} notes sur {t}. La danseuse veut une vraie berceuse ! On recommence.',
         gagne: 'La danseuse tourne… et le tiroir secret s\'ouvre !',
       },

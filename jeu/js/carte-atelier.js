@@ -173,12 +173,12 @@ Jeu.enregistrerCarte('atelier', () => {
   C.figaro.dialogue = () => CONFIG.chasse.figaro;
   C.figaro.zone = () => ({ x: C.figaro.x - 10, y: C.figaro.y - 10, w: 20, h: 16, dialogue: C.figaro.dialogue });
   C.pnj.push(C.figaro);
-  C.jiminy = { x: 232, y: 263, h: 26, visible: false, saut: 0, get sortY() { return this.y + 0.6; }, update(dt) { if (this.saut > 0) this.saut = Math.max(0, this.saut - dt); },
+  C.jiminy = { id: 'jiminy', hauteur: 14, x: 232, y: 263, h: 26, visible: false, saut: 0, get sortY() { return this.y + 0.6; }, update(dt) { if (this.saut > 0) this.saut = Math.max(0, this.saut - dt); },
     draw(g) { if (!this.visible) return; const im = A.jiminy(), b = this.saut > 0 ? Math.round(Math.sin(this.saut / 0.4 * Math.PI) * 4) : 0; Entites.ombre(g, this.x, this.y - this.h, 3); g.drawImage(im, Math.round(this.x - im.width / 2), Math.round(this.y - this.h - im.height + 1 - b)); },
     zone() { return this.visible ? { x: this.x - 10, y: this.y - 6, w: 20, h: 14, dialogue: (J) => Chasse.parler('jiminy', J) } : null; } };
   C.pnj.push(C.jiminy);
   // Pinocchio : la marionnette sur l'étagère du haut… qui s'animera à la fin
-  C.pinocchio = { x: 265, y: 44, vivant: false, nez: 0, visible: true, chemin: null, dir: 'down', lueur: 0, get sortY() { return this.vivant ? this.y : 2; },
+  C.pinocchio = { id: 'pinocchio', hauteur: 24, x: 265, y: 44, vivant: false, nez: 0, visible: true, chemin: null, dir: 'down', lueur: 0, get sortY() { return this.vivant ? this.y : 2; },
     update(dt) { if (this.lueur > 0) this.lueur = Math.max(0, this.lueur - dt * 0.5); if (this.chemin) { const c = this.chemin[0], dx = c.x - this.x, dy = c.y - this.y, d = Math.hypot(dx, dy), v = (c.v || 70) * dt; if (d <= v) { this.x = c.x; this.y = c.y; this.chemin.shift(); if (!this.chemin.length) this.chemin = null; } else { this.x += dx / d * v; this.y += dy / d * v; } } },
     draw(g, J) {
       if (!this.visible) return;

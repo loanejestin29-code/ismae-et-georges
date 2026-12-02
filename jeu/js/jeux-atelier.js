@@ -24,7 +24,7 @@
 
 const JeuxAtelier = (() => {
   const $ = (id) => document.getElementById(id);
-  const A = Atelier, D = RestoDecor, line = Objets.line;
+  const A = Atelier, D = RestoDecor, line = Objets.line, INOX = RestoDecor.INOX;
   const T = () => CONFIG.chasse.jeux;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const ease = (x) => 1 - (1 - clamp(x)) ** 3;
@@ -123,9 +123,35 @@ const JeuxAtelier = (() => {
     P.dither(0, y0, L.w, 6, '#1a0a06', 6);
     return (caches[cle] = c);
   }
+  // un bouton : une plaque en relief (bois ou émail), deux vis de laiton, le texte gravé
+  // le plateau de l'établi de Geppetto, vu de dessus (lames de hêtre, copeaux, une gouge et un maillet posés)
+  function plateauEtabli(L) {
+    const cle = 'etabli' + L.w + 'x' + L.h;
+    if (caches[cle]) return caches[cle];
+    const c = PX.canvas(L.w, L.h), P = PX.painter(c), r = PX.rng(31);
+    for (let y = 0, j = 0; y < L.h; y += 14, j++) { const col = A.PIN[3 + (j % 2)]; P.rect(0, y, L.w, 14, col); P.hline(0, y, L.w, PX.shade(col, 0.15)); P.hline(0, y + 13, L.w, PX.shade(col, -0.3)); for (let k = 0; k < L.w / 18; k++) P.hline(r.int(L.w), y + 3 + r.int(8), 6 + r.int(20), PX.shade(col, r.chance(0.5) ? -0.08 : 0.06)); for (let x = (j * 53) % 140; x < L.w; x += 140 + r.int(60)) P.vline(x, y, 14, PX.shade(col, -0.35)); }
+    for (let k = 0; k < 60; k++) D.anneau(P, r.int(L.w), r.int(L.h), 2, 1, '#f0d8a8');
+    // une gouge, à gauche ; un maillet, à droite
+    P.rect(16, L.h - 74, 6, 30, A.PIN[1]); P.vline(16, L.h - 74, 30, A.PIN[2]); P.rect(17, L.h - 44, 4, 18, INOX[4]); P.px(18, L.h - 27, '#ffffff');
+    P.rect(L.w - 44, 30, 26, 12, A.PIN[2]); P.hline(L.w - 44, 30, 26, A.PIN[4]); P.rect(L.w - 34, 42, 5, 32, A.PIN[1]); P.vline(L.w - 34, 42, 32, A.PIN[3]);
+    return (caches[cle] = c);
+  }
   function bouton(P, b, txt, actif = true, col = '#3a7a3a') {
-    P.rect(b.x, b.y, b.w, b.h, '#1d1626'); P.rect(b.x + 1, b.y + 1, b.w - 2, b.h - 3, actif ? col : '#5a5a66'); P.hline(b.x + 2, b.y + 1, b.w - 4, actif ? PX.shade(col, 0.35) : '#7a7a86');
-    texteC(P, txt, b.x + b.w / 2, b.y + Math.round((b.h - 7) / 2), '#fff6dc');
+    const base = actif ? col : '#5a5a66', ty = b.y + Math.round((b.h - 5) / 2);
+    P.rect(b.x + 1, b.y + 2, b.w, b.h, '#120a06');
+    P.rect(b.x, b.y, b.w, b.h, '#1d1626'); P.rect(b.x + 1, b.y + 1, b.w - 2, b.h - 2, PX.shade(base, -0.3));
+    P.rect(b.x + 2, b.y + 2, b.w - 4, b.h - 4, base); P.hline(b.x + 2, b.y + 2, b.w - 4, PX.shade(base, 0.35)); P.vline(b.x + 2, b.y + 2, b.h - 4, PX.shade(base, 0.18));
+    for (const vx of [b.x + 4, b.x + b.w - 5]) { P.px(vx, ty + 1, '#f0cc6a'); P.px(vx, ty + 2, '#8a5a1e'); }
+    texteC(P, txt, b.x + b.w / 2 + 1, ty + 1, PX.shade(base, -0.45)); texteC(P, txt, b.x + b.w / 2, ty, '#fff6dc');
+  }
+  // RETOUR : un panneau de bois en forme de flèche, cloué au mur
+  function panneauRetour(P, b) {
+    const mid = (b.h - 1) / 2;
+    P.rect(b.x + 6, b.y + 2, b.w - 4, b.h, '#120a06');
+    for (let r = 0; r < b.h; r++) { const l = Math.round(Math.abs(r - mid) * 0.75); P.hline(b.x + l, b.y + r, b.w - l, r === 0 ? A.PIN[5] : r === b.h - 1 ? A.PIN[1] : r % 5 === 2 ? A.PIN[3] : A.PIN[4]); P.px(b.x + l, b.y + r, '#1d1626'); }
+    P.vline(b.x + b.w - 1, b.y, b.h, '#1d1626'); P.hline(b.x + 8, b.y - 1 + 0, b.w - 8, '#1d1626'); P.hline(b.x + 8, b.y + b.h, b.w - 8, '#1d1626');
+    P.px(b.x + b.w - 5, b.y + Math.round(mid), '#3a3e48'); P.px(b.x + b.w - 5, b.y + Math.round(mid) - 1, '#aab0bc');
+    texteC(P, T().retour, b.x + b.w / 2 + 3, b.y + Math.round((b.h - 5) / 2) + 1, '#e0b478'); texteC(P, T().retour, b.x + b.w / 2 + 2, b.y + Math.round((b.h - 5) / 2), '#3a2208');
   }
   function draw(g, V, t) {
     if (!G) return;
@@ -136,7 +162,7 @@ const JeuxAtelier = (() => {
     // Jiminy, en bas à gauche
     const im = A.jiminyGrand(G.pose, Math.floor(t * 4) % 2), bond = G.pose === 'joie' ? Math.round(Math.abs(Math.sin(t * 7)) * 4) : 0;
     g.drawImage(im, L.jx - Math.round(im.width / 2), L.jy - im.height - bond);
-    bouton(P, L.retour, T().retour, true, '#5a3a24');
+    panneauRetour(P, L.retour);
     for (const q of G.parts) { const a = 1 - q.t / q.max; g.globalAlpha = a; g.fillStyle = '#fff4c0'; g.fillRect(Math.round(q.x), Math.round(q.y) - 2, 1, 5); g.fillRect(Math.round(q.x) - 2, Math.round(q.y), 5, 1); g.globalAlpha = 1; }
     g.restore();
   }
@@ -147,8 +173,10 @@ const JeuxAtelier = (() => {
   // les axes : deux chemins possibles, celui du haut (2 roues : la porte tourne à l'envers) et celui du bas (3 roues)
   const HORLOGE = {
     M: { x: 60, y: 110, r: 22 }, D: { x: 212, y: 92, r: 18 },
-    axes: [[109, 87], [168, 78], [98, 136], [140, 133], [186, 130], [140, 28], [30, 166]],
+    axes: [[109, 87], [168, 78], [98, 136], [140, 133], [186, 130]],
     roues: [32, 28, 24, 18],
+    // la bonne solution (roue → axe), pour l'indice : par le bas, trois roues (la porte tourne dans le bon sens)
+    solution: [[2, 2], [3, 3], [1, 4]],
   };
   function roue(P, x, y, r, a, col, col2) {
     const n = Math.max(8, Math.round(r / 2.3));
@@ -160,10 +188,30 @@ const JeuxAtelier = (() => {
   }
   const H = {
     init() {
-      const g = { roues: HORLOGE.roues.map((r, k) => ({ r, axe: -1, x: 0, y: 0, a: 0, k })), tenu: null, aM: 0, porte: 0, coince: 0, sens: 0, recit: {}, cranks: 0, manivelle: null };
+      const g = { roues: HORLOGE.roues.map((r, k) => ({ r, axe: -1, x: 0, y: 0, a: 0, k })), tenu: null, aM: 0, porte: 0, coince: 0, sens: 0, recit: {}, cranks: 0, manivelle: null, indice: null };
       G.h = g; H.ranger();
     },
-    plaque(L) { const ox = Math.round((L.w - 470) / 2) + 66, oy = Math.max(26, Math.round(L.h * 0.5 - 92)); return { ox, oy, plateau: { x: ox + 270, y: oy + 6, w: 140, h: 150 } }; },
+    plaque(L) { const ox = Math.round((L.w - 470) / 2) + 66, oy = Math.max(26, Math.round(L.h * 0.5 - 92)); return { ox, oy, plateau: { x: ox + 270, y: oy + 6, w: 140, h: 150 }, indice: { x: ox + 278, y: oy + 176, w: 124, h: 18 } }; },
+    // que donnerait une roue de rayon r posée sur cet axe ? 'frotte' (elle chevauche), 'engrene' (elle touche une roue
+    // déjà reliée à la manivelle), ou 'seule'
+    essai(axe, r, L) {
+      if (!H.libre(axe, r, L)) return 'frotte';
+      const p = H.pos(axe, L), n = H.reseau(L), { ox, oy } = H.plaque(L), M = HORLOGE.M;
+      const relies = [{ x: ox + M.x, y: oy + M.y, r: M.r }].concat(G.h.roues.filter((o) => o.axe >= 0 && o !== G.h.tenu && n.sens[o.k] !== undefined).map((o) => Object.assign(H.pos(o.axe, L), { r: o.r })));
+      return relies.some((q) => Math.abs(Math.hypot(q.x - p.x, q.y - p.y) - (q.r + r)) <= 3.5) ? 'engrene' : 'seule';
+    },
+    // l'indice : la prochaine roue à poser (ou à enlever), et où ; ou bien « tourne la manivelle »
+    conseil() {
+      const g = G.h;
+      for (const [k, a] of HORLOGE.solution) {
+        const r = g.roues[k];
+        if (r.axe === a) continue;
+        const gene = g.roues.find((o) => o.axe === a);
+        return gene ? { roue: gene.k, axe: -1, t: 3 } : { roue: k, axe: a, t: 3 };
+      }
+      const intrus = g.roues.find((o) => o.axe >= 0 && !HORLOGE.solution.some(([k, a]) => k === o.k && a === o.axe));
+      return intrus ? { roue: intrus.k, axe: -1, t: 3 } : { manivelle: true, t: 3 };
+    },
     ranger() { // les roues libres, sur le plateau à droite
       const L = mise(G.J.V), { plateau: pl } = H.plaque(L);
       G.h.roues.forEach((r, k) => { if (r.axe >= 0) return; r.x = pl.x + 35 + (k % 2) * 70; r.y = pl.y + 38 + Math.floor(k / 2) * 74; });
@@ -195,10 +243,11 @@ const JeuxAtelier = (() => {
       return true;
     },
     down(pos, id, L) {
-      const { ox, oy } = H.plaque(L), M = HORLOGE.M;
-      // la manivelle (sa poignée, au bout du bras)
+      const { ox, oy, indice: bi } = H.plaque(L), M = HORLOGE.M;
+      if (dans(pos, bi)) { G.h.indice = H.conseil(); jiminy('malin', G.h.indice.manivelle ? T().horloge.indiceManivelle : G.h.indice.axe < 0 ? T().horloge.indiceEnlever : T().horloge.indice, 3.5); Musique.bip(700, 0.03); return; }
+      // la manivelle : on l'attrape par sa poignée, ou n'importe où sur la roue d'acier et tout autour
       const hx = ox + M.x + Math.cos(G.h.aM) * 30, hy = oy + M.y + Math.sin(G.h.aM) * 30;
-      if (Math.hypot(pos.x - hx, pos.y - hy) < 14 || Math.hypot(pos.x - ox - M.x, pos.y - oy - M.y) < M.r) { G.h.manivelle = { id, a: Math.atan2(pos.y - oy - M.y, pos.x - ox - M.x) }; return; }
+      if (Math.hypot(pos.x - hx, pos.y - hy) < 16 || Math.hypot(pos.x - ox - M.x, pos.y - oy - M.y) < M.r + 16) { G.h.manivelle = { id, a: Math.atan2(pos.y - oy - M.y, pos.x - ox - M.x) }; return; }
       for (const r of G.h.roues.slice().reverse()) {
         const p = r.axe >= 0 ? H.pos(r.axe, L) : r;
         if (Math.hypot(pos.x - p.x, pos.y - p.y) < r.r) { G.h.tenu = r; r.dx = p.x - pos.x; r.dy = p.y - pos.y; r.axe = -1; r.x = p.x; r.y = p.y; Musique.bip(500, 0.02); return; }
@@ -222,7 +271,7 @@ const JeuxAtelier = (() => {
       const r = g.tenu; g.tenu = null;
       let best = -1, bd = 18;
       HORLOGE.axes.forEach((_, k) => { const p = H.pos(k, L), d = Math.hypot(p.x - r.x, p.y - r.y); if (d < bd && H.libre(k, r.r, L)) { bd = d; best = k; } });
-      if (best >= 0) { r.axe = best; Musique.bip(700, 0.03); }
+      if (best >= 0) { r.axe = best; Musique.bip(700, 0.03); if (g.indice) g.indice = null; }
       else { const pr = HORLOGE.axes.findIndex((_, k) => Math.hypot(H.pos(k, L).x - r.x, H.pos(k, L).y - r.y) < 18); if (pr >= 0) jiminy('inquiet', T().horloge.chevauche, 3); }
       H.ranger();
       const n = H.reseau(L);
@@ -240,14 +289,20 @@ const JeuxAtelier = (() => {
       if (Math.random() < 0.2) Musique.bip(1200 + Math.random() * 300, 0.006);
       if (g.porte >= 1) { Musique.magie(); gagner(); }
     },
-    update(dt) { const g = G.h; g.t = (g.t || 0) + dt; if (g.coince > 0) g.coince -= dt; if (g.sens > 0) g.sens -= dt; if (g.cliquet > 0) g.cliquet -= dt; },
+    update(dt) { const g = G.h; g.t = (g.t || 0) + dt; if (g.coince > 0) g.coince -= dt; if (g.sens > 0) g.sens -= dt; if (g.cliquet > 0) g.cliquet -= dt; if (g.indice && (g.indice.t -= dt) <= 0) g.indice = null; },
     draw(g, P, L, t) {
       const h = G.h, { ox, oy, plateau: pl } = H.plaque(L), M = HORLOGE.M, Dp = HORLOGE.D;
       g.drawImage(fond(L, 0.62), 0, 0);
       // la plaque de laiton, ses vis, ses gravures
       const px = ox - 16, py = oy - 18, pw = 258, ph = 204;
       P.rect(px - 4, py - 4, pw + 8, ph + 8, '#3e2416'); P.rect(px - 3, py - 3, pw + 6, ph + 6, '#6e4628');
-      P.rect(px, py, pw, ph, '#b8862e'); P.dither(px, py, pw, ph, '#d8a83e', 5); P.hline(px, py, pw, '#f0cc6a'); P.vline(px, py, ph, '#e8b54a'); P.hline(px, py + ph - 1, pw, '#7a4e1a');
+      const LAITON = ['#d8a83e', '#d0a038', '#c89834', '#c09030', '#b8882c', '#b08028', '#a87824'];
+      for (let y = 0; y < ph; y++) P.hline(px, py + y, pw, LAITON[Math.min(LAITON.length - 1, Math.floor(y / ph * LAITON.length))]);
+      const rb = PX.rng(5); for (let k = 0; k < 120; k++) { const y = py + 2 + rb.int(ph - 4), x = px + rb.int(pw - 40); P.hline(x, y, 10 + rb.int(30), rb.chance(0.5) ? '#e0b44e' : '#a87824'); } // le brossage
+      P.hline(px, py, pw, '#f0cc6a'); P.vline(px, py, ph, '#e8b54a'); P.hline(px, py + ph - 1, pw, '#7a4e1a'); P.vline(px + pw - 1, py, ph, '#8a5a1e');
+      P.rect(px + 8, py + 8, pw - 16, 1, '#8a5a1e'); P.rect(px + 8, py + ph - 9, pw - 16, 1, '#8a5a1e'); P.rect(px + 8, py + 8, 1, ph - 16, '#8a5a1e'); P.rect(px + pw - 9, py + 8, 1, ph - 16, '#8a5a1e');
+      P.rect(px + 9, py + 9, pw - 18, 1, '#e8c060'); P.rect(px + 9, py + 9, 1, ph - 18, '#e8c060');
+      for (const [cx2, cy2] of [[px + 8, py + 8], [px + pw - 9, py + 8], [px + 8, py + ph - 9], [px + pw - 9, py + ph - 9]]) { D.anneau(P, cx2, cy2, 4, 4, '#8a5a1e'); P.px(cx2, cy2, '#f0cc6a'); }
       for (const [vx, vy] of [[px + 6, py + 6], [px + pw - 7, py + 6], [px + 6, py + ph - 7], [px + pw - 7, py + ph - 7]]) { P.ellipse(vx, vy, 3, 3, '#7a4e1a'); P.hline(vx - 2, vy, 5, '#4a2a0e'); }
       for (let k = 0; k < 5; k++) D.anneau(P, px + pw / 2, py + ph / 2, 40 + k * 18, 30 + k * 14, k % 2 ? '#c8963a' : '#a8762a');
       for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; P.ellipse(Math.round(px + pw / 2 + Math.cos(a) * 22), Math.round(py + ph / 2 + Math.sin(a) * 16), 2, 1, '#a8762a'); }
@@ -285,15 +340,37 @@ const JeuxAtelier = (() => {
       // le plateau des roues libres
       P.rect(pl.x - 5, pl.y - 5, pl.w + 10, pl.h + 10, D.NOYER[1]); P.rect(pl.x - 3, pl.y - 3, pl.w + 6, pl.h + 6, D.NOYER[3]); P.hline(pl.x - 3, pl.y - 3, pl.w + 6, D.NOYER[5]); P.rect(pl.x, pl.y, pl.w, pl.h, '#1e3a2a'); P.dither(pl.x, pl.y, pl.w, pl.h, '#2a4a36', 4); P.hline(pl.x, pl.y, pl.w, '#122a1c');
       texteC(P, T().horloge.plateau, pl.x + pl.w / 2, pl.y + pl.h + 4, '#f6ead2');
-      // les roues : posées sur un axe, ou libres
+      // la roue qu'on tient : son contour s'affiche sur l'axe le plus proche (vert : elle engrène ; blanc : elle
+      // ne touche rien ; rouge : elle frotte, on ne pourra pas la poser là)
+      if (h.tenu) {
+        let best = -1, bd = 22; HORLOGE.axes.forEach((_, k) => { const p = H.pos(k, L), d = Math.hypot(p.x - h.tenu.x, p.y - h.tenu.y); if (d < bd) { bd = d; best = k; } });
+        if (best >= 0) { const p = H.pos(best, L), e = H.essai(best, h.tenu.r, L), col = e === 'engrene' ? '#5ad07a' : e === 'frotte' ? '#e8301e' : '#f6ead2';
+          for (let k = 0; k < 40; k++) if (k % 2 === 0) { const a = k / 40 * Math.PI * 2; P.rect(Math.round(p.x + Math.cos(a) * h.tenu.r) - 1, Math.round(p.y + Math.sin(a) * h.tenu.r) - 1, 2, 2, col); } }
+      }
+      // l'indice : l'axe visé clignote
+      const clig = h.indice && Math.floor(t * 5) % 2 === 0;
+      if (clig && h.indice.axe >= 0) { const p = H.pos(h.indice.axe, L), rr = HORLOGE.roues[h.indice.roue]; for (let k = 0; k < 48; k++) if (k % 2 === 0) { const a = k / 48 * Math.PI * 2; P.rect(Math.round(p.x + Math.cos(a) * rr) - 1, Math.round(p.y + Math.sin(a) * rr) - 1, 3, 3, '#fff4b0'); } }
+      // les roues : posées sur un axe, ou libres ; au moyeu, une petite lampe verte si elle est reliée à la manivelle
       const n = H.reseau(L);
       for (const r of h.roues) {
         const p = r.axe >= 0 ? H.pos(r.axe, L) : r, tourne = r.axe >= 0 && n.sens[r.k] !== undefined;
         roue(P, Math.round(p.x), Math.round(p.y), r.r, r.a, tourne ? '#e8b54a' : '#d8a83e', tourne ? '#7a4e1a' : '#8a5a1e');
+        if (r.axe >= 0) { P.ellipse(Math.round(p.x), Math.round(p.y), 3, 3, '#1d1626'); P.ellipse(Math.round(p.x), Math.round(p.y), 2, 2, tourne ? '#5ad07a' : '#7a6a60'); if (tourne) P.px(Math.round(p.x) - 1, Math.round(p.y) - 1, '#d8ffe0'); }
+        if (clig && h.indice.roue === r.k) D.anneau(P, Math.round(p.x), Math.round(p.y), r.r + 3, r.r + 3, '#fff4b0');
       }
       if (h.coince > 0) for (let k = 0; k < 6; k++) P.px(ox + M.x + Math.round(Math.cos(k + t * 30) * 26), oy + M.y + Math.round(Math.sin(k + t * 30) * 26), '#e8301e');
-      // une flèche autour de la manivelle (le bon sens)
-      if (!h.manivelle && h.porte === 0) for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * 0.25 + (t % 1) * 0.6; P.px(Math.round(ox + M.x + Math.cos(a) * 38), Math.round(oy + M.y + Math.sin(a) * 38), k === 9 ? '#ffffff' : '#f6ead2'); }
+      // la flèche peinte autour de la manivelle : le seul sens où elle tourne (elle clignote pour l'indice)
+      if (!h.manivelle && (h.porte === 0 || (clig && h.indice.manivelle))) {
+        const col = clig && h.indice.manivelle ? '#fff4b0' : '#f6ead2', a0 = -Math.PI * 0.85 + (t % 1.2) * 0.25;
+        for (let k = 0; k < 26; k++) { const a = a0 + k * 0.07; P.rect(Math.round(ox + M.x + Math.cos(a) * 40) - 1, Math.round(oy + M.y + Math.sin(a) * 40) - 1, 3, 3, '#1d1626'); P.px(Math.round(ox + M.x + Math.cos(a) * 40), Math.round(oy + M.y + Math.sin(a) * 40), col); }
+        const af = a0 + 26 * 0.07, fx = ox + M.x + Math.cos(af) * 40, fy = oy + M.y + Math.sin(af) * 40, tx = -Math.sin(af), ty = Math.cos(af);
+        for (let k = 0; k < 6; k++) for (const s2 of [-1, 1]) P.px(Math.round(fx - tx * k + ty * s2 * (6 - k) * 0.6), Math.round(fy - ty * k - tx * s2 * (6 - k) * 0.6), col);
+      }
+      // la plaque d'indice, vissée sous le plateau des roues
+      const bi = H.plaque(L).indice;
+      P.rect(bi.x, bi.y, bi.w, bi.h, '#5a3a10'); P.rect(bi.x + 1, bi.y + 1, bi.w - 2, bi.h - 2, '#c8963a'); P.hline(bi.x + 1, bi.y + 1, bi.w - 2, '#f0cc6a'); P.hline(bi.x + 1, bi.y + bi.h - 2, bi.w - 2, '#8a5a1e');
+      for (const vx of [bi.x + 4, bi.x + bi.w - 5]) { P.ellipse(vx, bi.y + bi.h / 2, 1, 1, '#5a3a10'); }
+      texteC(P, T().horloge.bouton, bi.x + bi.w / 2, bi.y + 6, '#3a2208');
     },
   };
 
@@ -381,12 +458,21 @@ const JeuxAtelier = (() => {
       for (let k = 0; k < th.longueurs.length; k++) { P.ellipse(L.w - 20 - k * 12, 30, 4, 4, '#1d1626'); P.ellipse(L.w - 20 - k * 12, 30, 3, 3, k < th.manche ? '#e8b830' : '#5a4a40'); }
       // les quatre poignées
       const COUL = [A.ROUGE[2], A.BLEU[2], A.JAUNE[2], A.VERT[2]];
-      Th.poignees(L).forEach((b) => {
-        const act = th.pose === b.k && th.poseT > 0, y = b.y + (act ? 2 : 0);
-        P.rect(b.x, y, b.w, b.h - 2, '#1d1626'); P.rect(b.x + 1, y + 1, b.w - 2, b.h - 4, act ? PX.shade(COUL[b.k], 0.3) : A.PIN[3]); P.hline(b.x + 2, y + 1, b.w - 4, A.PIN[5]);
-        P.rect(b.x + b.w / 2 - 6, y + 6, 12, 6, COUL[b.k]); P.hline(b.x + b.w / 2 - 6, y + 6, 12, PX.shade(COUL[b.k], 0.35));
-        texteC(P, T().theatre.membres[b.k], b.x + b.w / 2, y + 18, '#f6ead2');
-        line(P, b.x + b.w / 2, y, b.x + b.w / 2, y - 6, '#e8e4dc');
+      // la tringle de bois d'où pendent les quatre croix de marionnettiste
+      const pg = Th.poignees(L);
+      P.rect(pg[0].x - 6, pg[0].y - 4, pg[3].x + pg[3].w - pg[0].x + 12, 4, A.PIN[1]); P.hline(pg[0].x - 6, pg[0].y - 4, pg[3].x + pg[3].w - pg[0].x + 12, A.PIN[3]);
+      pg.forEach((b) => {
+        const act = th.pose === b.k && th.poseT > 0, cx = b.x + b.w / 2, y = b.y + 6 - (act ? 5 : 0), col = COUL[b.k];
+        line(P, cx, b.y - 4, cx, y, '#e8e4dc'); // le fil (il remonte quand on tire)
+        // la croix : une barre et un montant de bois tourné, deux boules aux bouts
+        P.rect(cx - 16, y + 1, 32, 5, '#1d1626'); P.rect(cx - 15, y + 1, 30, 3, act ? A.PIN[5] : A.PIN[4]); P.hline(cx - 15, y + 1, 30, A.PIN[5]); P.hline(cx - 15, y + 4, 30, A.PIN[1]);
+        for (const sx of [-17, 17]) { P.ellipse(cx + sx, y + 3, 3, 3, '#1d1626'); P.ellipse(cx + sx, y + 3, 2, 2, A.PIN[4]); P.px(cx + sx - 1, y + 2, A.PIN[5]); }
+        P.rect(cx - 2, y - 2, 5, 14, '#1d1626'); P.rect(cx - 1, y - 1, 3, 12, A.PIN[3]); P.vline(cx - 1, y - 1, 12, A.PIN[5]);
+        // le ruban de couleur noué au montant, et l'étiquette de papier
+        P.trap(cx + 2, 2, cx + 2, 6, y + 7, 4, col); P.trap(cx - 3, 2, cx - 7, 6, y + 7, 4, col); P.rect(cx - 1, y + 7, 3, 3, PX.shade(col, -0.25));
+        P.rect(b.x + 3, b.y + b.h - 12, b.w - 6, 9, '#1d1626'); P.rect(b.x + 4, b.y + b.h - 11, b.w - 8, 7, act ? '#fff4c0' : '#efe2c2');
+        texteC(P, T().theatre.membres[b.k], cx, b.y + b.h - 10, '#3a2a24');
+        if (act) for (let q = 0; q < 4; q++) P.px(cx - 6 + q * 4, y - 4 - (q % 2) * 2, '#fff4b0');
       });
     },
   };
@@ -401,7 +487,7 @@ const JeuxAtelier = (() => {
     init() { G.tr = { niveau: 0 }; Tr.charger(); },
     charger() {
       const tr = G.tr, N = NIVEAUX_TRAIN[tr.niveau];
-      tr.N = N; tr.cases = {}; tr.train = null; tr.anim = {};
+      tr.N = N; tr.cases = {}; tr.train = null; tr.anim = {}; tr.pretDit = false;
       for (const [x, y, a, b, quoi] of N.chemin) {
         const droite = Math.abs(a - b) === 2;
         const rot = quoi === 'gare' ? 0 : Math.floor(Math.random() * 4);
@@ -438,14 +524,14 @@ const JeuxAtelier = (() => {
         chemin.push({ x, y, de, vers });
         if (q.gare) gare = true;
         const dx = [0, 1, 0, -1][vers], dy = [-1, 0, 1, 0][vers];
-        if (x + dx === N.c && y === N.sortie && vers === 1) return { chemin, ok: gare, gare, sorti: true };
+        if (x + dx === N.c && y === N.sortie && vers === 1) return { chemin, ok: true, gare, sorti: true }; // arrivé à la gare
         x += dx; y += dy; de = (vers + 2) % 4;
         if (x < 0 || y < 0 || x >= N.c || y >= N.l) break;
       }
       return { chemin, ok: false, gare, sorti: false };
     },
     grille(L) { const N = G.tr.N, cs = Math.min(36, Math.floor((L.w - 170) / N.c)), ch = Math.round(cs * 0.8); return { cs, ch, x0: Math.round(L.w / 2 - (N.c * cs) / 2) + 16, y0: Math.round(L.h / 2 - (N.l * ch) / 2) - 6 }; },
-    sifflet(L) { const g = Tr.grille(L); return { x: g.x0 + G.tr.N.c * g.cs - 70, y: g.y0 + G.tr.N.l * g.ch + 18, w: 84, h: 20 }; },
+    sifflet(L) { const g = Tr.grille(L), ey = g.y0 + G.tr.N.entree * g.ch + g.ch / 2; return { x: g.x0 - 70, y: Math.round(ey) + 16, w: 62, h: 20 }; },
     down(pos, id, L) {
       const tr = G.tr;
       if (tr.train) return;
@@ -453,6 +539,7 @@ const JeuxAtelier = (() => {
       const g = Tr.grille(L), x = Math.floor((pos.x - g.x0) / g.cs), y = Math.floor((pos.y - g.y0) / g.ch), q = tr.cases[x + ',' + y];
       if (!q || q.gare || (q.type !== 'droite' && q.type !== 'courbe')) return;
       q.rot = (q.rot + 1) % 4; tr.anim[x + ',' + y] = 0.12; Musique.bip(620, 0.02);
+      if (Tr.suivre().sorti && !tr.pretDit) { tr.pretDit = true; jiminy('content', T().train.pret, 3.5); Musique.trouve(); }
     },
     move() {}, up() {},
     partir() {
@@ -464,7 +551,7 @@ const JeuxAtelier = (() => {
       for (const k in tr.anim) { tr.anim[k] -= dt; if (tr.anim[k] <= 0) delete tr.anim[k]; }
       if (!tr.train) return;
       const tn = tr.train;
-      if (tn.deraille > 0) { tn.deraille += dt; if (tn.deraille > 1.6) { tr.train = null; jiminy('inquiet', tn.s.sorti ? T().train.gare : T().train.deraille, 4); } return; }
+      if (tn.deraille > 0) { tn.deraille += dt; if (tn.deraille > 1.6) { tr.train = null; jiminy('inquiet', T().train.deraille, 4); } return; }
       tn.p += dt * 2.2;
       if (tn.p >= tn.s.chemin.length + (tn.s.sorti ? 1 : 0)) {
         if (tn.s.ok) { if (tr.niveau + 1 < NIVEAUX_TRAIN.length) { tr.niveau++; jiminy('content', T().train.niveau, 3); Musique.trouve(); Tr.charger(); } else gagner(); }
@@ -479,49 +566,80 @@ const JeuxAtelier = (() => {
       const mx = cx, my = cy, k = 1 - u; return [k * k * ax + 2 * k * u * mx + u * u * bx, k * k * ay + 2 * k * u * my + u * u * by];
     },
     draw(g, P, L, t) {
-      const tr = G.tr, N = tr.N, gr = Tr.grille(L);
-      g.drawImage(fond(L, 0.25), 0, 0);
-      // la table verte du village miniature
-      P.rect(gr.x0 - 14, gr.y0 - 12, N.c * gr.cs + 28, N.l * gr.ch + 24, A.PIN[1]); P.rect(gr.x0 - 10, gr.y0 - 8, N.c * gr.cs + 20, N.l * gr.ch + 16, '#3a6a3a'); P.dither(gr.x0 - 10, gr.y0 - 8, N.c * gr.cs + 20, N.l * gr.ch + 16, '#4a7a44', 5);
-      // la gare de départ (à gauche) et le tunnel (à droite)
-      const ey = gr.y0 + N.entree * gr.ch + gr.ch / 2, sy = gr.y0 + N.sortie * gr.ch + gr.ch / 2;
-      P.rect(gr.x0 - 30, ey - 12, 20, 18, '#e8d8b8'); P.trap(gr.x0 - 20, 1, gr.x0 - 33, 27, ey - 20, 8, A.ROUGE[2]); P.hline(gr.x0 - 33, ey - 13, 27, A.ROUGE[1]); P.rect(gr.x0 - 26, ey - 6, 6, 12, A.PIN[1]);
-      P.ellipse(gr.x0 + N.c * gr.cs + 12, sy, 12, 14, '#5a5a6a'); P.ellipse(gr.x0 + N.c * gr.cs + 12, sy + 2, 8, 10, '#120a0c'); P.ellipse(gr.x0 + N.c * gr.cs + 12, sy - 12, 14, 6, '#3a6a3a');
+      const tr = G.tr, N = tr.N, gr = Tr.grille(L), s = Tr.suivre(), relies = new Set(s.chemin.map((c) => c.x + ',' + c.y));
+      g.drawImage(fond(L, 0.2), 0, 0);
+      const gx1 = gr.x0 + N.c * gr.cs, gy1 = gr.y0 + N.l * gr.ch;
+      const ey = Math.round(gr.y0 + N.entree * gr.ch + gr.ch / 2), sy = Math.round(gr.y0 + N.sortie * gr.ch + gr.ch / 2);
+      // la grande table du réseau miniature : cadre de bois, prairie de feutre (on dépasse la grille à gauche et à droite)
+      const tx0 = gr.x0 - 80, tx1 = gx1 + 76, ty0 = gr.y0 - 14, ty1 = gy1 + 14;
+      P.rect(tx0 - 4, ty0 - 2, tx1 - tx0 + 8, ty1 - ty0 + 8, '#120a06');
+      P.rect(tx0 - 4, ty0 - 4, tx1 - tx0 + 8, ty1 - ty0 + 8, A.PIN[1]); P.hline(tx0 - 4, ty0 - 4, tx1 - tx0 + 8, A.PIN[3]);
+      P.rect(tx0, ty0, tx1 - tx0, ty1 - ty0, '#3a6a3a'); P.dither(tx0, ty0, tx1 - tx0, ty1 - ty0, '#4a7a44', 4);
+      // la grille : des cases de feutre un peu plus claires (les rails se tournent d'un toucher)
+      for (let y = 0; y < N.l; y++) for (let x = 0; x < N.c; x++) P.rect(gr.x0 + x * gr.cs + 1, gr.y0 + y * gr.ch + 1, gr.cs - 2, gr.ch - 2, (x + y) % 2 ? '#467a44' : '#4c824a');
+      // l'objectif, toujours affiché : une enseigne de bois au-dessus de la table
+      const ox = Math.round((tx0 + tx1) / 2), oy = ty0 - 22, ow = 172;
+      line(P, ox - 50, oy - 8, ox - 40, oy, '#3a2a24'); line(P, ox + 50, oy - 8, ox + 40, oy, '#3a2a24');
+      P.rect(ox - ow / 2, oy, ow, 16, '#5a3a20'); P.rect(ox - ow / 2 + 1, oy + 1, ow - 2, 14, A.PIN[3]); P.hline(ox - ow / 2 + 1, oy + 1, ow - 2, A.PIN[5]);
+      texteC(P, T().train.objectif, ox, oy + 5, '#3a2208');
+      // la gare de DÉPART, à gauche : un quai, une marquise, un drapeau vert ; le train attend
+      const dX = gr.x0 - 74;
+      P.rect(dX, ey + 6, 72, 6, '#9a9488'); P.hline(dX, ey + 6, 72, '#c8c2b4');
+      P.rect(dX + 4, ey - 24, 30, 18, '#e8d8b8'); P.vline(dX + 33, ey - 24, 18, '#c8b898'); P.trap(dX + 19, 1, dX + 1, 37, ey - 33, 9, A.VERT[1]); P.hline(dX + 1, ey - 25, 37, A.VERT[0]);
+      P.rect(dX + 8, ey - 18, 6, 12, A.PIN[1]); P.rect(dX + 20, ey - 19, 8, 6, '#f6c870'); P.vline(dX + 24, ey - 19, 6, '#c8963a');
+      P.vline(dX + 40, ey - 34, 28, '#3a2a24'); for (let y = 0; y < 8; y++) P.hline(dX + 41, ey - 34 + y, 11 + Math.round(Math.sin(t * 6 + y * 0.6)), y < 4 ? '#3a9a4a' : '#2c7a3a');
+      P.rect(dX + 2, ey - 46, 40, 11, '#1d1626'); P.rect(dX + 3, ey - 45, 38, 9, '#f4ecd8'); texteC(P, T().train.depart, dX + 22, ey - 43, '#2c6a3a');
+      for (let x = dX; x < gr.x0; x += 5) P.rect(x, ey - 1, 3, 3, '#6e4426');
+      for (const o of [-2, 2]) P.hline(dX, ey + o, gr.x0 - dX, '#e0b478');
+      // la GARE d'arrivée, à droite : un vrai bâtiment avec son horloge ; il s'allume quand les rails y arrivent
+      const aX = gx1 + 4, arrive = s.sorti;
+      for (let x = gx1; x < aX + 70; x += 5) P.rect(x, sy - 1, 3, 3, '#6e4426');
+      for (const o of [-2, 2]) P.hline(gx1, sy + o, aX + 70 - gx1, arrive ? '#ffe08a' : '#c8a878');
+      P.rect(aX + 6, sy + 6, 64, 6, '#9a9488'); P.hline(aX + 6, sy + 6, 64, '#c8c2b4');
+      P.rect(aX + 14, sy - 34, 50, 28, '#e8d0a8'); P.vline(aX + 63, sy - 34, 28, '#c8b088'); P.trap(aX + 39, 2, aX + 10, 58, sy - 48, 14, A.ROUGE[1]); P.hline(aX + 10, sy - 35, 58, A.ROUGE[0]);
+      for (const wx of [aX + 19, aX + 51]) { P.rect(wx, sy - 26, 8, 10, arrive ? '#ffd870' : '#5a6a8a'); P.vline(wx + 4, sy - 26, 10, '#3a2a24'); }
+      P.rect(aX + 33, sy - 24, 12, 18, A.PIN[1]); P.px(aX + 42, sy - 15, D.OR[3]);
+      P.ellipse(aX + 39, sy - 40, 5, 5, '#1d1626'); P.ellipse(aX + 39, sy - 40, 4, 4, '#f4ecd8'); P.vline(aX + 39, sy - 43, 3, '#1d1626'); P.hline(aX + 39, sy - 40, 3, '#1d1626');
+      P.rect(aX + 16, sy - 60, 46, 11, '#1d1626'); P.rect(aX + 17, sy - 59, 44, 9, arrive ? '#fff4c0' : '#f4ecd8'); texteC(P, T().train.gare, aX + 39, sy - 57, '#a8343c');
+      for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) P.px(aX + 6 + x, sy - 30 + y, (x + y) % 2 ? '#1d1626' : '#f4ecd8'); P.vline(aX + 5, sy - 30, 26, '#3a2a24'); // le drapeau à damier
+      if (arrive) for (let k = 0; k < 6; k++) { const a = t * 3 + k; P.px(Math.round(aX + 39 + Math.cos(a) * 30), Math.round(sy - 22 + Math.sin(a) * 18), '#fff4b0'); }
+      // les rails : ceux qui sont reliés au départ s'allument (on voit jusqu'où va le chemin)
       for (const k in tr.cases) {
         const [x, y] = k.split(',').map(Number), q = tr.cases[k], px = gr.x0 + x * gr.cs, py = gr.y0 + y * gr.ch, cx = px + gr.cs / 2, cy = py + gr.ch / 2;
-        P.rect(px + 1, py + 1, gr.cs - 2, gr.ch - 2, (x + y) % 2 ? '#3e6e3c' : '#447642');
         if (q.type === 'maison') { P.rect(cx - 7, cy - 4, 14, 10, '#e8d8b8'); P.trap(cx, 1, cx - 9, 19, cy - 12, 8, A.BLEU[2]); P.hline(cx - 9, cy - 5, 19, A.BLEU[1]); P.rect(cx - 2, cy + 1, 4, 5, A.PIN[1]); P.px(cx - 5, cy - 1, '#f6c870'); continue; }
         if (q.type === 'sapin') { for (let k2 = 0; k2 < 10; k2++) P.hline(cx - Math.floor(k2 / 2), cy - 10 + k2, Math.floor(k2 / 2) * 2 + 1, k2 % 3 ? '#2c6a3a' : '#1e4a2c'); P.rect(cx, cy, 1, 4, '#5a3a24'); continue; }
-        const [a, b] = Tr.cotes(q), tourne = tr.anim[k] > 0 ? 1 : 0;
-        const bord = (s) => [cx + [0, gr.cs / 2, 0, -gr.cs / 2][s], cy + [-gr.ch / 2, 0, gr.ch / 2, 0][s]];
-        // les traverses, puis les deux rails de bois
-        for (let u = 0.08; u < 1; u += 0.16) { const c = { x, y, de: a, vers: b }, [tx, ty] = Tr.point(gr, c, u); P.rect(Math.round(tx) - 3, Math.round(ty) - 1, 6, 3, '#6e4426'); }
-        for (const off of [-2, 2]) { let prev = null; for (let u = 0; u <= 1.001; u += 0.1) { const [tx, ty] = Tr.point(gr, { x, y, de: a, vers: b }, u), dx = Math.abs(a - b) === 2 ? (a % 2 ? 0 : off) : off * 0.7, dy = Math.abs(a - b) === 2 ? (a % 2 ? off : 0) : off * 0.7; const pt = [Math.round(tx + dx), Math.round(ty + dy)]; if (prev) line(P, prev[0], prev[1], pt[0], pt[1], '#e0b478'); prev = pt; } }
-        if (q.gare) { P.rect(cx - 10, py + 2, 20, 4, '#c8b898'); P.trap(cx - 9, 18, cx - 12, 24, py - 4, 6, A.ROUGE[2]); P.hline(cx - 12, py + 1, 24, A.ROUGE[1]); P.px(cx, py + 3, '#f6c870'); }
-        if (tourne) P.dither(px + 1, py + 1, gr.cs - 2, gr.ch - 2, '#ffffff', 4);
-        void bord;
+        const [a, b] = Tr.cotes(q), lie = relies.has(k), c = { x, y, de: a, vers: b };
+        for (let u = 0.08; u < 1; u += 0.16) { const [qx, qy] = Tr.point(gr, c, u); P.rect(Math.round(qx) - 3, Math.round(qy) - 1, 6, 3, lie ? '#8a5a30' : '#5e3a22'); }
+        for (const off of [-2, 2]) { let prev = null; for (let u = 0; u <= 1.001; u += 0.1) { const [qx, qy] = Tr.point(gr, c, u), dx = Math.abs(a - b) === 2 ? (a % 2 ? 0 : off) : off * 0.7, dy = Math.abs(a - b) === 2 ? (a % 2 ? off : 0) : off * 0.7; const p2 = [Math.round(qx + dx), Math.round(qy + dy)]; if (prev) line(P, prev[0], prev[1], p2[0], p2[1], lie ? '#ffe08a' : '#b89a70'); prev = p2; } }
+        if (q.gare) for (const [bx2, by2] of [[px + 3, py + 3], [px + gr.cs - 4, py + 3], [px + 3, py + gr.ch - 4], [px + gr.cs - 4, py + gr.ch - 4]]) { P.rect(bx2 - 1, by2 - 1, 3, 3, '#3a3e48'); P.px(bx2, by2, '#aab0bc'); } // pièce fixe (boulonnée)
+        if (tr.anim[k] > 0) P.dither(px + 1, py + 1, gr.cs - 2, gr.ch - 2, '#ffffff', 4);
       }
-      // le train (avec le ticket sur le dernier wagon)
+      // le bout du chemin : une petite étoile qui clignote là où les rails s'arrêtent (tant qu'on n'est pas arrivé)
+      if (!s.sorti && !tr.train && Math.floor(t * 3) % 2) {
+        const dern = s.chemin[s.chemin.length - 1];
+        const [bxp, byp] = dern ? Tr.point(gr, dern, 1) : [gr.x0, ey];
+        P.rect(Math.round(bxp) - 1, Math.round(byp) - 4, 3, 9, '#fff4b0'); P.rect(Math.round(bxp) - 4, Math.round(byp) - 1, 9, 3, '#fff4b0'); P.px(Math.round(bxp), Math.round(byp), '#ffffff');
+      }
+      // le train (le ticket sur le dernier wagon)
       const tn = tr.train;
-      const pos = (p) => { const s = tn.s.chemin; if (!s.length) return [gr.x0 - 12, ey]; if (p >= s.length) { const c = s[s.length - 1]; const [x, y] = Tr.point(gr, c, 1); return [x + (p - s.length) * gr.cs, y]; } const c = s[Math.floor(p)]; return Tr.point(gr, c, p - Math.floor(p)); };
+      const pos = (p) => { const ch = tn.s.chemin; if (p < 0) return [gr.x0 + p * gr.cs, ey]; if (!ch.length) return [gr.x0 - 12, ey]; if (p >= ch.length) { const c = ch[ch.length - 1]; const [x, y] = Tr.point(gr, c, 1); return [x + Math.min(p - ch.length, 1.4) * gr.cs, y]; } const c = ch[Math.floor(p)]; return Tr.point(gr, c, p - Math.floor(p)); };
+      const wagon = (x, y, w) => {
+        const col = [A.ROUGE[2], A.BLEU[2], A.JAUNE[2]][w]; x = Math.round(x); y = Math.round(y);
+        P.rect(x - 6, y - 5, 12, 9, '#1d1626'); P.rect(x - 5, y - 4, 10, 7, col); P.hline(x - 5, y - 4, 10, PX.shade(col, 0.35));
+        P.ellipse(x - 3, y + 4, 2, 2, '#1d1626'); P.ellipse(x + 3, y + 4, 2, 2, '#1d1626');
+        if (w === 0) { P.rect(x + 1, y - 10, 3, 6, '#1d1626'); P.rect(x - 5, y - 8, 5, 4, A.ROUGE[1]); if (Math.floor(t * 6) % 2) { P.px(x + 2, y - 13, '#e8e4f0'); P.px(x + 3, y - 15, '#d8d4e0'); } }
+        if (w === 2) { P.rect(x - 4, y - 8, 8, 4, '#fbf8ee'); P.px(x, y - 7, '#c8343a'); }
+      };
       if (tn) {
-        const tete = Math.max(0, tn.p);
-        for (let w = 2; w >= 0; w--) {
-          const p = tete - w * 0.45; if (p < 0) continue;
-          let [x, y] = pos(p); if (tn.deraille > 0) { x += w * 2; y += Math.min(8, tn.deraille * 12) * (w % 2 ? 1 : -1); }
-          const col = [A.ROUGE[2], A.BLEU[2], A.JAUNE[2]][w];
-          P.rect(Math.round(x) - 5, Math.round(y) - 5, 10, 8, '#1d1626'); P.rect(Math.round(x) - 4, Math.round(y) - 4, 8, 6, col); P.hline(Math.round(x) - 4, Math.round(y) - 4, 8, PX.shade(col, 0.35));
-          if (w === 0) { P.rect(Math.round(x) - 2, Math.round(y) - 9, 3, 5, '#1d1626'); if (Math.floor(t * 6) % 2) P.px(Math.round(x) - 1, Math.round(y) - 12, '#e8e4f0'); }
-          if (w === 2) { P.rect(Math.round(x) - 3, Math.round(y) - 7, 7, 3, '#fbf8ee'); P.px(Math.round(x), Math.round(y) - 6, '#c8343a'); }
-        }
-      } else {
-        // le train attend en gare
-        for (let w = 0; w < 3; w++) { const x = gr.x0 - 20 - w * 11, col = [A.ROUGE[2], A.BLEU[2], A.JAUNE[2]][w]; P.rect(x - 5, ey - 2, 10, 8, '#1d1626'); P.rect(x - 4, ey - 1, 8, 6, col); if (w === 2) { P.rect(x - 3, ey - 4, 7, 3, '#fbf8ee'); P.px(x, ey - 3, '#c8343a'); } }
-      }
-      // le niveau, le sifflet
+        const tete = tn.p - 0.6;
+        for (let w = 2; w >= 0; w--) { const p = tete - w * 0.45; let [x, y] = pos(p); if (tn.deraille > 0) { x += w * 2; y += Math.min(8, tn.deraille * 12) * (w % 2 ? 1 : -1); } wagon(x, y, w); }
+      } else for (let w = 0; w < 3; w++) wagon(gr.x0 - 14 - w * 13, ey, w); // il attend à quai
+      // le niveau (en haut à droite), et la cloche du chef de gare pour siffler le départ, sur le quai
       texteC(P, (tr.niveau + 1) + '/' + NIVEAUX_TRAIN.length, L.w - 24, 28, '#f6ead2');
-      const sf = Tr.sifflet(L); bouton(P, sf, T().train.siffler, !tn, '#a8343c');
-      P.ellipse(sf.x - 10, sf.y + 10, 6, 4, D.OR[2]); P.ellipse(sf.x - 10, sf.y + 9, 5, 3, D.OR[4]); P.rect(sf.x - 6, sf.y + 8, 6, 2, D.OR[3]);
+      const sf = Tr.sifflet(L), pulse = s.sorti && !tn && Math.floor(t * 4) % 2 === 0;
+      P.rect(sf.x, sf.y, sf.w, sf.h, '#1d1626'); P.rect(sf.x + 1, sf.y + 1, sf.w - 2, sf.h - 2, pulse ? '#d8484c' : tn ? '#6a5a60' : '#a8343c'); P.hline(sf.x + 1, sf.y + 1, sf.w - 2, pulse ? '#ff8a8a' : '#c85a5e');
+      P.ellipse(sf.x + 9, sf.y + 10, 5, 3, D.OR[2]); P.ellipse(sf.x + 9, sf.y + 9, 4, 2, D.OR[4]); P.rect(sf.x + 12, sf.y + 8, 5, 2, D.OR[3]);
+      texteC(P, T().train.siffler, sf.x + sf.w / 2 + 6, sf.y + 7, '#fff6dc');
     },
   };
 
@@ -546,42 +664,53 @@ const JeuxAtelier = (() => {
     if (f % 2 === 0) { line(P, x - 2, y - 19, x - 6, y - 24, '#f0c8a0'); line(P, x - 6, y - 24, x - 2, y - 29, '#f0c8a0'); line(P, x + 2, y - 19, x + 6, y - 24, '#f0c8a0'); line(P, x + 6, y - 24, x + 2, y - 29, '#f0c8a0'); }
     else { line(P, x - 2, y - 19, x - 9, y - 21, '#f0c8a0'); line(P, x + 2, y - 19, x + 9, y - 21, '#f0c8a0'); }
   }
+  // LA BOÎTE À MUSIQUE, façon « Piano Tiles » : la berceuse est perforée sur un carton qui défile vers le peigne
+  // d'acier, en bas ; chaque note perforée arrive dans sa colonne (grave, médium, aigu) et on la touche
+  // directement au moment où elle passe sur le peigne. La danseuse tourne à chaque note juste.
   const Bo = {
-    init() { G.bo = { etape: 'cle', cle: 0, aCle: null, t: 0, notes: [], ok: 0, rate: 0, suite: 0, dans: 0, tour: 0 }; aide(T().boite.aideCle); },
-    BPM: 96,
-    disposition(L) { const ly = [L.h * 0.42, L.h * 0.55, L.h * 0.68].map(Math.round), x0 = Math.round(L.w * 0.3), w = Math.min(84, Math.round((L.w - 140) / 3)); return { ly, x0, x1: L.w - 20, touches: [0, 1, 2].map((k) => ({ x: Math.round(L.w / 2 - (w * 3 + 12) / 2) + 22 + k * (w + 6), y: L.h - 34, w, h: 30, k })), cle: { x: L.w - 70, y: Math.round(L.h * 0.34) } }; },
-    demarrer() { const bo = G.bo; bo.etape = 'joue'; bo.t = -1.6; bo.notes = BERCEUSE.map((n) => Object.assign({ etat: null }, n)); bo.ok = 0; bo.rate = 0; bo.suite = 0; aide(T().boite.aide); Musique.bip(1047, 0.03); },
+    BPM: 96, FENETRE: 0.2, DESCENTE: 1.7, TOURS: Math.PI * 2.5,
+    init() { G.bo = { etape: 'cle', cle: 0, aCle: null, t: 0, notes: [], ok: 0, rate: 0, suite: 0, dans: 0, tour: 0, eclats: [], pouf: [0, 0, 0], faux: [0, 0, 0] }; aide(T().boite.aideCle); },
+    disposition(L) {
+      const lw = 46, x0 = Math.round(L.w / 2 - lw * 1.5) + 18, yT = 16, yH = L.h - 50;
+      return { lw, x0, x1: x0 + lw * 3, yT, yH, vit: (yH - yT) / Bo.DESCENTE, cle: { x: x0 + lw * 3 + 62, y: Math.round(L.h * 0.36) }, scene: { x: x0 - 64, y: Math.round(L.h * 0.62) }, cadran: { x: x0 + lw * 3 + 62, y: Math.round(L.h * 0.74) } };
+    },
+    demarrer() { const bo = G.bo; bo.etape = 'joue'; bo.t = -1.9; bo.notes = BERCEUSE.map((n) => Object.assign({ etat: null, tEtat: 0 }, n)); bo.ok = 0; bo.rate = 0; bo.suite = 0; aide(T().boite.aide); Musique.bip(1047, 0.03); },
     down(pos, id, L) {
       const bo = G.bo, Ld = Bo.disposition(L);
-      if (bo.etape === 'cle') { if (Math.hypot(pos.x - Ld.cle.x, pos.y - Ld.cle.y) < 34) bo.aCle = { id, a: Math.atan2(pos.y - Ld.cle.y, pos.x - Ld.cle.x) }; return; }
+      if (bo.etape === 'cle') { if (Math.hypot(pos.x - Ld.cle.x, pos.y - Ld.cle.y) < 40) bo.aCle = { id, a: Math.atan2(pos.y - Ld.cle.y, pos.x - Ld.cle.x) }; return; }
       if (bo.etape !== 'joue') return;
-      const k = Ld.touches.find((b) => dans(pos, b));
-      if (!k) return;
-      bo.appui = { k: k.k, t: 0.15 };
-      const s = 60 / Bo.BPM, fen = 0.2;
+      // la colonne touchée (un peu de marge sur les côtés)
+      const k = Math.floor((pos.x - Ld.x0) / Ld.lw);
+      if (pos.x < Ld.x0 - 8 || pos.x > Ld.x1 + 8 || pos.y < Ld.yT) return;
+      const v = clamp(k, 0, 2), s = 60 / Bo.BPM;
       let best = null, bd = 9;
-      for (const n of bo.notes) { if (n.etat || n.v !== k.k) continue; const d = Math.abs(n.b * s - bo.t); if (d < bd) { bd = d; best = n; } }
-      if (best && bd <= fen) { best.etat = 'ok'; bo.ok++; bo.suite = 0; Musique.bip(best.f, 0.05); bo.dans = 0.6; }
-      else { Musique.bip(180, 0.02); bo.faux = 0.3; }
+      for (const n of bo.notes) { if (n.etat || n.v !== v) continue; const d = Math.abs(n.b * s - bo.t); if (d < bd) { bd = d; best = n; } }
+      if (best && bd <= Bo.FENETRE) {
+        best.etat = 'ok'; best.tEtat = 0; bo.ok++; bo.suite = 0; Musique.bip(best.f, 0.05); bo.dans = 0.6; bo.pouf[v] = 0.25;
+        for (let q = 0; q < 6; q++) bo.eclats.push({ x: Ld.x0 + v * Ld.lw + Ld.lw / 2, y: Ld.yH, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 40, t: 0 });
+      } else { Musique.bip(180, 0.02); bo.faux[v] = 0.3; }
     },
     move(pos, id, L) {
       const bo = G.bo, Ld = Bo.disposition(L);
       if (bo.aCle && bo.aCle.id === id) {
         const a = Math.atan2(pos.y - Ld.cle.y, pos.x - Ld.cle.x); let da = a - bo.aCle.a; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2; bo.aCle.a = a;
         if (Math.abs(da) < 1) { bo.cle += Math.abs(da); if (Math.floor(bo.cle / 1.2) !== Math.floor((bo.cle - Math.abs(da)) / 1.2)) Musique.bip(300 + Math.random() * 40, 0.02); }
-        if (bo.cle > Math.PI * 4) { bo.aCle = null; Bo.demarrer(); }
+        if (bo.cle > Bo.TOURS) { bo.aCle = null; Bo.demarrer(); }
       }
     },
     up(pos, id) { const bo = G.bo; if (bo.aCle && bo.aCle.id === id) bo.aCle = null; },
     update(dt) {
       const bo = G.bo;
-      if (bo.appui && (bo.appui.t -= dt) <= 0) bo.appui = null;
-      if (bo.faux > 0) bo.faux -= dt; if (bo.dans > 0) bo.dans -= dt;
+      for (let v = 0; v < 3; v++) { bo.pouf[v] = Math.max(0, bo.pouf[v] - dt); bo.faux[v] = Math.max(0, bo.faux[v] - dt); }
+      if (bo.dans > 0) bo.dans -= dt;
+      for (const e of bo.eclats) { e.t += dt; e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 90 * dt; }
+      bo.eclats = bo.eclats.filter((e) => e.t < 0.6);
+      for (const n of bo.notes) n.tEtat += dt;
       if (bo.etape === 'stop') { bo.t += dt; if (bo.t > 2) { bo.etape = 'cle'; bo.cle = 0; aide(T().boite.aideCle); } return; }
       if (bo.etape !== 'joue') return;
-      bo.t += dt; bo.tour += dt * (bo.dans > 0 ? 6 : 2);
+      bo.t += dt; bo.tour += dt * (bo.dans > 0 ? 6 : 1.5);
       const s = 60 / Bo.BPM;
-      for (const n of bo.notes) if (!n.etat && bo.t - n.b * s > 0.22) { n.etat = 'rate'; bo.rate++; bo.suite++; }
+      for (const n of bo.notes) if (!n.etat && bo.t - n.b * s > Bo.FENETRE + 0.04) { n.etat = 'rate'; n.tEtat = 0; bo.rate++; bo.suite++; }
       if (bo.suite >= 6) { bo.etape = 'stop'; bo.t = 0; Musique.oh(); jiminy('inquiet', T().boite.stop, 4); return; }
       if (bo.t > BERCEUSE[BERCEUSE.length - 1].b * s + 0.8) {
         if (bo.ok / BERCEUSE.length >= 0.72) { bo.etape = 'fini'; gagner(); }
@@ -589,45 +718,62 @@ const JeuxAtelier = (() => {
       }
     },
     draw(g, P, L, t) {
-      const bo = G.bo, Ld = Bo.disposition(L), s = 60 / Bo.BPM, vit = 70;
-      g.drawImage(fond(L, 0.3), 0, 0);
-      // l'intérieur de la boîte : velours, cylindre de laiton, peigne d'acier
-      const bx = 40, by = Math.round(L.h * 0.3), bw = L.w - 70, bh = Math.round(L.h * 0.48);
-      P.rect(bx - 6, by - 6, bw + 12, bh + 12, D.NOYER[2]); P.rect(bx - 4, by - 4, bw + 8, bh + 8, D.NOYER[4]); for (let x = bx; x < bx + bw; x += 8) P.px(x, by - 5, D.OR[4]);
-      P.rect(bx, by, bw, bh, '#4a1018'); P.dither(bx, by, bw, bh, '#5a1420', 3);
-      // le cylindre de laiton : il tourne (ses génératrices défilent) ; trois rangées de picots, une par note
-      const cy0 = Ld.ly[0] - 14, cy1 = Ld.ly[2] + 14, BAND = ['#5a3a10', '#7a4e1a', '#a8762a', '#c8963a', '#e0b44e', '#f0cc6a', '#f8e090', '#f0cc6a', '#e0b44e', '#c8963a', '#a8762a', '#7a4e1a', '#5a3a10'];
-      for (let y = cy0; y < cy1; y++) P.hline(Ld.x0 - 10, y, Ld.x1 - Ld.x0 + 10, BAND[Math.floor((y - cy0) / (cy1 - cy0) * BAND.length)]);
-      for (let x = Ld.x1 - ((Math.max(0, bo.t) * vit) % 16); x > Ld.x0 - 10; x -= 16) P.vline(Math.round(x), cy0 + 2, cy1 - cy0 - 4, '#a8762a');
-      P.rect(Ld.x1 - 2, cy0 - 5, 8, cy1 - cy0 + 10, D.OR[1]); P.hline(Ld.x1 - 2, cy0 - 5, 8, D.OR[3]); P.rect(Ld.x0 - 14, cy0 - 5, 6, cy1 - cy0 + 10, D.OR[1]);
-      const COUL = ['#e8742a', '#e8b830', '#f8e070'];
-      Ld.ly.forEach((y) => P.hline(Ld.x0 - 8, y + 5, Ld.x1 - Ld.x0 + 8, '#8a5a1e'));
-      // le peigne d'acier : des dizaines de dents ; les trois qui chantent sont marquées de leur couleur
-      const px0 = Ld.x0 - 40; P.rect(px0, cy0 - 6, 26, cy1 - cy0 + 12, '#5c6270'); P.hline(px0, cy0 - 6, 26, '#8a90a0'); P.vline(px0, cy0 - 6, cy1 - cy0 + 12, '#7a8090');
-      for (const vy of [cy0 - 2, cy1 + 1]) { P.ellipse(px0 + 6, vy, 2, 2, '#3a3e48'); P.px(px0 + 5, vy - 1, '#aab0bc'); }
-      for (let y = cy0 - 3; y < cy1 + 3; y += 3) { P.hline(px0 + 26, y, 12, '#9aa0ac'); P.px(px0 + 37, y, '#c8ccd6'); }
-      Ld.ly.forEach((y, k) => { const vib = bo.appui && bo.appui.k === k ? Math.round(Math.sin(t * 60)) : 0; P.rect(px0 + 26, y - 1 + vib, 14, 3, '#e6e9f0'); P.hline(px0 + 26, y - 1 + vib, 14, '#ffffff'); P.rect(px0 + 16, y - 2, 7, 5, '#1d1626'); P.rect(px0 + 17, y - 1, 5, 3, COUL[k]); });
-      P.vline(Ld.x0 + 1, cy0, cy1 - cy0, 'rgba(255,255,255,0.45)');
-      // les picots qui arrivent
-      if (bo.etape === 'joue') for (const n of bo.notes) {
-        if (n.etat === 'ok') continue;
-        const x = Math.round(Ld.x0 + (n.b * s - bo.t) * vit); if (x > Ld.x1 + 6 || x < Ld.x0 - 20) continue;
-        const y = Ld.ly[n.v], col = n.etat === 'rate' ? '#5a4a40' : ['#e8742a', '#e8b830', '#f8e070'][n.v];
-        P.ellipse(x + 1, y + 2, 3, 2, '#4a2a0e'); P.ellipse(x, y, 4, 4, '#1d1626'); P.ellipse(x, y, 3, 3, col); P.px(x - 1, y - 1, '#ffffff');
+      const bo = G.bo, Ld = Bo.disposition(L), s = 60 / Bo.BPM, COUL = ['#e8742a', '#e8b830', '#f4e6a0'];
+      g.drawImage(fond(L, 0.2), 0, 0);
+      // la boîte ouverte, vue de dessus : noyer, filets de marqueterie, velours rouge
+      const bx = Ld.x0 - 120, by = 6, bw = Ld.x1 - Ld.x0 + 236, bh = L.h - 12;
+      P.rect(bx - 2, by + 3, bw + 4, bh, '#120a06');
+      P.rect(bx, by, bw, bh, D.NOYER[2]); P.rect(bx + 3, by + 3, bw - 6, bh - 6, D.NOYER[3]); P.hline(bx, by, bw, D.NOYER[5]); P.vline(bx, by, bh, D.NOYER[4]);
+      for (let x = bx + 6; x < bx + bw - 6; x += 6) { P.px(x, by + 1, D.OR[3]); P.px(x + 3, by + bh - 2, D.OR[2]); }
+      const vx0 = bx + 8, vy0 = by + 8, vw = bw - 16, vh = bh - 16;
+      P.rect(vx0, vy0, vw, vh, '#5a1020'); P.dither(vx0, vy0, vw, vh, '#6e1a2a', 3); P.hline(vx0, vy0, vw, '#2a0610'); P.vline(vx0, vy0, vh, '#2a0610');
+      // à gauche : le miroir ovale et la scène tournante de la danseuse
+      const sc = Ld.scene;
+      P.ellipse(sc.x, sc.y - 52, 30, 40, D.OR[1]); P.ellipse(sc.x, sc.y - 52, 28, 38, D.OR[3]); P.ellipse(sc.x, sc.y - 52, 25, 35, '#9ab0c8'); P.ellipse(sc.x - 6, sc.y - 60, 14, 22, '#b8cce0'); line(P, sc.x - 16, sc.y - 70, sc.x - 4, sc.y - 82, '#e8f4ff'); line(P, sc.x - 12, sc.y - 64, sc.x - 2, sc.y - 76, '#d8e8f8');
+      P.ellipse(sc.x, sc.y + 4, 24, 7, '#1d1626'); P.ellipse(sc.x, sc.y + 2, 23, 6, D.OR[1]); P.ellipse(sc.x, sc.y, 21, 5, D.OR[3]); P.ellipse(sc.x - 4, sc.y - 1, 12, 2, D.OR[4]);
+      if (bo.dans > 0) for (let q = 0; q < 5; q++) { const a = t * 6 + q * 1.26; P.px(Math.round(sc.x + Math.cos(a) * 18), Math.round(sc.y - 14 + Math.sin(a) * 6), '#fff4b0'); }
+      ballerine(P, sc.x, sc.y, bo.etape === 'joue' ? Math.floor(bo.tour) : bo.etape === 'fini' ? Math.floor(t * 8) : 0);
+      // au milieu : le carton perforé, qui défile vers le peigne
+      const { x0, x1, lw, yT, yH, vit } = Ld;
+      P.rect(x0 - 4, yT - 6, x1 - x0 + 8, yH - yT + 30, '#2a0610');
+      P.rect(x0, yT - 4, x1 - x0, yH - yT + 26, '#efe2c2');
+      const decal = bo.etape === 'joue' ? (bo.t * vit) % (s * vit) : 0;
+      for (let y = yH - s * vit + decal; y > yT - 4; y -= s * vit) P.hline(x0, Math.round(y), x1 - x0, '#ddcca4'); // un trait par temps
+      for (let k = 1; k < 3; k++) P.vline(x0 + k * lw, yT - 4, yH - yT + 26, '#cdb88a');
+      for (let y = yT; y < yH + 20; y += 7) { P.px(x0 + 2, y, '#bca878'); P.px(x1 - 3, y, '#bca878'); } // les trous d'entraînement
+      // la bande lumineuse où l'on touche, au-dessus du peigne
+      for (let k = 0; k < 3; k++) { const fx = x0 + k * lw; P.dither(fx + 1, yH - 13, lw - 2, 26, bo.faux[k] > 0 ? '#e8301e' : '#ffe8a0', bo.pouf[k] > 0 ? 8 : 3); }
+      P.hline(x0, yH - 13, x1 - x0, '#c8963a'); P.hline(x0, yH + 12, x1 - x0, '#c8963a');
+      // les notes perforées : des tuiles de noyer, une note de laiton dessus
+      if (bo.etape === 'joue' || bo.etape === 'fini') for (const n of bo.notes) {
+        const y = Math.round(yH - (n.b * s - bo.t) * vit), x = x0 + n.v * lw + 4, w = lw - 8, h = 18;
+        if (y < yT - 10 || y > yH + 40) continue;
+        if (n.etat === 'ok') { if (n.tEtat < 0.2) { P.rect(x - 1, yH - h / 2 - 1, w + 2, h + 2, '#fff8d8'); } continue; }
+        const rate = n.etat === 'rate', top = Math.max(yT - 4, y - h / 2);
+        P.rect(x, top, w, y + h / 2 - top, rate ? '#8a7a68' : '#3a2416'); P.hline(x, top, w, rate ? '#a89880' : COUL[n.v]); P.hline(x, top + 1, w, rate ? '#a89880' : PX.shade(COUL[n.v], -0.2));
+        if (!rate) { const nx = x + w / 2 - 1, ny = y - 3; P.rect(nx, ny, 1, 6, D.OR[3]); P.ellipse(nx - 1, ny + 6, 2, 1, D.OR[3]); P.rect(nx + 1, ny, 2, 1, D.OR[3]); P.px(nx + 3, ny + 1, D.OR[3]); }
       }
-      // la danseuse, sur le couvercle, et la clé de remontage
-      const dx = Math.round(L.w * 0.62), dy = by - 10;
-      P.ellipse(dx, dy + 2, 15, 4, D.OR[1]); P.ellipse(dx, dy + 1, 13, 3, D.OR[3]); P.hline(dx - 9, dy, 18, D.OR[4]);
-      ballerine(P, dx, dy, bo.etape === 'joue' ? Math.floor(bo.tour) : bo.etape === 'fini' ? Math.floor(t * 8) : 0);
-      const k = Ld.cle, a = bo.cle * 1.0;
-      P.rect(k.x - 22, k.y - 2, 14, 4, D.OR[2]); P.ellipse(k.x, k.y, 14, 14, 'rgba(0,0,0,0)');
-      for (let j = -1; j <= 1; j += 2) { const ex = Math.round(k.x + Math.cos(a) * 12 * j), ey = Math.round(k.y + Math.sin(a) * 12 * j); line(P, k.x, k.y, ex, ey, D.OR[2]); P.ellipse(ex, ey, 6, 6, D.OR[3]); P.ellipse(ex, ey, 3, 3, D.OR[1]); }
+      // le peigne d'acier, en bas : une dent par colonne (elle vibre quand la note sonne)
+      P.rect(x0 - 10, yH + 14, x1 - x0 + 20, 10, '#3a3e48'); P.rect(x0 - 9, yH + 15, x1 - x0 + 18, 8, '#6a7080'); P.hline(x0 - 9, yH + 15, x1 - x0 + 18, '#aab0bc');
+      for (let x = x0 - 6; x < x1 + 6; x += 4) P.vline(x, yH + 11, 4, '#9aa0ac');
+      for (let k = 0; k < 3; k++) { const vib = bo.pouf[k] > 0 ? Math.round(Math.sin(t * 70)) : 0, cx = x0 + k * lw + lw / 2; P.rect(cx - 3 + vib, yH + 6, 6, 10, '#e6e9f0'); P.vline(cx - 3 + vib, yH + 6, 10, '#ffffff'); P.rect(cx - 2, yH + 17, 4, 4, COUL[k]); }
+      for (const e of bo.eclats) { g.fillStyle = '#fff4c0'; g.fillRect(Math.round(e.x), Math.round(e.y), 2, 2); }
+      // à droite : la clé de remontage (papillon de laiton), et le cadran des notes justes
+      const k = Ld.cle, a = bo.cle;
+      P.ellipse(k.x, k.y, 9, 9, '#2a0610'); P.ellipse(k.x, k.y, 7, 7, D.OR[1]);
+      for (let j = -1; j <= 1; j += 2) { const ex = Math.round(k.x + Math.cos(a) * 14 * j), ey = Math.round(k.y + Math.sin(a) * 14 * j); line(P, k.x, k.y, ex, ey, D.OR[2]); P.ellipse(ex, ey, 7, 7, '#5a3a10'); P.ellipse(ex, ey, 6, 6, D.OR[3]); P.ellipse(ex, ey, 3, 3, D.OR[1]); P.px(ex - 2, ey - 2, D.OR[4]); }
       P.ellipse(k.x, k.y, 3, 3, D.OR[4]);
-      if (bo.etape === 'cle') { for (let j = 0; j < 12; j++) { const b = j * 0.4 + (t % 1) * 0.8; P.px(Math.round(k.x + Math.cos(b) * 22), Math.round(k.y + Math.sin(b) * 22), j === 11 ? '#ffffff' : '#f6ead2'); } const f = clamp(bo.cle / (Math.PI * 4)); P.rect(k.x - 20, k.y + 26, 40, 4, '#1d1626'); P.rect(k.x - 19, k.y + 27, Math.round(38 * f), 2, '#5ad07a'); }
-      // les touches, et le compteur
-      Ld.touches.forEach((b) => { const act = bo.appui && bo.appui.k === b.k, col = ['#e8742a', '#e8b830', '#f8e070'][b.k]; P.rect(b.x, b.y + (act ? 2 : 0), b.w, b.h - 2, '#1d1626'); P.rect(b.x + 1, b.y + 1 + (act ? 2 : 0), b.w - 2, b.h - 4, act ? PX.shade(col, 0.2) : '#f4ecd8'); P.rect(b.x + 1, b.y + b.h - 8 + (act ? 2 : 0), b.w - 2, 4, col); texteC(P, T().boite.touches[b.k], b.x + b.w / 2, b.y + 8 + (act ? 2 : 0), '#3a2a24'); });
-      if (bo.etape === 'joue' || bo.etape === 'fini') { texteC(P, bo.ok + '/' + BERCEUSE.length, L.w - 26, 28, '#f6ead2'); }
-      if (bo.faux > 0) P.dither(0, 0, L.w, L.h, '#c8343a', 1);
+      if (bo.etape === 'cle') {
+        const f = clamp(bo.cle / Bo.TOURS);
+        for (let j = 0; j < 40; j++) { const b = -Math.PI / 2 + j / 40 * Math.PI * 2; P.rect(Math.round(k.x + Math.cos(b) * 26) - 1, Math.round(k.y + Math.sin(b) * 26) - 1, 2, 2, j / 40 < f ? '#5ad07a' : '#4a2a20'); }
+        for (let j = 0; j < 8; j++) { const b = j * 0.32 + (t % 1) * 1.2; P.px(Math.round(k.x + Math.cos(b) * 32), Math.round(k.y + Math.sin(b) * 32), j === 7 ? '#ffffff' : '#f6ead2'); }
+      }
+      const c = Ld.cadran, f = BERCEUSE.length;
+      P.ellipse(c.x, c.y, 22, 22, '#2a0610'); P.ellipse(c.x, c.y, 20, 20, D.OR[2]); P.ellipse(c.x, c.y, 17, 17, '#f4ecd8');
+      for (let j = 0; j <= 10; j++) { const b = Math.PI * 0.75 + j / 10 * Math.PI * 1.5; P.px(Math.round(c.x + Math.cos(b) * 14), Math.round(c.y + Math.sin(b) * 14), '#5a4a40'); }
+      const bG = Math.PI * 0.75 + 0.72 * Math.PI * 1.5; P.rect(Math.round(c.x + Math.cos(bG) * 14) - 1, Math.round(c.y + Math.sin(bG) * 14) - 1, 3, 3, '#3a8a4a'); // il faut dépasser ce trait vert
+      const bA = Math.PI * 0.75 + Math.min(1, bo.ok / f) * Math.PI * 1.5; line(P, c.x, c.y, Math.round(c.x + Math.cos(bA) * 13), Math.round(c.y + Math.sin(bA) * 13), '#a8343a'); P.ellipse(c.x, c.y, 2, 2, D.OR[1]);
+      texteC(P, bo.ok + '/' + f, c.x, c.y + 6, '#3a2a24');
     },
   };
 
@@ -697,25 +843,35 @@ const JeuxAtelier = (() => {
     update(dt) { const ti = G.ti; if (ti.indice && (ti.indice.t -= dt) <= 0) ti.indice = null; if (ti.sort) { ti.sort += dt; if (ti.sort > 1) gagner(); } },
     draw(g, P, L, t) {
       const ti = G.ti, gr = Ti.grille(L), c = gr.c;
-      g.drawImage(fond(L, 0.7), 0, 0);
+      g.drawImage(plateauEtabli(L), 0, 0);
+      P.rect(gr.x0 - 12, gr.y0 - 8, 6 * c + 26, 6 * c + 24, '#2a160c'); // l'ombre du tiroir sur l'établi
       // le cadre de marqueterie (le tiroir), la fente de sortie à droite de la ligne de la clé
       P.rect(gr.x0 - 12, gr.y0 - 12, 6 * c + 24, 6 * c + 24, D.NOYER[1]); P.rect(gr.x0 - 9, gr.y0 - 9, 6 * c + 18, 6 * c + 18, D.NOYER[3]);
       for (let k = 0; k < 6 * c + 18; k += 6) { P.px(gr.x0 - 9 + k, gr.y0 - 11, D.OR[3]); P.px(gr.x0 - 9 + k, gr.y0 + 6 * c + 10, D.OR[3]); }
       P.rect(gr.x0, gr.y0, 6 * c, 6 * c, '#2a1a10');
       for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) { P.rect(gr.x0 + x * c + 1, gr.y0 + y * c + 1, c - 2, c - 2, (x + y) % 2 ? '#4a3020' : '#56382a'); }
-      P.rect(gr.x0 + 6 * c, gr.y0 + 2 * c + 2, 14, c - 4, '#120a06'); for (let k = 0; k < 3; k++) P.px(gr.x0 + 6 * c + 16 + k * 3, gr.y0 + 2 * c + c / 2, Math.floor(t * 3) % 3 === k ? '#f0cc6a' : '#7a5a3a');
+      // la sortie de la clé : une fente dans le cadre, et la serrure de laiton qui l'attend
+      const fy = gr.y0 + 2 * c, fx = gr.x0 + 6 * c;
+      P.rect(fx, fy + 2, 14, c - 4, '#120a06');
+      P.rect(fx + 13, fy - 4, 16, c + 8, '#5a3a10'); P.rect(fx + 14, fy - 3, 14, c + 6, D.OR[3]); P.hline(fx + 14, fy - 3, 14, D.OR[4]); P.vline(fx + 27, fy - 3, c + 6, D.OR[1]);
+      P.ellipse(fx + 21, fy + c / 2 - 2, 3, 3, '#1d1626'); P.rect(fx + 20, fy + c / 2, 3, 6, '#1d1626');
+      for (const vy of [fy - 1, fy + c + 1]) { P.px(fx + 21, vy, '#5a3a10'); }
+      for (let k = 0; k < 3; k++) P.px(fx + 31 + k * 3, fy + c / 2, Math.floor(t * 3) % 3 === k ? '#f0cc6a' : '#7a5a3a');
       // les blocs de bois (la clé : en laiton)
       ti.blocs.forEach((b, i) => {
         let x = gr.x0 + b.x * c + 2, y = gr.y0 + b.y * c + 2; const w = (b.s === 'h' ? b.l * c : c) - 4, h = (b.s === 'v' ? b.l * c : c) - 4;
         if (i === 0 && ti.sort) x += Math.round(ti.sort * 3 * c);
         const cle = i === 0, col = cle ? D.OR[3] : [A.PIN[3], A.PIN[4], D.NOYER[4], A.PIN[2]][i % 4];
-        P.rect(x, y + 2, w, h, '#1d1626'); P.rect(x, y, w, h, col); P.hline(x, y, w, PX.shade(col, 0.25)); P.vline(x, y, h, PX.shade(col, 0.15)); P.hline(x, y + h - 1, w, PX.shade(col, -0.3));
+        P.rect(x + 1, y + 2, w, h, '#1d1626'); P.rect(x, y, w, h, col); P.hline(x + 1, y, w - 2, PX.shade(col, 0.25)); P.vline(x, y + 1, h - 2, PX.shade(col, 0.15)); P.hline(x + 1, y + h - 1, w - 2, PX.shade(col, -0.3)); P.vline(x + w - 1, y + 1, h - 2, PX.shade(col, -0.2));
+        for (const [qx, qy] of [[x, y], [x + w - 1, y], [x, y + h - 1], [x + w - 1, y + h - 1]]) P.px(qx, qy, '#2a1a10'); // les coins adoucis
+        if (!cle) for (const [qx, qy] of b.s === 'h' ? [[x + 4, y + h / 2], [x + w - 5, y + h / 2]] : [[x + w / 2, y + 4], [x + w / 2, y + h - 5]]) { P.ellipse(Math.round(qx), Math.round(qy), 1, 1, PX.shade(col, -0.35)); P.px(Math.round(qx) - 1, Math.round(qy) - 1, PX.shade(col, 0.3)); } // les chevilles
         for (let k = 3; k < (b.s === 'h' ? w : h) - 3; k += 7) { if (b.s === 'h') P.vline(x + k, y + 3, h - 6, PX.shade(col, -0.12)); else P.hline(x + 3, y + k, w - 6, PX.shade(col, -0.12)); }
         if (cle) { P.ellipse(x + 8, y + h / 2, 5, 5, D.OR[1]); P.ellipse(x + 8, y + h / 2, 2, 2, D.OR[4]); P.rect(x + 13, y + h / 2 - 1, w - 18, 3, D.OR[1]); P.rect(x + w - 8, y + h / 2 + 2, 3, 4, D.OR[1]); }
         if (ti.indice && ti.indice.bloc === i && Math.sin(t * 10) > 0) { P.rect(x - 1, y - 1, w + 2, 1, '#5ad07a'); P.rect(x - 1, y + h, w + 2, 1, '#5ad07a'); P.rect(x - 1, y, 1, h, '#5ad07a'); P.rect(x + w, y, 1, h, '#5ad07a'); }
       });
       const B = Ti.boutons(L); bouton(P, B.remettre, T().tiroir.remettre, true, '#7a5a3a'); bouton(P, B.indice, T().tiroir.bouton, true, '#3a6aa8');
-      Arendelle.texte(P, T().tiroir.coups + ' ' + ti.coups, B.indice.x, B.indice.y - 40, '#f6ead2');
+      const cp = { x: B.indice.x, y: B.indice.y - 44, w: B.indice.w, h: 13 }; P.rect(cp.x, cp.y, cp.w, cp.h, '#5a3a10'); P.rect(cp.x + 1, cp.y + 1, cp.w - 2, cp.h - 2, '#c8963a'); P.hline(cp.x + 1, cp.y + 1, cp.w - 2, '#f0cc6a');
+      texteC(P, T().tiroir.coups + ' ' + ti.coups, cp.x + cp.w / 2, cp.y + 4, '#3a2208');
     },
   };
 

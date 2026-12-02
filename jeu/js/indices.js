@@ -38,6 +38,21 @@ const Indices = (() => {
     if (fin) fin();
   }
 
+  // le dessin du souvenir (decor-grenier.js) ; pour le dernier, le message : les cinq symboles à la suite
+  function dessinerObjet(cv, ind, cls) {
+    cv.className = cls; cv.hidden = !ind.objet;
+    if (!ind.objet || typeof Grenier === 'undefined') return;
+    let im;
+    if (ind.objet === 'phrase') {
+      const ks = ['pansement', 'couronne', 'echarpe', 'ticket', 'chou'], s = ks.map((k) => Grenier.symbole(k));
+      im = PX.canvas(s.reduce((a, c) => a + c.width + 3, 1), Math.max(...s.map((c) => c.height)) + 2);
+      let x = 2; for (const c of s) { im.getContext('2d').drawImage(c, x, 1); x += c.width + 3; }
+      cv.classList.add('large');
+    } else im = Grenier.objet(ind.objet);
+    cv.width = im.width; cv.height = im.height;
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0);
+  }
+
   // écran « ÉPREUVE n/6 TERMINÉE ! » puis l'indice rejoint le carnet
   function gagner(i, fin) {
     if (!gagnes.includes(i)) { gagnes.push(i); gagnes.sort((a, b) => a - b); }
@@ -46,7 +61,9 @@ const Indices = (() => {
     $('vic-titre').textContent = `ÉPREUVE ${i + 1}/${N} TERMINÉE !`;
     $('vic-indice').textContent = `${ORDINAUX[i] || ''} INDICE OBTENU !`;
     $('vic-nom').textContent = `Indice n°${i + 1} · ${ind.epreuve}`;
+    $('vic-objet-nom').textContent = ind.nom || ''; $('vic-objet-nom').hidden = !ind.nom;
     $('vic-texte').textContent = ind.texte;
+    dessinerObjet($('vic-objet'), ind, 'fiche-objet');
     ouvrir('victoire', 'vic-ok', () => {
       majBouton();
       const b = $('btn-indices');
@@ -65,7 +82,8 @@ const Indices = (() => {
       const nom = document.createElement('span'); nom.className = 'carnet-nom';
       nom.textContent = ok ? `Épreuve ${i + 1} · ${ind.epreuve}` : `Épreuve ${i + 1} · ???`;
       const txt = document.createElement('p'); txt.className = 'carnet-texte';
-      txt.textContent = ok ? ind.texte : 'Indice à découvrir…';
+      txt.textContent = ok ? (ind.nom ? ind.nom + ' — ' : '') + ind.texte : 'Indice à découvrir…';
+      if (ok && ind.objet) { const cv = document.createElement('canvas'); dessinerObjet(cv, ind, 'carnet-objet'); li.append(cv); }
       li.append(nom, txt);
       // une épreuve réussie se rejoue d'un toucher : on est téléporté à son début
       if (ok) {

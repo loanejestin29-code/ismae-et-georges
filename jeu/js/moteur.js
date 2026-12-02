@@ -180,6 +180,33 @@ const Jeu = (() => {
     $('dialogue').classList.toggle('narration', !p);
     dialogue.qui = l.qui;
     majDialogue();
+    placerDialogue(true);
+  }
+  // La boîte de dialogue ne doit jamais cacher ce qui raconte l'histoire : si, en bas, elle recouvre
+  // Ismae, Georges, celui qui parle ou un acteur de la scène (J.acteurs), elle passe en haut de l'écran
+  // (et redescend à la ligne suivante si la voie est libre).
+  J.acteurs = null;
+  let placeT = 0;
+  function boitesActeurs() {
+    const k = V.s / Math.min(window.devicePixelRatio || 1, 3), cx = Math.round(cam.x), cy = Math.round(cam.y), out = [];
+    const liste = [J.joueur, J.georges].concat(J.acteurs || []);
+    if (dialogue && dialogue.qui) for (const e of J.pnj || []) if (e.id === dialogue.qui) liste.push(e);
+    for (const e of liste) {
+      if (!e || e.visible === false || e.x === undefined) continue;
+      const h = e.hauteur || 36, w = e.largeur || 12, sol = e.y - (e.h || 0); // (Rémy, Jiminy : perchés sur un meuble)
+      out.push({ l: (e.x - w - cx) * k, r: (e.x + w - cx) * k, t: (sol - h - cy) * k, b: (sol + 4 - cy) * k });
+    }
+    return out;
+  }
+  function placerDialogue(nouvelle) {
+    const el = $('dialogue');
+    if (el.hidden || !carte) return;
+    const B = boitesActeurs();
+    const cache = () => { const r = el.getBoundingClientRect(); return B.some((b) => b.r > r.left && b.l < r.right && b.b > r.top && b.t < r.bottom); };
+    if (nouvelle) el.classList.remove('haut');
+    if (!cache()) return;
+    el.classList.toggle('haut');
+    if (cache()) el.classList.toggle('haut'); // cachés des deux côtés : on garde la place habituelle
   }
   function majDialogue() {
     const l = dialogue.lignes[dialogue.i].texte;
@@ -328,6 +355,7 @@ const Jeu = (() => {
         if (Math.floor(dialogue.n / 3) > Math.floor(avant / 3)) Musique.bip(dialogue.qui ? (CONFIG.personnages[dialogue.qui] || {}).bip || 620 : 480);
         majDialogue();
       }
+      if ((placeT -= dt) < 0) { placeT = 0.2; placerDialogue(false); }
     }
     // la musique est plus forte près de la scène des chats musiciens (on peut la suivre dans la rue)
     if (carte.sourceMusique) {
