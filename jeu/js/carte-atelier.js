@@ -19,27 +19,32 @@ Jeu.enregistrerCarte('atelier', () => {
   const P = C.P, r = PX.rng(1883);
   const poser = (def, x, y, o) => poserResto(C, def, x, y, o);
 
-  // ---- le plancher : grandes lames de pin miel, nœuds, sciure et copeaux autour de l'établi
-  const LAMES = ['#8a5a32', '#94623a', '#7e5230', '#9a6a40', '#86582e'];
-  for (let y = FOND, j = 0; y < H; y += 7, j++) {
-    for (let x = -((j * 37) % 90); x < W; ) {
-      const l = 50 + r.int(60), col = r.pick(LAMES);
-      P.rect(x, y, l, 7, col); P.hline(x, y, l, PX.shade(col, 0.16)); P.hline(x, y + 6, l, PX.shade(col, -0.22)); P.vline(x, y, 7, '#4a2c18');
-      for (let k = 0; k < l / 12; k++) P.hline(x + r.int(l - 6), y + 2 + r.int(3), 3 + r.int(6), PX.shade(col, r.chance(0.5) ? -0.1 : 0.08));
-      if (r.chance(0.25)) { const nx = x + 6 + r.int(Math.max(1, l - 12)); P.ellipse(nx, y + 3, 2, 1, PX.shade(col, -0.3)); P.px(nx, y + 3, PX.shade(col, -0.45)); }
+  // ---- le plancher : de longues lames de pin (joints décalés, deux clous à chaque joint) ;
+  // ombres douces sous les meubles (peintes avant eux)
+  const LAMES = ['#8e5c34', '#966438', '#8a5832', '#92603a'];
+  for (let y = FOND, j = 0; y < H; y += 8, j++) {
+    for (let x = -r.int(150), n = 0; x < W; n++) {
+      const l = 110 + r.int(110), col = LAMES[(j * 3 + n) % LAMES.length];
+      P.rect(x, y, l, 8, col); P.hline(x, y, l, PX.shade(col, 0.12)); P.hline(x, y + 7, l, '#4a2c18'); P.vline(x, y, 8, '#4a2c18');
+      for (let k = 0; k < l / 18; k++) P.hline(x + 4 + r.int(l - 10), y + 2 + r.int(4), 8 + r.int(22), PX.shade(col, r.chance(0.5) ? -0.07 : 0.06)); // le fil du bois
+      if (r.chance(0.3)) { const nx = x + 10 + r.int(l - 20); P.ellipse(nx, y + 4, 2, 1, PX.shade(col, -0.22)); P.px(nx, y + 4, PX.shade(col, -0.4)); }
+      P.px(x + 3, y + 2, '#3a2416'); P.px(x + 3, y + 5, '#3a2416'); // les clous
       x += l;
     }
   }
-  P.dither(0, FOND, W, 14, '#1a0a06', 9); P.dither(0, FOND + 14, W, 10, '#1a0a06', 4);
-  P.dither(0, FOND, 12, H - FOND, '#1a0a06', 6); P.dither(W - 12, FOND, 12, H - FOND, '#1a0a06', 6);
+  const ombreSol = (cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) { const d = (x * x) / (rx * rx) + (y * y) / (ry * ry); if (d > 1) continue; if (d < 0.45 ? (x + y) % 2 === 0 : d < 0.8 ? (x % 2 === 0 && y % 2 === 0) : (x % 4 === 0 && y % 2 === 0)) P.px(cx + x, cy + y, '#2a160c'); } };
+  P.dither(0, FOND, W, 16, '#1a0a06', 9); P.dither(0, FOND + 16, W, 12, '#1a0a06', 4);
+  P.dither(0, FOND, 14, H - FOND, '#1a0a06', 6); P.dither(W - 14, FOND, 14, H - FOND, '#1a0a06', 6); P.dither(0, H - 14, W, 14, '#1a0a06', 5);
   // le rayon de lune qui tombe de la grande fenêtre sur le plancher (avec l'ombre de la croisée)
   for (let y = FOND + 2; y < 262; y++) {
     const t = (y - FOND) / 130, x0 = Math.round(504 + t * 46), x1 = Math.round(580 + t * 74), mx = Math.round((x0 + x1) / 2), lv = Math.max(1, Math.round(5 - t * 4));
     if (Math.abs(y - 196) < 2) continue;
     P.dither(x0, y, mx - 2 - x0, 1, '#b8cdf0', lv); P.dither(mx + 2, y, x1 - mx - 2, 1, '#b8cdf0', lv);
   }
-  for (let k = 0; k < 420; k++) { const a = r() * 6.28, d = Math.sqrt(r()); P.px(Math.round(200 + Math.cos(a) * d * 90), Math.round(282 + Math.sin(a) * d * 26), r.pick(['#e8c890', '#d8b078', '#f0d8a8'])); }
-  for (let k = 0; k < 40; k++) { const x = 110 + r.int(190), y = 264 + r.int(44); D.anneau(P, x, y, 2, 1, '#e8c890'); }
+  // les ombres des grands meubles, et la sciure sous l'établi (seulement là où Geppetto travaille)
+  for (const [cx, cy, rx, ry] of [[200, 266, 70, 10], [640, 294, 52, 9], [500, 407, 32, 7], [650, 431, 34, 7], [40, 192, 26, 6], [300, 180, 22, 4], [594, 148, 12, 3], [676, 202, 30, 5], [422, 144, 18, 4], [520, 188, 15, 4]]) ombreSol(cx, cy, rx, ry);
+  for (let k = 0; k < 360; k++) { const a = r() * 6.28, d = Math.sqrt(r()); P.px(Math.round(170 + Math.cos(a) * d * 76), Math.round(286 + Math.sin(a) * d * 20), r.pick(['#e8c890', '#d8b078', '#f0d8a8'])); }
+  for (let k = 0; k < 26; k++) { const x = 110 + r.int(130), y = 272 + r.int(30); D.anneau(P, x, y, 2, 1, '#e8c890'); }
   // la trappe de l'escalier (vers la boutique)
   P.rect(334, H - 30, 52, 30, '#120a06'); P.rect(336, H - 28, 48, 28, '#1e120a'); for (let y = H - 24; y < H; y += 6) { P.rect(340, y, 40, 2, '#5a3a20'); P.hline(340, y, 40, '#7a5230'); }
   P.rect(330, H - 32, 60, 3, '#3e2416'); P.rect(326, H - 34, 8, 30, '#55351f');
@@ -49,7 +54,7 @@ Jeu.enregistrerCarte('atelier', () => {
   for (const x of [0, 236, 364, 480, 604, W - 8]) A.poteau(P, x, 15, FOND - 38);
   // le mur des horloges à coucou
   const horloges = [
-    ['chalet', 34, 24], ['rond', 70, 30], ['soleil', 30, 74], ['hibou', 166, 30], ['chalet', 204, 22], ['rond', 202, 74], ['chalet', 66, 66], ['soleil', 172, 78],
+    ['chalet', 44, 26], ['soleil', 44, 82], ['hibou', 196, 28], ['rond', 196, 82],
   ];
   const pendules = [];
   for (const [st, x, y] of horloges) { const b = A.coucou(P, x, y, st, false, x * 7 + y); if (st === 'chalet' || st === 'hibou') pendules.push({ x: b.x, y: b.y, l: 14 + (x % 3) * 3, coucou: st === 'chalet' ? [x, y - 3] : null }); }
@@ -90,37 +95,23 @@ Jeu.enregistrerCarte('atelier', () => {
   } });
   C.lumiere(poe.x + poe.def.feu[0], poe.y + poe.def.feu[1], 64, 'feu');
   C.fumees.push({ x: poe.x + poe.def.vapeur[0], y: poe.y + poe.def.vapeur[1], t: 0, vx: 1, vy: -9 });
-  poser(A.caisse(3), 452, FOND + 16, { solide: [-11, -5, 22, 5] });
-  poser(A.fauteuil(), 466, 210, { solide: [-12, -5, 24, 5], texte: 'fauteuilAtelier', zw: 24 });
-  poser(A.litFigaro(), 396, 196, { solide: [-9, -3, 18, 3], texte: 'litFigaro', zw: 22 });
-
-  // ---- l'horloge comtoise, le bocal de Cléo, le cheval à bascule, les tissus, les peintures, les planches
+  // contre le mur : le coin chaud près du poêle (les bûches, le panier de Figaro, le fauteuil sous la fenêtre,
+  // le bocal de Cléo), l'horloge comtoise, la maison de poupée sous les outils, le cheval à bascule sous les
+  // étagères, l'armoire de l'horloger dans le coin. Le milieu de la pièce reste dégagé.
+  poser(A.buches(), 452, FOND + 16, { solide: [-11, -4, 22, 4] });
+  poser(A.litFigaro(), 476, 176, { solide: [-9, -3, 18, 3], texte: 'litFigaro', zw: 22 });
+  poser(A.fauteuil(), 520, 186, { solide: [-12, -5, 24, 5], texte: 'fauteuilAtelier', zw: 24 });
   const com = poser(A.comtoise(), 594, FOND + 14, { solide: [-10, -6, 20, 6], texte: 'comtoise', zw: 20 });
   C.dynamiques.push({ sortY: FOND + 14.5, draw(g, J) { const t = J.t || 0, [bx, by] = com.def.balancier, x = com.x + bx, y = com.y + by, a = Math.sin(t * 2) * 0.3, ex = Math.round(x + Math.sin(a) * 22), ey = Math.round(y + Math.cos(a) * 22); Objets.line(PX.painter(g.canvas), x, y, ex, ey, '#a8782a'); g.fillStyle = '#d8a83e'; g.fillRect(ex - 3, ey - 3, 6, 6); g.fillStyle = '#fff0b8'; g.fillRect(ex - 2, ey - 2, 2, 2); } });
-  const boc = poser(A.bocal(), 548, 176, { solide: [-6, -3, 12, 3], texte: 'cleo', zw: 22 });
-  C.dynamiques.push({ sortY: 176.5, draw(g, J) {
+  const boc = poser(A.bocal(), 560, 186, { solide: [-6, -3, 12, 3], texte: 'cleo', zw: 22 });
+  C.dynamiques.push({ sortY: 186.5, draw(g, J) {
     const t = J.t || 0, [ex, ey] = boc.def.eau, x = Math.round(boc.x + ex + Math.sin(t * 0.9) * 5), y = Math.round(boc.y + ey + Math.sin(t * 1.7) * 2), s = Math.cos(t * 0.9) > 0 ? 1 : -1;
     g.fillStyle = '#f08a24'; g.fillRect(x - 2, y - 1, 5, 3); g.fillStyle = '#ffb070'; g.fillRect(x - 1, y - 1, 2, 1); g.fillStyle = '#e8742a'; g.fillRect(x - 3 * s, y - 2, 1, 5); g.fillStyle = '#1d1626'; g.fillRect(x + 2 * s, y, 1, 1);
     if ((t % 2.4) < 0.8) { g.fillStyle = '#e8f6ff'; g.fillRect(x + 3 * s, Math.round(y - 3 - (t % 2.4) * 8), 1, 1); }
   } });
-  poser(A.chevalBascule(), 318, 206, { solide: [-18, -4, 36, 4], texte: 'chevalBascule', zw: 34 });
-  poser(A.tissus(), 40, 206, { solide: [-12, -4, 24, 4], texte: 'tissus', zw: 22 });
-  poser(A.peintures(), 74, 210, { solide: [-12, -3, 24, 3], texte: 'peintures', zw: 24 });
-  poser(A.planches(), 22, 186, { solide: [-6, -3, 16, 3] });
-  poser(A.caisse(8), 66, 332, { solide: [-11, -5, 22, 5], texte: 'caisseJouets', zw: 22 });
-  // l'armoire aux trente tiroirs de l'horloger, contre le mur de gauche
-  poser(A.armoire(), 30, 292, { solide: [-22, -8, 44, 8], texte: 'armoireAtelier', zw: 40 });
-  // au milieu de la pièce : les tréteaux et leur planche, la maison de poupée sur sa table basse, un tabouret
-  poser(A.treteaux(), 312, 300, { solide: [-30, -8, 60, 8], texte: 'treteaux', zw: 56 });
-  poser(A.maisonPoupee(), 422, 300, { solide: [-26, -8, 52, 8], texte: 'maisonPoupee', zw: 48 });
-  poser(A.tabouret(), 386, 308, { solide: [-5, -3, 10, 3] });
-  // la table à peindre, entre le théâtre et l'automate ; les bûches près du poêle
-  poser(A.tablePeinture(), 584, 344, { solide: [-20, -5, 40, 5], texte: 'peintures', zw: 40 });
-  poser(A.buches(), 392, FOND + 18, { solide: [-11, -4, 22, 4] });
-  // des jouets oubliés par terre
-  A.jouetsSol(P, 360, 372, 3); A.jouetsSol(P, 520, 296, 8); A.jouetsSol(P, 236, 446, 11);
-  for (let k = 0; k < 160; k++) { const a = r() * 6.28, d = Math.sqrt(r()); P.px(Math.round(312 + Math.cos(a) * d * 44), Math.round(306 + Math.sin(a) * d * 12), r.pick(['#e8c890', '#d8b078', '#f0d8a8'])); }
-  poser(A.caisse(12), 690, 340, { solide: [-11, -5, 22, 5], texte: 'caisseJouets', zw: 22 });
+  poser(A.chevalBascule(), 300, 178, { solide: [-18, -4, 36, 4], texte: 'chevalBascule', zw: 34 });
+  poser(A.armoire(), 40, 190, { solide: [-22, -8, 44, 8], texte: 'armoireAtelier', zw: 40 });
+  poser(A.maisonPoupee(), 676, 200, { solide: [-26, -8, 52, 8], texte: 'maisonPoupee', zw: 48 });
 
   // ---- l'établi de Geppetto, et son tiroir à secret
   const eta = poser(A.etabli(), 200, 262, { solide: [-62, -18, 124, 18] });
@@ -132,7 +123,6 @@ Jeu.enregistrerCarte('atelier', () => {
   C.dynamiques.push({ sortY: 290.5, draw(g, J) { Chasse.dessinPoste('theatre', g, J, the.x + the.def.scene[0], the.y + the.def.scene[1]); } });
   // ---- le circuit du petit train, son village miniature et le train arrêté
   A.circuit(P, 150, 392, 74, 34, 5);
-  C.lumiere(150, 392, 70, 'lamp');
   for (const [x, y, s] of [[118, 384, 1], [146, 378, 2], [176, 388, 3], [132, 404, 4], [166, 406, 5]]) poser(A.maisonMini(s), x, y, { solide: [-7, -3, 14, 3] });
   // de petits sapins de bois, dans le village miniature
   for (const [x, y] of [[104, 394], [196, 394], [150, 372]]) { for (let k = 0; k < 8; k++) P.hline(x - Math.floor(k / 2), y - 10 + k, Math.floor(k / 2) * 2 + 1, k % 3 ? '#2c6a3a' : '#1e4a2c'); P.rect(x, y - 2, 1, 3, '#5a3a24'); P.px(x, y - 11, '#e8eeff'); }
@@ -148,16 +138,18 @@ Jeu.enregistrerCarte('atelier', () => {
   C.zone(624, 424, 52, 12, null, { dialogue: (J) => Chasse.poste('magicien', J) });
 
   // ---- les marionnettes suspendues au plafond, qui se balancent (par-dessus tout)
-  const suspendues = [['clown', 214, 0.3], ['danseuse', 300, 1.7], ['soldat', 440, 2.9], ['clown', 604, 4.1]];
+  const suspendues = [['clown', 214, 0.3], ['danseuse', 300, 1.7], ['soldat', 660, 2.9]];
   C.dynamiques.push({ sortY: 99999, draw(g, J) {
     const t = J.t || 0;
     for (const [type, x, ph] of suspendues) { const a = Math.sin(t * 1.1 + ph) * 0.06, im = A.marionnette(type, Math.floor(t * 1.5 + ph) % 2); g.save(); g.translate(x, 12); g.rotate(a); g.drawImage(im, -im.width / 2, 0); g.restore(); }
   } });
   // les lampes à huile suspendues
-  for (const x of [140, 330, 590]) {
+  // les lampes à huile suspendues : chacune éclaire un coin de l'atelier (l'établi, le centre, le théâtre)
+  for (const [x, sol] of [[140, 250], [440, 300], [604, 280]]) {
     const lp = PX.canvas(12, 40), Q = PX.painter(lp); Q.vline(6, 0, 26, '#3a2a24'); Q.rect(3, 26, 7, 2, D.OR[2]); Q.rect(4, 28, 5, 7, '#f6e2a0'); Q.vline(4, 28, 7, '#fff4c8'); Q.rect(3, 35, 7, 2, D.OR[1]); Q.px(6, 31, '#fff0b0');
-    C.dessusImg(PX.outline(lp, '#1d1626'), x - 7, 8); C.lumiere(x, 40, 90, 'lamp');
+    C.dessusImg(PX.outline(lp, '#1d1626'), x - 7, 8); C.lumiere(x, 40, 70, 'lamp'); C.lumiere(x + 40, sol, 96, 'lamp');
   }
+  C.lumiere(150, 392, 70, 'lamp'); C.lumiere(560, 410, 70, 'lamp');
 
   // ---- les personnages : Geppetto à son établi, Figaro qui se promène, Jiminy, Pinocchio sur l'étagère
   C.geppetto = new Entites.Perso({ id: 'geppetto', cfg: CONFIG.chasse.geppettoCfg, x: 122, y: 272, dir: 'right', fixe: true, dialogue: (J) => Chasse.parler('geppetto', J) });
