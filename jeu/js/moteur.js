@@ -425,7 +425,7 @@ const Jeu = (() => {
   }
   // crepuscule : la forêt en fin de journée, plus claire que la rue le soir, avec les mêmes lumières chaudes
   // chaud : la salle du restaurant, aux bougies ; cuisine : sa cuisine, sous les lampes (les deux ont leurs lumières)
-  const AMB = { soir: '#a39fcb', jour: '#fff6ea', interieur: '#f1f3fb', foret: '#f6ecd6', crepuscule: '#c7a9c3', chaud: '#b0948e', cuisine: '#d2c2ba', magasin: '#d9dbe8' };
+  const AMB = { soir: '#a39fcb', jour: '#fff6ea', interieur: '#f1f3fb', foret: '#f6ecd6', crepuscule: '#c7a9c3', chaud: '#b0948e', cuisine: '#d2c2ba', magasin: '#d9dbe8', nuit: '#7e7cb8' };
 
   let eauTiles = null;
   function tuilesEau() {
@@ -503,7 +503,7 @@ const Jeu = (() => {
     lg.setTransform(1, 0, 0, 1, 0, 0);
     lg.globalCompositeOperation = 'source-over';
     lg.fillStyle = AMB[amb]; lg.fillRect(0, 0, V.w, V.h);
-    if (amb === 'soir' || amb === 'crepuscule' || amb === 'chaud' || amb === 'cuisine' || amb === 'magasin') {
+    if (amb === 'soir' || amb === 'crepuscule' || amb === 'chaud' || amb === 'cuisine' || amb === 'magasin' || amb === 'nuit') {
       lg.globalCompositeOperation = 'lighter';
       lg.setTransform(1, 0, 0, 1, -cx, -cy);
       for (let i = 0; i < carte.lumieres.length; i++) {

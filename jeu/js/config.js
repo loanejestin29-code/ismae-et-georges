@@ -834,6 +834,87 @@ const CONFIG = {
   },
 
   // ---------------------------------------------------------------- ÉPREUVE 6 : l'atelier de Geppetto (univers de Pinocchio)
+  // ---------------------------------------------------------------- LA FIN : le cadeau (finale.js, carte-final.js)
+  // Geppetto envoie Ismae dehors ; dans la brume, Loane l'attend avec la fiche de traduction… à mériter : un quiz
+  // sur elle. Puis le déchiffrage du message, et la grande cinématique jusqu'au château et au feu d'artifice.
+  finale: {
+    // dans l'atelier, juste après Pinocchio
+    geppetto: [
+      ['geppetto', 'Ismae… Avant que tu partes : il y a quelqu\'un dehors. Quelqu\'un qui t\'attend.'],
+      ['geppetto', 'On m\'a dit que c\'était un cadeau. Un très, très grand cadeau.'],
+      ['jiminy', 'Allez, mon garçon ! Prends l\'escalier, et sors.'],
+    ],
+    geppettoApres: [['geppetto', 'Qu\'est-ce que tu attends ? Ton cadeau est dehors !']],
+    suite: { haut: 'Dernière étape', titre: 'LE CADEAU', lieu: 'Dehors, dans la brume', texte: 'Quelqu\'un t\'attend dehors. Elle a le moyen de traduire le message… si tu la connais assez bien.', bouton: 'Sortir' },
+    // dehors : la brume
+    arrivee: [
+      'Dehors, une brume épaisse a tout avalé. Plus de toits, plus de rue. Juste une vieille lanterne… et une silhouette.',
+      ['ismae', 'Il y a quelqu\'un ?'],
+    ],
+    loane: [
+      ['loane', 'Tu m\'as trouvée !'],
+      ['ismae', 'Loane ! C\'était toi, depuis le début ?'],
+      ['loane', 'Évidemment. Six épreuves, six souvenirs… et un message que tu ne sais pas lire.'],
+      ['loane', 'J\'ai la fiche pour le traduire. Mais il faut la mériter : la boss finale, c\'est moi.'],
+      ['loane', 'Des questions sur moi. Si tu as bon à presque tout, la fiche est à toi.'],
+      ['ismae', 'Facile.'],
+      'Quelque part, dans un atelier de Montaigu, un nez de bois s\'allonge.',
+    ],
+    // si on revient alors que le quiz est déjà réussi
+    revoir: [['loane', 'Te revoilà ! On y retourne ?']],
+    parler: [['loane', 'Alors, prêt ? Touche-moi quand tu veux commencer.']],
+    // après le quiz
+    reussi: [['loane', 'Bon… Tu me connais vraiment bien.'], ['loane', 'Tiens. La fiche de traduction. Elle est à toi.']],
+    rate: [['loane', 'Pas mal… mais pas assez pour la fiche !'], ['loane', 'Je te laisse une deuxième chance sur celles que tu as ratées.']],
+    // le déchiffrage (chaque symbole correspond à un groupe de mots ; la phrase dans l'ordre des épreuves)
+    dechiffre: {
+      titre: 'LA FICHE DE TRADUCTION',
+      aide: 'Trouve sur la fiche le symbole qui clignote, et touche-le.',
+      faux: ['Ce n\'est pas celui-là… Regarde bien la forme.', 'Presque ! Compare chaque trait.', 'Non… Cherche encore.'],
+      mots: { pansement: 'DEUX JOURS,', couronne: 'DEUX MONDES,', echarpe: 'UNE AVENTURE', ticket: 'À VIVRE', chou: 'ENSEMBLE…' },
+      leurres: ['UNE NUIT', 'LA MER', 'UN SECRET'],
+      phrase: 'Deux jours, deux mondes, une aventure à vivre ensemble…',
+      bouton: 'Continuer',
+    },
+    apres: [
+      ['ismae', '« Deux jours, deux mondes… une aventure à vivre ensemble… »'],
+      ['ismae', 'Loane… Qu\'est-ce que ça veut dire ?'],
+      ['loane', 'Viens. Je vais te montrer.'],
+      'Loane prend la main d\'Ismae. Devant eux, la brume commence à se lever…',
+    ],
+    // le texte final (codé, pour que la surprise ne se lise pas dans le code)
+    fin: 'dJSIgUWahJndgEGbgUGZgQXdil6wkBCdlBipAKeZyVHduVmdhdCbgUGZg4WaGJCIsIyj4+OpdKOIlxmYtV2cuVGIyV2cp5WYnJ3bgA6wgUmc1RnblZXYgUmbVJCIsISIgMVSSFEUgQkTBxUWF50UJREIAOMITJVVPpEIYVVREJCIsISIgUUQNNVSgw0iD/kTggVVFl1TKJyW',
+    // ------------------------------------------------------------ le quiz : les questions et les bonnes réponses
+    // (classement : 3 points par plat à sa place, 1 point à une place près ; inventaire : 2 points par bon objet ;
+    //  questions à choix : 3 points ; il faut « seuil » du total pour obtenir la fiche)
+    quiz: {
+      seuil: 0.8,
+      bon: ['Bien vu !', 'Exactement.', 'Tu me connais bien…', 'Oui !', 'Évidemment.'],
+      rate: ['Hmm… non.', 'Raté !', 'Tu es sûr de me connaître ?', 'Pas du tout !', 'Non non non.'],
+      boutons: { valider: 'Valider', suivant: 'Question suivante', fin: 'Voir mon score', reessayer: 'Réessayer', fiche: 'Recevoir la fiche' },
+      score: 'Ton score : {n} points sur {t}',
+      seuilTexte: 'Il en faut {s} pour la fiche de traduction.',
+      questions: [
+        { type: 'classement', titre: 'Le classement des plats', q: 'Classe mes plats préférés, du préféré au moins préféré.', aide: 'Touche deux plats pour les échanger.',
+          items: [{ id: 'sushi', nom: 'Sushi de Loane' }, { id: 'lasagnes', nom: 'Lasagnes de maman' }, { id: 'fajitas', nom: 'Fajitas d\'Ismae' }, { id: 'frites', nom: 'Frites de grand-mère' }],
+          ordre: ['sushi', 'lasagnes', 'fajitas', 'frites'], depart: ['fajitas', 'frites', 'sushi', 'lasagnes'] },
+        { type: 'inventaire', titre: 'L\'inventaire de Loane', q: 'Retrouve les 5 objets qui me représentent.', aide: 'Touche un objet pour le choisir (5 au maximum).',
+          objets: [{ id: 'mac', nom: 'Son Mac' }, { id: 'guitare', nom: 'Une guitare' }, { id: 'lapin', nom: 'Son lapin Jellycat' }, { id: 'appareil', nom: 'Un appareil photo' }, { id: 'pates', nom: 'Des pâtes' },
+            { id: 'skate', nom: 'Un skateboard' }, { id: 'georges', nom: 'Georges' }, { id: 'plante', nom: 'Une plante verte' }, { id: 'boucles', nom: 'Des boucles d\'oreilles' }, { id: 'manette', nom: 'Une manette' }],
+          bons: ['mac', 'lapin', 'pates', 'georges', 'boucles'] },
+        { type: 'qcm', titre: 'Le personnage de film', q: 'Quel personnage de film me ressemble le plus ?', choix: ['Miranda Priestly', 'Cruella d\'Enfer', 'Elle Woods'], bon: 0 },
+        { type: 'qcm', titre: 'Le spectacle de primaire', q: 'Quelle star ai-je interprétée au spectacle de fin d\'année, en primaire ?', choix: ['Shakira', 'Tal', 'Louane'], bon: 1 },
+        { type: 'qcm', titre: 'Le médicament en pipette', q: 'Avec quel médicament je faisais semblant d\'être malade, pour en avoir en pipette ?', choix: ['Doliprane', 'Lisopaïne', 'Smecta'], bon: 2 },
+        { type: 'qcm', titre: 'Le créateur de mode', q: 'Qui est mon créateur de mode préféré ?', choix: ['John Galliano', 'Vivienne Westwood', 'Alexander McQueen'], bon: 0 },
+        { type: 'qcm', titre: 'Le grand projet de DNMADe', q: 'Quel était le sujet de mon grand projet de fin de DNMADe ?', choix: ['Une édition de mode indépendante autour de la dentelle', 'Une édition indépendante sur la mode et le noir et blanc', 'Une édition indépendante sur la mode et la féminité'], bon: 0 },
+        { type: 'qcm', titre: 'Le prénom de garçon', q: 'Quel prénom mon père m\'aurait-il donné si j\'étais née garçon ?', choix: ['Alex', 'Ildut', 'Malo'], bon: 1 },
+        { type: 'qcm', titre: 'L\'opération', q: 'De quoi me suis-je fait opérer quand j\'étais petite ?', choix: ['Du cœur', 'Du cerveau', 'D\'un rein'], bon: 0 },
+      ],
+    },
+    // la tenue de Loane pour la fin (un long manteau d'hiver, à la place de la polaire du Carrefour)
+    tenue: { veste: '#a8304a', echarpe: '#7a1e34', zips: '#5a1424', logo: '#a8304a' },
+  },
+
   chasse: {
     // Geppetto, le vieil horloger qui fabrique des jouets ; il attend Ismae dans la rue, en face du restaurant
     geppettoCfg: { peau: '#ecc8a8', cheveux: '#eceef2', coiffure: 'rase', barbe: 'courte', couleurBarbe: '#f4f4f8', lunettes: true, yeux: '#3a3a4a', veste: '#8a3a2a', tablier: '#e8dcc0', pantalon: '#3a3a5a', chaussures: '#2a2026' },

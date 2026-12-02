@@ -68,7 +68,7 @@ Jeu.enregistrerCarte('atelier', () => {
   const fen = A.fenetre(P, 506, 24, 72, 58, 3);
   A.outils(P, 614, 22, 88, 70, 5);
   C.solide(0, 0, W, FOND + 4); C.solide(0, 0, 8, H); C.solide(W - 8, 0, 8, H);
-  C.solide(334, H - 30, 52, 30);
+  C.solide(0, H - 4, W, 4); C.solide(326, H - 34, 8, 34); C.solide(386, H - 34, 8, 34); // le bas de la pièce, les deux montants de l'escalier
   C.lumiere(fen.lune[0], fen.lune[1], 40, 'neon'); C.lumiere(fen.bougie[0], fen.bougie[1], 20, 'feu');
   C.lumiere(542, 140, 70, 'neon');
   C.zone(500, FOND, 84, 10, 'fenetreAtelier'); C.zone(612, FOND, 92, 10, 'outilsAtelier'); C.zone(246, FOND, 116, 10, 'jouetsAtelier');
@@ -183,7 +183,8 @@ Jeu.enregistrerCarte('atelier', () => {
   C.zone(250, FOND - 2, 30, 8, null, { dialogue: (J) => Chasse.parler('marionnette', J) });
 
   // ---- la trappe vers la boutique, l'arrivée ; les lueurs des endroits où les souvenirs sont tombés
-  C.porte(336, H - 12, 48, 12, 'montaigu', 'antiquaire', 'down');
+  C.porte(336, H - 24, 48, 20, 'montaigu', 'antiquaire', 'down'); C.portes[C.portes.length - 1].condition = () => Scenes.quete.chasse !== 'gagne';
+  C.porte(336, H - 24, 48, 20, 'final', 'entree', 'down'); C.portes[C.portes.length - 1].condition = () => Scenes.quete.chasse === 'gagne';
   C.postes = {
     horloge: { x: 120, y: 112, h: 80, etincelle: [120, 54] },
     tiroir: { x: 200, y: 262, h: 30, etincelle: [eta.x + eta.def.tiroir[0], eta.y + eta.def.tiroir[1]] },

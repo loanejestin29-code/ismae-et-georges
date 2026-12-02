@@ -328,11 +328,41 @@ image ni aucun son externe.
   **Pinocchio** s'anime, saute rejoindre Ismae et révèle que la vraie boss finale, c'est **Loane** :
   elle seule peut traduire le message, si Ismae répond à ses questions sur elle. « Je suis sûr que
   tu vas gagner FACILEMENT ! »… et son nez s'allonge. « ÉPREUVE 6/6 TERMINÉE ! — SIXIÈME INDICE
-  OBTENU ! », puis l'écran annonce le quiz final. La phrase flotte ensuite au-dessus de l'établi
-  (Jiminy la remontre en grand).
+  OBTENU ! ». Geppetto dit alors à Ismae que quelqu'un l'attend dehors, avec un cadeau : l'écran
+  annonce « LE CADEAU », et une flèche montre l'escalier. La phrase flotte ensuite au-dessus de
+  l'établi (Jiminy la remontre en grand).
 - **Sauvegarde** : les souvenirs retrouvés restent sur le téléphone ; une chasse commencée reprend
   directement dans l'atelier. Les textes sont dans `config.js` → `chasse` (dont `jeux` pour les
   mini-jeux).
+
+## La fin : le cadeau (`js/finale.js`, `js/carte-final.js`)
+
+- **Dehors, dans la brume** : en descendant l'escalier de l'atelier, Ismae arrive dans un lieu inconnu,
+  noyé dans une brume épaisse : on ne voit presque rien, juste une vieille lanterne, un banc, des arbres
+  noirs… et **Loane**, en long manteau d'hiver. Elle a la fiche pour traduire le message, mais il faut
+  la mériter : la boss finale, c'est elle.
+- **Le quiz de Loane** : neuf questions sur elle, dans une fenêtre aux couleurs du jeu, au doigt.
+  1. *Le classement des plats* : on touche deux plats pour les échanger (3 points par plat à sa
+     place, 1 point à une place près).
+  2. *L'inventaire* : choisir les 5 objets qui la représentent parmi 10 (2 points par bon objet).
+  3. puis sept questions à trois choix (3 points chacune) : un toucher sur la réponse.
+  Loane réagit à chaque réponse (sans donner la bonne). Il faut 80 % des points (35 sur 43) pour la
+  fiche ; sinon, une deuxième chance sur les questions ratées seulement, autant de fois qu'il faut.
+  Les questions et les bonnes réponses sont dans `config.js` → `finale.quiz` (on peut en ajouter :
+  `type: 'qcm'` avec `choix` et `bon`, le numéro de la bonne réponse en partant de 0).
+- **La fiche de traduction** : le message (les cinq symboles) en haut, la fiche en dessous (les cinq
+  vrais symboles et trois leurres, mélangés). Le symbole à traduire clignote ; on touche le même sur
+  la fiche, et ses lettres s'écrivent : « Deux jours, deux mondes, une aventure à vivre ensemble… ».
+- **La cinématique** : la caméra recule ; Loane rejoint Ismae, et ils remontent l'allée côte à côte
+  (Georges derrière). La brume se lève devant eux : la forêt enchantée et ses guirlandes, un portique
+  de lumières, la grande rue illuminée où les amis de l'aventure les acclament (Olaf, Anna, Elsa,
+  Robin, Linguini avec Rémy sur la tête, Geppetto, Pinocchio et Jiminy), la place et la foule des
+  habitants de Montaigu, et le château. Ils s'arrêtent, de dos ; le feu d'artifice commence au-dessus
+  du château (fusées, cœurs, saules dorés), et au plus beau moment le texte final s'affiche (il est
+  codé dans `config.js` → `finale.fin`, pour que la surprise ne se lise pas dans le code). Le feu
+  d'artifice continue ensuite, plus doucement.
+- **Sauvegarde** : le quiz réussi n'est pas à refaire (`localStorage` → `jeu.finale`) : en revenant,
+  Loane propose directement d'y retourner.
 
 ## Les scènes importantes ne sont jamais cachées
 
@@ -347,7 +377,7 @@ après.
 Le carnet d'indices sert aussi de sauvegarde. Sur l'écran titre, s'il y a déjà des épreuves réussies,
 le bouton devient « Reprendre l'aventure » (on repart au début de l'épreuve suivante), avec en dessous
 « Recommencer depuis le début » (qui vide le carnet). Après l'épreuve 5, on reprend devant le
-restaurant, à Montaigu ; après l'épreuve 6, dans l'atelier de Geppetto, devant le message.
+restaurant, à Montaigu ; après l'épreuve 6, dans l'atelier de Geppetto (l'escalier mène à la fin).
 
 Dans le carnet (bouton ✦ en haut à droite), chaque indice déjà obtenu porte « ▶ Rejouer l'épreuve » :
 le toucher téléporte Ismae et Georges au début de cette épreuve (l'épreuve 1 commence en entrant au
@@ -437,7 +467,10 @@ se met à jour tout seul en moins d'une minute.
 | `js/decor-atelier.js` | l'atelier de Geppetto : mur des coucous, établi, théâtre, boîte à musique, automate, meubles ; Jiminy et Pinocchio |
 | `js/carte-atelier.js` | l'atelier de Geppetto : le placement, les animations, les six trésors, Geppetto, Figaro, Jiminy, Pinocchio |
 | `js/jeux-atelier.js` | les six mini-jeux de l'atelier (engrenages, chorégraphie, circuit, rythme, casse-tête, chapeaux) |
-| `js/decor-grenier.js` | les cinq souvenirs, leur verso et les symboles de la langue inconnue |
+| `js/decor-grenier.js` | les cinq souvenirs (en petit), leur verso et les symboles de la langue inconnue |
+| `js/souvenirs.js` | les grandes illustrations des souvenirs et leurs cartes de collection (écran d'indice, carnet, découverte) |
+| `js/carte-final.js` | le lieu de la fin : la clairière dans la brume, la forêt enchantée, la grande rue, la place, le château |
+| `js/finale.js` | la fin : Loane, le quiz, la fiche de traduction, la cinématique, le feu d'artifice, l'écran final |
 | `js/epreuve-chasse.js` | l'épreuve 6 : Geppetto, la chute, les trésors, les découvertes (l'objet qui se retourne), Georges, la collection, la phrase, Pinocchio |
 | `js/musique.js` | l'orchestre de jazz, la poursuite, la forêt, la valse d'Arendelle, la route, Montaigu, la valse musette du restaurant, la boîte à musique de l'atelier, et les bruitages |
 | `js/titre.js` | le décor animé de l'écran d'accueil (le titre lui-même est dans `index.html`) |
@@ -454,11 +487,12 @@ se met à jour tout seul en moins d'une minute.
 - `#arendelle` à la fin de l'adresse : commence directement à Arendelle (pour essayer l'épreuve 3).
 - `#bus` : directement à l'arrêt de bus d'Arendelle (épreuve 4) ; `#montaigu` : à l'arrivée à Montaigu
   (épreuve 5) ; `#caramel` : devant le restaurant, l'épreuve 5 déjà réussie ; `#atelier` : directement
-  dans l'atelier de Geppetto (épreuve 6).
+  dans l'atelier de Geppetto (épreuve 6) ; `#finale` : directement dehors, devant Loane (la fin).
 - `#test` au début de l'adresse (par exemple `#test-atelier`) : mode d'essai, le jeu continue de tourner
   même quand l'onglet est caché.
 - `apercu.html` : tous les personnages en grand (non publié sur le site).
 
 ## Pas encore fait
 
-- Le quiz final (questions sur Loane) et le traducteur du message.
+- Le quiz : la question sur le Disney préféré de Loane (réponse à définir), le cinquième plat du
+  classement (à définir), et la question mise de côté (les heures de colle au collège).

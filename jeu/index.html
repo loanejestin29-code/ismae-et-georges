@@ -323,6 +323,77 @@
     .carnet-texte { font-size: 13px; }
   }
 
+  /* ---------- le quiz de Loane ---------- */
+  .qz-cadre { width: min(780px, 100%); padding: 12px 16px 14px; }
+  .qz-entete { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 2px; }
+  .qz-portrait { width: 44px; height: auto; image-rendering: pixelated; background: radial-gradient(circle at 50% 70%, #5a3a6e, #2a1a3e 70%); box-shadow: 0 0 0 2px #0b0816, 0 0 0 4px #ff8fb8; }
+  .qz-tete { text-align: left; }
+  .qz-num { margin: 0; font-size: 13px; font-weight: 700; color: #ffb8d0; letter-spacing: 0.08em; }
+  .qz-cadre h2 { margin: 0; font-size: clamp(18px, 3.2vw, 26px); }
+  .qz-question { margin: 6px auto 8px; max-width: 34em; font-size: 17px; line-height: 1.3; color: var(--encre); text-wrap: balance; }
+  .qz-aide { margin: 6px 0 0; font-size: 13px; color: var(--encre-2); }
+  .qz-reaction { margin: 8px 0 0; font-size: 17px; font-weight: 700; }
+  .qz-reaction.bon { color: #9ae8b0; } .qz-reaction.moyen { color: #f6d27a; } .qz-reaction.rate { color: #ffb0a0; }
+  #qz-ok { margin-top: 10px; } #qz-ok:disabled { opacity: 0.45; cursor: default; }
+  .qz-zone { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .qz-zone button { font-family: var(--pixel); color: #2a1a2e; background: #f6ead2; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 -2px 0 0 #9a6a20, 0 2px 0 0 #9a6a20, -2px 0 0 0 #9a6a20, 2px 0 0 0 #9a6a20, 3px 4px 0 0 rgba(0, 0, 0, 0.35); }
+  .qz-zone button.choisi { background: #ffe2a8; box-shadow: 0 -3px 0 0 #ff8fb8, 0 3px 0 0 #ff8fb8, -3px 0 0 0 #ff8fb8, 3px 0 0 0 #ff8fb8; transform: translateY(-2px); }
+  .qz-zone button.juste { background: #c8f0d0; box-shadow: 0 -3px 0 0 #3a9a5a, 0 3px 0 0 #3a9a5a, -3px 0 0 0 #3a9a5a, 3px 0 0 0 #3a9a5a; }
+  .qz-zone button.presque { background: #fff0c0; box-shadow: 0 -3px 0 0 #c8962a, 0 3px 0 0 #c8962a, -3px 0 0 0 #c8962a, 3px 0 0 0 #c8962a; }
+  .qz-zone button.faux { background: #ffd0c8; box-shadow: 0 -3px 0 0 #c8483b, 0 3px 0 0 #c8483b, -3px 0 0 0 #c8483b, 3px 0 0 0 #c8483b; }
+  .qz-icone { width: 48px; height: 48px; image-rendering: pixelated; display: block; margin: 0 auto 2px; }
+  .qz-nom { display: block; font-size: 13px; line-height: 1.15; }
+  .qz-carte { width: 132px; padding: 6px 4px 8px; }
+  .qz-rang { display: block; font-size: 15px; font-weight: 700; color: #8a3a4a; }
+  .qz-objet { width: 108px; padding: 4px 3px 6px; }
+  .qz-objet .qz-icone { width: 40px; height: 40px; }
+  .qz-qcm { flex-direction: column; align-items: stretch; max-width: 520px; margin: 0 auto; }
+  .qz-choix { display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 16px; text-align: left; }
+  .qz-lettre { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; font-weight: 700; color: var(--encre); background: #8a3a4a; }
+  .qz-jauge { position: relative; width: min(420px, 90%); height: 18px; margin: 6px auto; background: #2a1a3e; box-shadow: 0 0 0 2px #0b0816, 0 0 0 4px var(--or-2); }
+  .qz-jauge::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--f) * 100%); background: linear-gradient(#ffb8d0, #e8608a); }
+  .qz-jauge::after { content: ""; position: absolute; top: -6px; bottom: -6px; left: calc(var(--s) * 100%); width: 3px; background: #9ae8b0; }
+  @media (max-height: 460px) {
+    .qz-cadre { padding: 8px 12px 10px; } .qz-portrait { width: 34px; } .qz-question { font-size: 15px; margin: 4px auto 6px; }
+    .qz-icone { width: 36px; height: 36px; } .qz-objet { width: 96px; } .qz-objet .qz-icone { width: 30px; height: 30px; } .qz-carte { width: 118px; }
+    .qz-choix { padding: 6px 10px; font-size: 14px; } .qz-nom { font-size: 12px; } #qz-ok { margin-top: 6px; padding: 9px 14px 8px; }
+    .qz-zone { gap: 6px; } .qz-reaction { margin-top: 4px; font-size: 15px; }
+  }
+  /* ---------- la fiche de traduction ---------- */
+  .dch-cadre { width: min(780px, 100%); padding: 12px 16px 14px; }
+  .dch-cadre h2 { font-size: clamp(18px, 3.2vw, 26px); margin-bottom: 6px; }
+  .dch-message { display: flex; justify-content: center; gap: 6px; padding: 8px; background: linear-gradient(#f2e2bc, #e2c894); box-shadow: 0 0 0 2px #7a5a30, 3px 4px 0 0 rgba(0, 0, 0, 0.35); }
+  .dch-case { flex: 1; max-width: 132px; padding: 4px 2px; color: #3a2060; }
+  .dch-case.actif { background: rgba(255, 143, 184, 0.35); animation: clignote 0.8s steps(2) infinite; }
+  .dch-case.fait .dch-symbole { opacity: 0.55; }
+  .dch-symbole { width: 27px; height: 33px; image-rendering: pixelated; display: block; margin: 0 auto 3px; }
+  .dch-mot { display: block; min-height: 1.2em; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; }
+  .dch-fiche { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .dch-entree { display: flex; align-items: center; gap: 6px; padding: 4px 8px; font-family: var(--pixel); font-size: 13px; text-align: left; color: #2a1a10; background: #f6ead2; border: 0; cursor: pointer;
+    box-shadow: 0 -2px 0 0 #9a6a20, 0 2px 0 0 #9a6a20, -2px 0 0 0 #9a6a20, 2px 0 0 0 #9a6a20; -webkit-tap-highlight-color: transparent; }
+  .dch-entree .dch-symbole { width: 18px; height: 22px; margin: 0; }
+  .dch-egal { color: #9a6a20; }
+  .dch-entree.fait { background: #c8f0d0; opacity: 0.7; }
+  .dch-entree.secoue { animation: secoue 0.3s steps(3); background: #ffd0c8; }
+  .dch-phrase { margin: 10px auto 0; max-width: 30em; font-size: clamp(17px, 2.8vw, 22px); font-weight: 700; line-height: 1.3; color: #f6d27a; text-wrap: balance; }
+  .dch-phrase.arrive { animation: monte 1s ease-out; }
+  @keyframes clignote { 50% { background: rgba(255, 143, 184, 0.1); } }
+  @keyframes secoue { 33% { transform: translateX(-4px); } 66% { transform: translateX(4px); } }
+  @keyframes monte { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (max-height: 460px) { .dch-cadre { padding: 8px 12px 10px; } .dch-symbole { width: 20px; height: 24px; } .dch-mot { font-size: 13px; } .dch-entree { font-size: 12px; padding: 2px 6px; } .dch-fiche { gap: 4px; margin-top: 6px; } }
+  /* ---------- l'écran final ---------- */
+  body.cinema #btn-a, body.cinema #btn-b, body.cinema #btn-indices, body.cinema #aide, body.cinema #chasse, body.cinema #joy { display: none; }
+  #fin-ecran { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 16px; text-align: center; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 50%, rgba(10, 6, 30, 0.55), rgba(10, 6, 30, 0.1) 70%); }
+  .fin-ligne { margin: 0; opacity: 0; transform: translateY(10px) scale(0.96); transition: opacity 1.2s, transform 1.2s; text-wrap: balance; }
+  .fin-ligne.montre { opacity: 1; transform: none; }
+  .fin-l1 { font-family: var(--titre); font-size: clamp(18px, 4.2vw, 40px); line-height: 1.3; color: #fff4f8; text-shadow: 0 0 12px #ff8fb8, 3px 3px 0 #6a1e32; }
+  .fin-l2 { font-family: var(--titre); font-size: clamp(16px, 3.6vw, 34px); line-height: 1.3; color: #f6d27a; text-shadow: 0 0 14px #e8b54a, 3px 3px 0 #3a1e5a; }
+  .fin-l3 { margin-top: 8px; font-size: clamp(18px, 3vw, 26px); font-weight: 700; color: #ffd8e6; text-shadow: 2px 2px 0 #2a1238; }
+  .fin-l4 { margin-top: 10px; font-size: clamp(15px, 2.4vw, 20px); color: #f6ead2; font-style: italic; text-shadow: 2px 2px 0 #2a1238; }
+  @media (prefers-reduced-motion: reduce) { .fin-ligne { transition: none; } .dch-case.actif, .dch-phrase.arrive { animation: none; } }
+
   @media (prefers-reduced-motion: reduce) { #cui-aide, #cui-message.arrive, #cui-bulle.arrive, #cui-client.arrive, #dlg-suite, .telephone, #btn-jouer, #banniere.arrive, #btn-indices.nouveau, .etoiles i, #tir-message.arrive, #tir-aide, #inventaire.arrive, #route-message.arrive, #toast.arrive, .inv-case.nouveau, #asm-message.arrive, #chasse.arrive, #trv-aide { animation: none; } #titre, #aide { transition: none; } }
 </style>
 </head>
@@ -397,6 +468,32 @@
   </div>
 </div>
 
+<div id="quiz" class="fenetre" hidden role="dialog" aria-modal="true" aria-labelledby="qz-titre">
+  <div class="cadre qz-cadre">
+    <div class="qz-entete"><canvas id="qz-portrait" class="qz-portrait" width="1" height="1" aria-hidden="true"></canvas><div class="qz-tete"><p id="qz-num" class="qz-num"></p><h2 id="qz-titre"></h2></div></div>
+    <p id="qz-question" class="qz-question"></p>
+    <div id="qz-zone" class="qz-zone"></div>
+    <p id="qz-aide" class="qz-aide"></p>
+    <p id="qz-reaction" class="qz-reaction" hidden></p>
+    <button class="btn-pixel" id="qz-ok" type="button">Valider</button>
+  </div>
+</div>
+<div id="dechiffre" class="fenetre" hidden role="dialog" aria-modal="true" aria-labelledby="dch-titre">
+  <div class="cadre dch-cadre">
+    <h2 id="dch-titre">LA FICHE DE TRADUCTION</h2>
+    <div id="dch-message" class="dch-message"></div>
+    <p id="dch-aide" class="qz-aide"></p>
+    <div id="dch-fiche" class="dch-fiche"></div>
+    <p id="dch-phrase" class="dch-phrase" hidden></p>
+    <button class="btn-pixel" id="dch-ok" type="button" hidden>Continuer</button>
+  </div>
+</div>
+<div id="fin-ecran" hidden>
+  <p id="fin-l1" class="fin-ligne fin-l1"></p>
+  <p id="fin-l2" class="fin-ligne fin-l2"></p>
+  <p id="fin-l3" class="fin-ligne fin-l3"></p>
+  <p id="fin-l4" class="fin-ligne fin-l4"></p>
+</div>
 <div id="suite" class="fenetre" hidden role="dialog" aria-modal="true" aria-labelledby="suite-titre">
   <div class="cadre">
     <p id="suite-haut" class="vic-indice">À suivre…</p>
@@ -476,6 +573,8 @@
 <script src="js/carte-atelier.js"></script>
 <script src="js/jeux-atelier.js"></script>
 <script src="js/epreuve-chasse.js"></script>
+<script src="js/carte-final.js"></script>
+<script src="js/finale.js"></script>
 <script src="js/indices.js"></script>
 <script src="js/titre.js"></script>
 <script src="js/main.js"></script>

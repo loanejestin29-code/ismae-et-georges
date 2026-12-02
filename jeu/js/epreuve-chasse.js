@@ -173,6 +173,7 @@ const Chasse = (() => {
   // les répliques des personnages de l'atelier
   function parler(qui, J) {
     const L = K().parler[qui];
+    if (qui === 'geppetto' && Q.chasse === 'gagne') return CONFIG.finale.geppettoApres;
     if (qui === 'jiminy' && Q.chasse === 'gagne') { phrase(J, false, () => J.dire(K().relire, () => { J.cinematique = false; })); return null; }
     if (!L) return null;
     return Q.chasse === 'gagne' ? L.apres : Q.chasse === 'quete' ? L.pendant : L.avant;
@@ -452,7 +453,12 @@ const Chasse = (() => {
         { dire: R.fin },
       ], () => {
         Musique.victoire();
-        Indices.gagner(5, () => { Q.chasse = 'gagne'; J.cinematique = false; majHud(); Indices.suite(K().suite); });
+        Indices.gagner(5, () => {
+          Q.chasse = 'gagne'; majHud();
+          // Geppetto : quelqu'un attend Ismae dehors… le cadeau (finale.js)
+          const gep = J.carte.geppetto; gep.dir = 'right';
+          J.jouerScript([{ attendre: 0.4 }, { dire: CONFIG.finale.geppetto }], () => Indices.suite(CONFIG.finale.suite, () => { J.cinematique = false; J.reperes = [{ visible: true, x: 360, y: 452 }]; }));
+        });
       }));
     });
   }

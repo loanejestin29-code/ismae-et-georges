@@ -28,7 +28,7 @@
   // le début de chaque épreuve, pour la rejouer depuis le carnet (l'épreuve 1 commence en entrant au Carrefour)
   const DEBUTS = [{ carte: 'superette', arrivee: 'entree', quete: { intro: 'fini', tom: true, cle: true, porteOuverte: true } }, ...ETAPES.slice(1)];
   // raccourcis d'essai : #sherwood, #arendelle, #bus, #montaigu, #caramel (après l'épreuve 5), #atelier (dans l'atelier de Geppetto ; #grenier marche encore)
-  const RACCOURCIS = { sherwood: 1, arendelle: 2, bus: 3, montaigu: 4, caramel: 5, atelier: 5, grenier: 5 };
+  const RACCOURCIS = { sherwood: 1, arendelle: 2, bus: 3, montaigu: 4, caramel: 5, atelier: 5, grenier: 5, finale: 6 };
   function etapeDe() {
     const k = Object.keys(RACCOURCIS).find((n) => location.hash.includes(n));
     if (k) { Indices.simuler(RACCOURCIS[k]); return RACCOURCIS[k]; }
@@ -51,12 +51,15 @@
       Bus.init(Jeu);
       EpreuveCaramel.init(Jeu);
       Chasse.init(Jeu);
+      Finale.init(Jeu);
       Indices.init();
       etape = etapeDe();
       rejoue = Indices.aRejouer();
       // l'épreuve 6 rejouée depuis le carnet repart de zéro ; une chasse commencée reprend dans l'atelier
       if (rejoue === 5) Chasse.effacer();
       else if (etape === 5 && (Chasse.enCours() || /atelier|grenier/.test(location.hash))) ETAPES[5] = { carte: 'atelier', arrivee: 'entree', quete: Object.assign({}, ETAPES[5].quete, { chasse: Chasse.enCours() ? 'quete' : 'aVenir' }) };
+      // #finale : directement dehors, devant Loane (la fin du jeu)
+      if (etape === 6 && location.hash.includes('finale')) ETAPES[6] = { carte: 'final', arrivee: 'entree', quete: ETAPES[6].quete };
       Jeu.init('rue', 'depart');
     } catch (err) {
       $('titre-erreur').hidden = false;

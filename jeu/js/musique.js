@@ -638,6 +638,20 @@ const Musique = (() => {
     souffleSfx(t, 'lowpass', 700, 0.7, 0.25, 0.25); note('square', 110, t, 0.2, 0.05); souffleSfx(t + 0.05, 'highpass', 3000, 0.8, 0.06, 0.2);
   }
 
+  // le feu d'artifice : le sifflement de la fusée qui monte, puis l'explosion (un souffle grave et un crépitement)
+  function fusee() {
+    if (!ctx || coupe) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(2400, t + 0.7);
+    o.connect(g); g.connect(sfx); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.012, t + 0.1); g.gain.linearRampToValueAtTime(0.0001, t + 0.75);
+    o.start(t); o.stop(t + 0.8);
+  }
+  function boum(force = 1) {
+    if (!ctx || coupe) return;
+    const t = ctx.currentTime;
+    souffleSfx(t, 'lowpass', 260, 0.8, 0.32 * force, 0.7); souffleSfx(t, 'lowpass', 900, 0.6, 0.12 * force, 0.25);
+    for (let k = 0; k < 6; k++) souffleSfx(t + 0.18 + k * 0.07 + Math.random() * 0.05, 'highpass', 5000, 0.8, 0.035 * force, 0.05);
+  }
   // coup de sifflet du départ
   function partez() {
     if (!ctx || coupe) return;
@@ -706,6 +720,6 @@ const Musique = (() => {
       if (!ctx || !timer) { morceau = nom; NOIRE = 60 / MORCEAUX[nom].bpm; return; }
       if (nom !== morceau || suivant) suivant = nom === morceau ? null : nom;
     },
-    miaou, bip, porte, couteau, aie, bisou, victoire, partez, fanfare, arc, impact, foule, oh, cage, colere, pleurs, trouve, victoireCourte, magie, klaxon, vroum, choc, couic, sucre, bulle, alarme, gresille, ronfle,
+    miaou, bip, porte, couteau, aie, bisou, victoire, partez, fanfare, arc, impact, foule, oh, cage, colere, pleurs, trouve, victoireCourte, magie, fusee, boum, klaxon, vroum, choc, couic, sucre, bulle, alarme, gresille, ronfle,
   };
 })();
