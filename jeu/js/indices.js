@@ -42,13 +42,8 @@ const Indices = (() => {
   function dessinerObjet(cv, ind, cls) {
     cv.className = cls; cv.hidden = !ind.objet;
     if (!ind.objet || typeof Grenier === 'undefined') return;
-    let im;
-    if (ind.objet === 'phrase') {
-      const ks = ['pansement', 'couronne', 'echarpe', 'ticket', 'chou'], s = ks.map((k) => Grenier.symbole(k));
-      im = PX.canvas(s.reduce((a, c) => a + c.width + 3, 1), Math.max(...s.map((c) => c.height)) + 2);
-      let x = 2; for (const c of s) { im.getContext('2d').drawImage(c, x, 1); x += c.width + 3; }
-      cv.classList.add('large');
-    } else im = Grenier.objet(ind.objet);
+    const im = typeof Souvenirs !== 'undefined' ? Souvenirs.carte(ind.objet) : Grenier.objet(ind.objet);
+    if (ind.objet === 'phrase') cv.classList.add('large');
     cv.width = im.width; cv.height = im.height;
     const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0);
   }

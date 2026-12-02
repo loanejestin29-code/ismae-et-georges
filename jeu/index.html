@@ -255,13 +255,12 @@
   .fiche-nom { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #8a3a4a; }
   .fiche { display: flow-root; }
   /* le souvenir lui-même, en grand, à gauche de la fiche (et en petit dans le carnet) */
-  .fiche-objet, .carnet-objet { float: left; image-rendering: pixelated; image-rendering: crisp-edges; background: radial-gradient(circle, #fff8e4 30%, #ead6aa 75%);
-    box-shadow: 0 0 0 2px #9a6a20; }
-  .fiche-objet { height: 66px; width: auto; margin: 2px 12px 4px 0; padding: 6px; }
-  .fiche-objet.large { float: none; display: block; height: 48px; margin: 4px auto 10px; background: #2a1f48; }
+  .fiche-objet, .carnet-objet { float: left; image-rendering: pixelated; image-rendering: crisp-edges; box-shadow: 2px 3px 0 0 rgba(20, 10, 30, 0.35); }
+  .fiche-objet { height: 108px; width: auto; margin: 0 14px 4px 0; }
+  .fiche-objet.large { float: none; display: block; height: 76px; margin: 2px auto 10px; }
   .fiche-objet-nom { margin: 0 0 3px; font-size: 18px; font-weight: 700; color: #2a1a2e; }
-  .carnet-objet { height: 36px; width: auto; margin: 0 9px 2px 0; padding: 3px; }
-  .carnet-objet.large { background: #2a1f48; }
+  .carnet-objet { height: 54px; width: auto; margin: 0 9px 2px 0; }
+  .carnet-objet.large { height: 40px; }
   .fiche-texte { margin: 0; font-size: 17px; line-height: 1.35; text-wrap: pretty; }
   .btn-pixel { font-family: var(--titre); font-size: 12px; line-height: 1.2; padding: 12px 18px 10px; color: var(--nuit); background: var(--or); border: 0; cursor: pointer;
     box-shadow: 0 -3px 0 0 #fff1c0 inset, 0 -3px 0 0 #0b0816, 0 3px 0 0 #0b0816, -3px 0 0 0 #0b0816, 3px 0 0 0 #0b0816, 0 6px 0 0 var(--or-2); }
@@ -318,6 +317,7 @@
     .cadre h2 { margin-bottom: 6px; }
     .vic-indice { margin-bottom: 8px; }
     .fiche { margin-bottom: 10px; }
+    .fiche-objet { height: 84px; } .fiche-objet.large { height: 58px; }
     .carnet-liste { gap: 6px; margin-bottom: 10px; }
     .carnet-liste li { padding: 5px 8px 6px; }
     .carnet-texte { font-size: 13px; }
@@ -471,6 +471,7 @@
 <script src="js/service.js"></script>
 <script src="js/epreuve-caramel.js"></script>
 <script src="js/decor-grenier.js"></script>
+<script src="js/souvenirs.js"></script>
 <script src="js/decor-atelier.js"></script>
 <script src="js/carte-atelier.js"></script>
 <script src="js/jeux-atelier.js"></script>

@@ -323,8 +323,8 @@ const Chasse = (() => {
     }
   }
   function dessinObjet(g, V, t) {
-    const k = A.k, img = Grenier.objet(k), dos = Grenier.verso(k), w = V.w, h = V.h;
-    const S = Math.max(3, Math.floor(Math.min(w * 0.3 / img.width, h * 0.42 / img.height)));
+    const k = A.k, img = Souvenirs.illustration(k), dos = Souvenirs.verso(k), w = V.w, h = V.h;
+    const S = Math.max(2, Math.floor(Math.min(w * 0.34 / img.width, h * 0.5 / img.height)));
     const cx = Math.round(w / 2), cy = Math.round(h * 0.47);
     let x = cx, y = cy, s = S, angle = 0;
     if (A.phase === 'arrive') { const p = ease(A.t / 0.55); x = A.de.x + (cx - A.de.x) * p; y = A.de.y + (cy - A.de.y) * p; s = 1 + (S - 1) * p; }
@@ -336,7 +336,7 @@ const Chasse = (() => {
     const sx = Math.cos(angle);
     if (A.phase !== 'range') { rayons(g, cx, cy, Math.max(img.width, img.height) * S, t); lueur(g, cx, cy, Math.round(Math.max(img.width, img.height) * S * 0.75), 0.35 + (A.eclat || 0) * 0.6); }
     carte(g, img, dos, x, y, s, sx);
-    if (sx < 0) dessinSymbole(g, k, x, y, Math.max(1, Math.round(s * 0.8)), sx, A.phase === 'symbole' ? 0.45 + Math.sin(A.t * 4) * 0.2 : 0.3);
+    if (sx < 0) dessinSymbole(g, k, x, y, Math.max(1, Math.round(s * 2)), sx, A.phase === 'symbole' ? 0.45 + Math.sin(A.t * 4) * 0.2 : 0.3);
   }
   function dessinGeorges(g, V, t) {
     const sp = Entites.SPR.georges, w = V.w, h = V.h, cx = Math.round(w / 2), base = Math.round(h * 0.68);
@@ -489,7 +489,8 @@ const Chasse = (() => {
       li.className = ok ? 'obtenu' : 'cache';
       const nom = document.createElement('span'); nom.className = 'col-nom'; nom.textContent = ok ? o.nom : '???';
       const fig = document.createElement('span'); fig.className = 'col-figure';
-      fig.append(toile(ok ? icone(k) : PX.silhouette(icone(k), '#4a3f6e'), 'col-objet'));
+      const grand = k === 'georges' ? icone(k) : Souvenirs.illustration(k);
+      fig.append(toile(ok ? grand : PX.silhouette(grand, '#4a3f6e'), 'col-objet'));
       if (k !== 'georges') fig.append(ok ? toile(Grenier.symbole(k), 'col-symbole') : Object.assign(document.createElement('b'), { className: 'col-inconnu', textContent: '?' }));
       li.append(fig, nom);
       liste.append(li);
