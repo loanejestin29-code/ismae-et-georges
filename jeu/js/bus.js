@@ -53,6 +53,17 @@ const Bus = (() => {
   const DIFF = { vitesse: [125, 240], reaction: [1.0, 0.66], decale: 0.3, deux: [0.3, 0.62], bouge: 0.55, resteMax: 2 };
   const LANE = 26, NL = 3;
   let E = null;
+  // Les repères qui marquent la progression (en fraction du trajet) : la galerie anti-avalanche des montagnes, le
+  // pont sur la rivière gelée au cœur de la forêt, le passage à niveau de la campagne, la place du village et son
+  // grand sapin, puis la tour des remparts de Montaigu.
+  const REP = { galerie: [0.085, 0.125], riviere: 0.27, rails: 0.465, place: 0.765, tour: 0.955 };
+  const RIV = { y: REP.riviere * 18000, h: 46 }, RAIL = { y: REP.rails * 18000, h: 14 };
+  // La lumière du jour avance avec le trajet : début d'après-midi en montagne, lumière froide sous les sapins,
+  // heure dorée sur la campagne, crépuscule bleu dans les petites villes, nuit à Montaigu (fenêtres et
+  // réverbères allumés). C'est une teinte multipliée sur toute l'image.
+  const CIEL = [[0, '#ffffff'], [0.17, '#f2f5ff'], [0.36, '#e6ebfa'], [0.47, '#ffead2'], [0.6, '#f8d2c0'], [0.7, '#b8bce6'], [0.86, '#848cca'], [1, '#6e74b8']];
+  function teinte(f) { for (let k = 1; k < CIEL.length; k++) if (f <= CIEL[k][0]) { const [a, ca] = CIEL[k - 1], [b, cb] = CIEL[k]; return PX.mix(ca, cb, (f - a) / (b - a)); } return CIEL[CIEL.length - 1][1]; }
+  const nuit = (f) => Math.max(0, Math.min(1, (f - 0.62) / 0.22));
 
   // ------------------------------------------------------------ les sprites (vue du dessus, l'avant vers le haut)
   const SP = {};
@@ -160,6 +171,7 @@ const Bus = (() => {
       P.rect(1, 21, 28, 9, '#f0e8d8'); P.rect(5, 23, 5, 5, '#ffcf72'); P.rect(20, 23, 5, 5, '#ffcf72'); P.rect(13, 23, 4, 7, '#3a4a8a');
       for (let x = 2; x < 29; x += 3) P.px(x, 21, ['#d8323a', '#f2c230', '#3a6ad8', '#4fc860'][x % 4]);
     }));
+    SP.maison.forEach((m) => { m.lum = [[8, 26], [23, 26]]; });
     SP.eglise = mk(34, 54, (P) => {
       P.rect(4, 22, 26, 30, '#e8e0cc'); P.rect(4, 22, 26, 4, '#7a6a78'); P.rect(12, 2, 10, 22, '#d8d0bc'); P.trap(12, 10, 10, 14, -2, 8, '#5a5068');
       P.rect(15, 8, 4, 6, '#ffcf72'); P.vline(17, -2, 4, '#e8b54a'); P.rect(14, 40, 6, 12, '#5a3a24'); P.rect(7, 30, 4, 8, '#ffcf72'); P.rect(23, 30, 4, 8, '#ffcf72');
@@ -170,6 +182,24 @@ const Bus = (() => {
       for (let k = 0; k < 4; k++) { const t = a + (k * Math.PI) / 2; Objets.line(P, 17, 13, 17 + Math.cos(t) * 15, 13 + Math.sin(t) * 12, '#6a4428', 2); Objets.line(P, 17 + Math.cos(t) * 5, 13 + Math.sin(t) * 4, 17 + Math.cos(t) * 15, 13 + Math.sin(t) * 12, '#f4efe6', 1); }
       P.ellipse(17, 13, 2, 2, '#3a2618');
     }));
+    SP.eglise.lum = [[18, 12], [10, 35], [26, 35]]; SP.chalet.lum = [[9, 26], [23, 26]]; SP.ferme.lum = [[10, 27], [26, 27]];
+    SP.cimes = []; for (const rr of [4, 5, 6, 7, 8, 9]) for (let t = 0; t < 3; t++) SP.cimes.push(cime(rr, t, rr * 7 + t * 3));
+    // le grand sapin de la place du village (guirlandes) et la tour des remparts de Montaigu
+    SP.grandSapin = mk(40, 58, (P) => {
+      P.rect(18, 50, 4, 7, '#4a3020');
+      for (let j = 0; j < 48; j++) { const w = 2 + Math.floor(j * 0.38) + (j % 8 > 5 ? 1 : 0); P.rect(20 - w, j + 2, w * 2, 1, j % 8 > 5 ? '#1e4834' : '#27563e'); if (j % 8 === 0) P.rect(20 - w, j + 2, w, 1, '#eef3fb'); }
+      for (let j = 0; j < 14; j++) { const y = 8 + j * 3, x = 20 + Math.round(Math.sin(j * 1.9) * (2 + j * 1.1)); P.px(x, y, ['#ff6a5a', '#ffd24a', '#7ad0ff', '#7aff9a'][j % 4]); }
+      P.rect(18, 0, 5, 3, '#f2c230'); P.px(20, -1, '#fff4b0');
+    });
+    SP.grandSapin.lum = [[21, 2], [16, 20], [26, 30], [14, 42], [28, 44]];
+    SP.tour = mk(44, 60, (P) => {
+      P.ellipse(22, 46, 20, 12, '#8a8274'); P.rect(2, 18, 40, 28, '#a8a090'); P.ellipse(22, 18, 20, 10, '#c8c0ac');
+      for (let y = 22; y < 46; y += 5) for (let x = 3 + (y % 10 ? 0 : 3); x < 41; x += 7) P.rect(x, y, 5, 3, y % 10 ? '#b4ac98' : '#9a9280');
+      P.ellipse(22, 18, 16, 7, '#6a7a4a'); P.ellipse(20, 17, 12, 5, '#7a8c56'); for (let k = 0; k < 12; k++) P.px(9 + k * 2, 14 + (k % 3), '#eef3fb');
+      for (let x = 4; x < 41; x += 6) P.rect(x, 9, 4, 5, '#b4ac98');
+      P.rect(18, 30, 6, 10, '#3a3a48'); P.rect(19, 31, 4, 8, '#ffcf72');
+    });
+    SP.tour.lum = [[22, 36]];
     SP.rocher = mk(20, 14, (P) => { P.ellipse(10, 8, 9, 5, '#6a6a7a'); P.ellipse(9, 7, 7, 4, '#8a8a9a'); P.ellipse(8, 5, 6, 2, '#eef3fb'); P.px(14, 9, '#5a5a6a'); });
     SP.bonhomme = mk(12, 18, (P) => { P.ellipse(6, 13, 5, 4, '#f4f8ff'); P.ellipse(6, 6, 4, 3, '#f4f8ff'); P.px(5, 5, '#1d1626'); P.px(7, 5, '#1d1626'); P.px(6, 7, '#f08a24'); P.rect(3, 9, 6, 1, '#c8343a'); P.rect(4, 0, 4, 3, '#2a2632'); P.hline(3, 3, 6, '#2a2632'); });
     SP.botte = mk(18, 12, (P) => { P.ellipse(9, 6, 8, 5, '#d8b860'); P.ellipse(9, 6, 5, 3, '#c8a048'); P.ellipse(9, 6, 2, 1, '#b08838'); P.hline(3, 2, 12, '#eef3fb'); });
@@ -280,6 +310,40 @@ const Bus = (() => {
     });
   }
 
+  // une cime de sapin vue d'en haut : un disque étoilé, sombre en bas à droite, éclairé en haut à gauche, de la
+  // neige posée du côté de la lumière. Trois tons, six tailles (la forêt n'est plus un papier peint).
+  function cime(rr, ton, seed) {
+    const r = PX.rng(seed), n = rr * 2 + 3, c = PX.canvas(n, n), P = PX.painter(c), m = rr + 1;
+    const T = [['#10281a', '#1a3d2a', '#245236', '#2f6444', '#3c7652'], ['#12301e', '#1d4630', '#285c3c', '#357050', '#46845e'], ['#0e2418', '#183a28', '#21492f', '#2c5a3e', '#3a6c4c']][ton];
+    const bords = Array.from({ length: 12 }, () => 0.86 + r() * 0.14);
+    for (let y = -rr - 1; y <= rr + 1; y++) for (let x = -rr - 1; x <= rr + 1; x++) {
+      const a = (Math.atan2(y, x) + Math.PI) / (Math.PI * 2) * 12, i0 = Math.floor(a) % 12, fr = a - Math.floor(a), bord = rr * (bords[i0] * (1 - fr) + bords[(i0 + 1) % 12] * fr), d = Math.hypot(x, y);
+      if (d > bord) continue;
+      const l = (-x * 0.7 - y) / rr; // éclairé en haut à gauche, sombre en bas à droite
+      P.px(m + x, m + y, T[Math.max(0, Math.min(4, Math.round(2 + l * 1.5 - (d / bord > 0.85 ? 0.6 : 0))))]);
+    }
+    // la neige posée côté lumière : une petite calotte, pas une poussière de points
+    for (let k = 0; k < rr; k++) { const a = Math.PI * 1.3 + (r() - 0.5) * 1.1, d = rr * (0.35 + r() * 0.4), x = Math.round(m + Math.cos(a) * d), y = Math.round(m + Math.sin(a) * d); P.px(x, y, '#eef3fb'); if (r() < 0.6) P.px(x + 1, y, '#dfe8f4'); }
+    P.px(m - 1, m - 1, '#f4f8ff');
+    return c;
+  }
+  // l'ombre portée d'une image (la lumière vient d'en haut à gauche : l'ombre part en bas à droite)
+  const OMBRES = new Map();
+  function ombreDe(img) {
+    if (OMBRES.has(img)) return OMBRES.get(img);
+    const c = PX.canvas(img.width, img.height), g = c.getContext('2d');
+    g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(40,52,96,0.32)'; g.fillRect(0, 0, c.width, c.height);
+    OMBRES.set(img, c); return c;
+  }
+  // un halo de lumière (fenêtres, réverbères, phares), ajouté à l'image la nuit
+  const HALOS = {};
+  function halo(rr, col) {
+    const k = rr + col; if (HALOS[k]) return HALOS[k];
+    const c = PX.canvas(rr * 2, rr * 2), g = c.getContext('2d'), gr = g.createRadialGradient(rr, rr, 0, rr, rr, rr);
+    gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, rr * 2, rr * 2);
+    return (HALOS[k] = c);
+  }
+
   const TR = 128, OBJETS = new Map(), TRANCHES = new Map();
   let largeurTr = 0;
   function objetsTranche(k, G) {
@@ -294,48 +358,52 @@ const Bus = (() => {
       for (let y = y0 + 6; y < y0 + TR; y += 42) if (['ville', 'arrivee'].includes(ici(y))) out.push({ lampe: true, x: c < 0 ? G.rx - 14 : G.rx + G.rw + 14, y });
       // des parcelles côte à côte, du bord de la route vers l'extérieur ; chacune prend son paysage
       for (let d0 = 16; d0 < large; ) {
-        const lw = 70 + Math.floor(r() * 44), d1 = Math.min(large + 20, d0 + lw), deux = r() < 0.5;
+        const lw = 60 + Math.floor(r() * 110), d1 = Math.min(large + 20, d0 + lw), deux = r() < 0.35;
         for (const [py0, py1] of deux ? [[y0, y0 + TR / 2], [y0 + TR / 2, y0 + TR]] : [[y0, y0 + TR]]) {
           const p = ici((py0 + py1) / 2), xa = Math.min(X(d0), X(d1)), xb = Math.max(X(d0), X(d1));
           if (p === 'campagne') {
             // un champ sous la neige, entouré de haies ; dedans, des vaches, des bottes de foin, parfois une ferme ou un moulin
-            const champ = { champ: true, x: xa + 3, y: py0 + 3, w: xb - xa - 6, h: py1 - py0 - 6, col: pick(['#eef2f8', '#e6ebf3', '#f0eee8', '#e9eef6']), sillons: r() < 0.55 };
-            out.push(champ);
-            const q = r(), cx = (xa + xb) / 2, cy = py0 + 10 + r() * (py1 - py0 - 30);
-            if (q < 0.14 && d0 > 20) pose(SP.ferme, cx, cy);
-            else if (q < 0.22 && d0 > 20) dyn.push({ img: SP.moulin[0], anime: true, x: Math.round(cx), y: Math.round(cy) });
-            else if (q < 0.5) for (let n = 1 + Math.floor(r() * 3); n > 0; n--) pose(pick(SP.vaches), xa + 12 + r() * (xb - xa - 24), py0 + 10 + r() * (py1 - py0 - 26));
-            else if (q < 0.75) for (let n = 2 + Math.floor(r() * 3); n > 0; n--) pose(SP.botte, xa + 10 + r() * (xb - xa - 20), py0 + 8 + r() * (py1 - py0 - 20));
+            if (Math.abs((py0 + py1) / 2 - RAIL.y) < TR * 0.3) { out.push({ champ: true, x: xa + 2, y: py0 + 2, w: xb - xa - 4, h: py1 - py0 - 4, col: '#eef2f8', sillons: 0 }); }
+            else {
+              const champ = { champ: true, x: xa + 2, y: py0 + 2, w: xb - xa - 4, h: py1 - py0 - 4, col: pick(['#f2f5fa', '#ece8de', '#e6ece0', '#eef0f4']), sillons: r() < 0.6 ? (r() < 0.5 ? 1 : 2) : 0 };
+              out.push(champ);
+              const q = r(), cx = (xa + xb) / 2, cy = py0 + 14 + r() * (py1 - py0 - 36);
+              if (q < 0.12 && d0 > 20) pose(SP.ferme, cx, cy);
+              else if (q < 0.2 && d0 > 20) dyn.push({ img: SP.moulin[0], anime: true, x: Math.round(cx), y: Math.round(cy) });
+              else if (q < 0.32) for (let n = 2 + Math.floor(r() * 2); n > 0; n--) pose(pick(SP.vaches), cx - 14 + r() * 28, cy + r() * 12);
+              else if (q < 0.42) for (let n = 2; n > 0; n--) pose(SP.botte, cx - 10 + r() * 20, cy + r() * 10);
+            }
           } else if (p === 'ville' || p === 'arrivee') {
             // deux rangées de maisons bien alignées le long de la route, des sapins décorés et des jardins entre elles
-            for (let y = py0 + 4; y < py1 - 8; y += 38) for (const d of [30, 92]) {
+            for (let y = Math.ceil((py0 - 4) / 40) * 40 + 4; y < py1 - 8; y += 40) for (const d of [30, 92]) {
               if (d < d0 || d >= d1 || r() < 0.12) continue;
+              if ((c < 0 && Math.abs(y - REP.place * LONGUEUR) < 50 && d < 120) || (c > 0 && Math.abs(y - REP.tour * LONGUEUR) < 56 && d < 110)) continue;
               pose(r() < 0.84 ? pick(SP.maison) : r() < 0.86 ? SP.sapinNoel : SP.eglise, X(d), y + r() * 3);
             }
-            if (d0 > 120) for (let n = 0; n < 3; n++) pose(pick(SP.sapins), xa + r() * (xb - xa), py0 + r() * (py1 - py0));
+            if (d0 > 120) for (let n = 0; n < 2; n++) pose(pick(SP.sapins), xa + r() * (xb - xa), py0 + r() * (py1 - py0));
           } else if (p === 'foret') {
-            // une forêt dense, vue d'en haut : des rangées de sapins en quinconce, alignées sur toute la forêt (pas de
-            // couture entre deux parcelles) ; parfois une clairière, un cerf ; en lisière, côté route, la forêt s'effiloche :
-            // des trous, de jeunes sapins et des arbres nus devant
-            const clair = r() < 0.3 ? { x: xa + 18 + r() * Math.max(0, xb - xa - 36), y: py0 + 18 + r() * (py1 - py0 - 36), r: 12 + r() * 9 } : null;
-            const dist = (x) => (x - bord) * c; // distance à la route
-            // entre deux paysages, les bords des bouts de forêt s'effilochent aussi (sinon : des rectangles de sapins)
+            // la forêt vue d'en haut : des cimes de tailles différentes, serrées en masses (de l'ombre entre elles),
+            // tassées au cœur, plus clairsemées vers la route (la lisière : de jeunes sapins et des arbres nus). Une
+            // clairière de temps en temps (un cerf), jamais rien sur la rivière gelée.
+            const dist = (x) => (x - bord) * c;
+            const clair = r() < 0.35 ? { x: xa + 20 + r() * Math.max(0, xb - xa - 40), y: py0 + 20 + r() * (py1 - py0 - 40), r: 14 + r() * 10 } : null;
             const mel = melange((py0 + py1) / 2 / LONGUEUR), doux = mel.a.id !== mel.b.id;
             const auBord = (x, y) => Math.min(x - xa, xb - x, y - py0, py1 - y);
-            for (let y = Math.ceil(py0 / 10) * 10; y < py1; y += 10) {
-              const dec = (y / 10) % 2 ? 7 : 0;
-              for (let x = Math.ceil((xa - dec) / 14) * 14 + dec; x < xb; x += 14) {
-                const px = x + Math.floor(r() * 5) - 2, py = y + Math.floor(r() * 3) - 1;
-                if (clair && Math.hypot((px - clair.x) / 1.4, py - clair.y) < clair.r) continue;
-                if (dist(px) < 34 && r() < (34 - dist(px)) / 24) continue;
-                if (doux && auBord(px, py) < 20 && r() < (20 - auBord(px, py)) / 16) continue;
-                pose(pick(SP.sapinsForet), px, py);
+            for (let y = py0 + r() * 4; y < py1; y += 6 + r() * 4) {
+              for (let x = xa + r() * 6; x < xb; x += 6 + r() * 5) {
+                const px = x + (r() - 0.5) * 4, py = y + (r() - 0.5) * 4, dd = dist(px);
+                if (Math.abs(py - RIV.y - RIV.h / 2) < RIV.h / 2 + 8) continue;
+                if (clair && Math.hypot((px - clair.x) / 1.3, py - clair.y) < clair.r) continue;
+                if (dd < 30 && r() < (30 - dd) / 18) continue;
+                if (doux && auBord(px, py) < 18 && r() < (18 - auBord(px, py)) / 14) continue;
+                const coeur = Math.min(1, dd / 90), rr = 4 + Math.floor(r() * 3 + coeur * 3);
+                out.push({ cime: SP.cimes[(rr - 4) * 3 + Math.floor(r() * 3)], x: Math.round(px), y: Math.round(py), rr });
               }
             }
-            if (clair && r() < 0.5) pose(SP.cerf, clair.x, clair.y + 5);
-            if (d0 < 20) for (let y = py0 + r() * 12; y < py1; y += 10 + r() * 16) {
-              const d = 10 + r() * 18;
-              pose(r() < 0.45 ? pick(SP.arbresNus) : SP.sapins[r() < 0.5 ? 0 : 4], X(d), y);
+            if (clair && r() < 0.6 && Math.abs(clair.y - RIV.y - RIV.h / 2) > RIV.h + 20) pose(SP.cerf, clair.x, clair.y + 5);
+            if (d0 < 20) for (let y = py0 + r() * 16; y < py1; y += 16 + r() * 20) {
+              if (Math.abs(y - RIV.y - RIV.h / 2) < RIV.h / 2 + 8) continue;
+              pose(r() < 0.5 ? pick(SP.arbresNus) : SP.sapins[r() < 0.5 ? 0 : 4], X(10 + r() * 14), y);
             }
           } else {
             // la montagne : de grandes étendues de neige, des bosquets de sapins serrés, des rochers, parfois un chalet,
@@ -371,6 +439,9 @@ const Bus = (() => {
         d0 = d1;
       }
     }
+    // les repères posés au bord de la route : le grand sapin de la place (à gauche), la tour des remparts (à droite)
+    const rep = (fy, img, cote, dx) => { const y = fy * LONGUEUR; if (y >= y0 && y < y0 + TR) out.push({ img, x: Math.round(cote < 0 ? G.rx - dx : G.rx + G.rw + dx), y: Math.round(y), repere: true }); };
+    rep(REP.place, SP.grandSapin, -1, 48); rep(REP.tour, SP.tour, 1, 44);
     out.dyn = dyn;
     OBJETS.set(k, out);
     return out;
@@ -379,26 +450,48 @@ const Bus = (() => {
     const bas = haut - o.y, top = bas - o.h, x = Math.round(o.x);
     if (bas < -10 || top > TR + 10) return;
     g.fillStyle = o.col; g.fillRect(x, top, o.w, o.h);
-    if (o.sillons) { g.fillStyle = 'rgba(130,110,90,0.22)'; for (let y = top + 3; y < bas - 2; y += 4) g.fillRect(x + 3, y, o.w - 6, 1); }
-    // les haies du bocage, avec des trous et, de loin en loin, un vieil arbre
+    // les sillons sous la neige (dans un sens ou dans l'autre), et un peu de terre qui affleure
+    if (o.sillons === 1) { g.fillStyle = 'rgba(140,116,90,0.16)'; for (let y = top + 3; y < bas - 2; y += 4) g.fillRect(x + 3, y, o.w - 6, 1); }
+    if (o.sillons === 2) { g.fillStyle = 'rgba(140,116,90,0.14)'; for (let xx = x + 3; xx < x + o.w - 3; xx += 4) g.fillRect(xx, top + 3, 1, o.h - 6); }
+    if (!o.sillons && o.col !== '#eef2f8') { g.fillStyle = 'rgba(255,255,255,0.5)'; for (let k = 0; k < 4; k++) g.fillRect(x + 8 + ((k * 37 + o.x) % Math.max(1, o.w - 20)), top + 6 + ((k * 23 + o.y) % Math.max(1, o.h - 14)), 10, 2); }
+    // la haie : une ligne sombre continue, épaissie de touffes irrégulières, la neige posée dessus ; un vieil arbre de loin en loin
     const r = PX.rng(o.x * 31 + o.y);
-    for (let k = 0, xx = x; xx < x + o.w; xx += 7, k++) {
-      if (r() > 0.22) g.drawImage(SP.haies[k % 3], xx - 3, top - 4);
-      if (r() > 0.22) g.drawImage(SP.haies[(k + 1) % 3], xx - 3, bas - 4);
+    const haieH = (y) => { g.fillStyle = '#26402a'; g.fillRect(x, y - 1, o.w, 2); for (let xx = x; xx < x + o.w; xx += 3 + r() * 6) { const t = 1 + r() * 2; g.fillStyle = '#2c4a30'; g.fillRect(Math.round(xx), Math.round(y - 1 - t), 3, Math.round(t * 2) + 1); g.fillStyle = '#eef3fb'; g.fillRect(Math.round(xx), Math.round(y - 1 - t), 2, 1); } };
+    const haieV = (xx) => { g.fillStyle = '#26402a'; g.fillRect(xx - 1, top, 2, o.h); for (let yy = top; yy < bas; yy += 3 + r() * 6) { const t = 1 + r() * 2; g.fillStyle = '#2c4a30'; g.fillRect(Math.round(xx - 1 - t), Math.round(yy), Math.round(t * 2) + 1, 3); g.fillStyle = '#eef3fb'; g.fillRect(Math.round(xx - 1 - t), Math.round(yy), 1, 2); } };
+    haieH(top); haieV(x); haieV(x + o.w - 1);
+    for (let xx = x + 14 + r() * 30; xx < x + o.w - 10; xx += 50 + r() * 50) { const a = SP.arbresNus[Math.floor(r() * 3)]; g.drawImage(a, Math.round(xx - a.width / 2), top - a.height + 2); }
+  }
+  // la rivière gelée qui passe sous le pont (en travers du paysage, jamais sur la route)
+  function dessinRiviere(g, haut, G) {
+    const bas = haut - RIV.y, top = bas - RIV.h;
+    if (bas < 0 || top > TR) return;
+    const cut = [G.rx - 10, G.rx + G.rw + 10];
+    for (const [x0, x1] of [[0, cut[0]], [cut[1], G.w]]) {
+      g.fillStyle = '#f4f8ff'; g.fillRect(x0, top - 4, x1 - x0, RIV.h + 8);
+      for (let x = x0; x < x1; x += 2) { const o1 = Math.round(Math.sin(x * 0.09) * 3), o2 = Math.round(Math.sin(x * 0.07 + 2) * 3); g.fillStyle = '#9ec2de'; g.fillRect(x, top + 2 + o1, 2, RIV.h - 4 - o1 + o2); g.fillStyle = '#b8d6ec'; g.fillRect(x, top + 5 + o1, 2, RIV.h - 12); }
+      g.fillStyle = '#e4f2fc'; for (let x = x0 + 6; x < x1; x += 23) g.fillRect(x, top + 10 + (x % 3) * 7, 12, 1);
+      g.fillStyle = '#86aecc'; for (let x = x0 + 12; x < x1 - 10; x += 41) { g.fillRect(x, top + 16, 6, 1); g.fillRect(x + 6, top + 17, 5, 1); g.fillRect(x + 11, top + 18, 3, 1); }
     }
-    for (let k = 0, yy = top + 3; yy < bas - 3; yy += 7, k++) {
-      if (r() > 0.22) g.drawImage(SP.haies[(k + 2) % 3], x - 3, yy - 3);
-      if (r() > 0.22) g.drawImage(SP.haies[k % 3], x + o.w - 4, yy - 3);
-    }
-    for (let xx = x + 10 + r() * 20; xx < x + o.w - 8; xx += 34 + r() * 26) { const a = SP.arbresNus[Math.floor(r() * 3)]; g.drawImage(a, Math.round(xx - a.width / 2), top - a.height + 2); }
+  }
+  // la voie ferrée du passage à niveau (en travers des champs, et de la route : elle est dessinée par-dessus le bitume)
+  function dessinRails(g, y, x0, x1) {
+    g.fillStyle = '#8a7a6a'; g.fillRect(x0, y - 7, x1 - x0, 14);
+    g.fillStyle = '#5a4030'; for (let x = x0 + 2; x < x1; x += 6) g.fillRect(x, y - 7, 3, 14);
+    g.fillStyle = '#b8c0cc'; g.fillRect(x0, y - 4, x1 - x0, 2); g.fillRect(x0, y + 2, x1 - x0, 2);
+    g.fillStyle = '#e8eef8'; g.fillRect(x0, y - 4, x1 - x0, 1); g.fillRect(x0, y + 2, x1 - x0, 1);
   }
   function tranche(k, G) {
     if (largeurTr !== G.w) { OBJETS.clear(); TRANCHES.clear(); largeurTr = G.w; }
     if (TRANCHES.has(k)) return TRANCHES.get(k);
     const c = PX.canvas(G.w, TR), g = c.getContext('2d'), haut = (k + 1) * TR;
-    const objs = [k - 1, k].flatMap((n) => objetsTranche(n, G));
+    const objs = [k - 1, k].flatMap((n) => objetsTranche(n, G)), lum = [];
     for (const o of objs) if (o.champ) dessinChamp(g, o, haut);
-    for (const o of objs.filter((q) => !q.champ).sort((a, b) => b.y - a.y)) {
+    dessinRiviere(g, haut, G);
+    { const y = haut - RAIL.y; if (y > -10 && y < TR + 10) { dessinRails(g, y, 0, G.rx - 10); dessinRails(g, y, G.rx + G.rw + 10, G.w); } }
+    // la forêt : d'abord l'ombre sous toutes les cimes (elle soude la masse), puis les cimes
+    for (const o of objs) if (o.cime) { const y = haut - o.y; g.fillStyle = '#0c1e14'; g.beginPath(); g.arc(o.x + 2, y + 2, o.rr + 2, 0, Math.PI * 2); g.fill(); }
+    for (const o of objs.filter((q) => q.cime).sort((a, b) => b.y - a.y)) { const y = haut - o.y; g.drawImage(o.cime, o.x - o.rr - 1, y - o.rr - 1); }
+    for (const o of objs.filter((q) => !q.champ && !q.cime).sort((a, b) => b.y - a.y)) {
       const y = haut - o.y;
       if (o.lampe) {
         g.fillStyle = '#2a2632'; g.fillRect(o.x, y - 14, 2, 14); g.fillStyle = '#ffd27a'; g.fillRect(o.x - 1, y - 17, 4, 3);
@@ -406,9 +499,12 @@ const Bus = (() => {
         continue;
       }
       const w = o.img.width;
-      g.fillStyle = 'rgba(70,90,140,0.18)'; g.fillRect(o.x - (w >> 1) + 2, y - 2, w - 2, 3); // l'ombre
+      g.drawImage(ombreDe(o.img), o.x - (w >> 1) + 3, y - o.img.height + 2); // l'ombre portée
       g.drawImage(o.img, o.x - (w >> 1), y - o.img.height);
+      if (o.img.lum) for (const [lx, ly] of o.img.lum) lum.push([o.x - (w >> 1) + lx, y - o.img.height + ly]);
     }
+    for (const o of objs) if (o.lampe) lum.push([o.x + 1, haut - o.y - 16]);
+    c.lum = lum;
     TRANCHES.set(k, c);
     for (const n of [...TRANCHES.keys()]) if (n < k - 5 || n > k + 6) TRANCHES.delete(n);
     for (const n of [...OBJETS.keys()]) if (n < k - 7 || n > k + 8) OBJETS.delete(n);
@@ -589,10 +685,12 @@ const Bus = (() => {
       const x = melange(Math.max(0, E.d + (busY - y)) / LONGUEUR);
       g.fillStyle = PX.mix(BAS_COTE[x.a.id], BAS_COTE[x.b.id], x.m); g.fillRect(rx - 10, y, 10, 8); g.fillRect(rx + rw, y, 10, 8);
     }
-    g.fillStyle = '#4a4a58'; g.fillRect(rx, 0, rw, h);
-    g.fillStyle = '#545464'; for (let k = 0; k < 40; k++) g.fillRect(rx + ((k * 37) % rw), ((k * 53 + Math.floor(E.d)) % h), 2, 1);
-    g.fillStyle = '#f4f4f8'; g.fillRect(rx + 1, 0, 1, h); g.fillRect(rx + rw - 2, 0, 1, h);
-    for (let k = 1; k < NL; k++) for (let y = -24 + (Math.floor(E.d) % 24); y < h; y += 24) g.fillRect(rx + k * LANE, y, 1, 12);
+    g.fillStyle = '#3e3e4c'; g.fillRect(rx, 0, rw, h);
+    g.fillStyle = '#4a4a5a'; for (let k = 0; k < 70; k++) g.fillRect(rx + ((k * 37) % rw), (((k * 53 + Math.floor(E.d)) % h) + h) % h, 1 + (k % 2), 1);
+    g.fillStyle = '#34343f'; g.fillRect(rx + 3, 0, 3, h); g.fillRect(rx + rw - 6, 0, 3, h); // les traces de pneus, plus sombres
+    for (let k = 0; k < NL; k++) { g.fillRect(rx + k * LANE + 7, 0, 2, h); g.fillRect(rx + k * LANE + LANE - 9, 0, 2, h); }
+    g.fillStyle = '#f4f4f8'; g.fillRect(rx + 1, 0, 2, h); g.fillRect(rx + rw - 3, 0, 2, h);
+    for (let k = 1; k < NL; k++) for (let y = -24 + (Math.floor(E.d) % 24); y < h; y += 24) g.fillRect(rx + k * LANE, y, 2, 12);
     // ce qui borde la route dépend de l'endroit du trajet (et pas de l'endroit où est le bus) : ça arrive et ça s'en va avec le paysage
     const defile = (pas) => -pas + (Math.floor(E.d) % pas);
     const enNeige = (p) => p === 'montagne' || p === 'foret', enVille = (p) => p === 'ville' || p === 'arrivee';
@@ -616,6 +714,26 @@ const Bus = (() => {
     g.fillStyle = '#f4f4f8'; for (let y = defile(420); y < h + 420; y += 420) if (enVille(ici(y))) for (let x = rx + 3; x < rx + rw - 3; x += 7) g.fillRect(x, y, 4, 14); // passages piétons
     // le décor des bas-côtés, tranche par tranche (rien ne déborde sur la route), puis les panneaux, la station…
     for (let k = Math.floor((E.d - (h - busY) - 40) / TR); k <= Math.floor((E.d + busY + 40) / TR); k++) if (k >= 0) g.drawImage(tranche(k, G), 0, Math.round(busY - ((k + 1) * TR - E.d)));
+    // les repères qui traversent la route : le pont sur la rivière gelée, la voie ferrée du passage à niveau
+    { const y0 = sy(RIV.y + RIV.h), y1 = sy(RIV.y); if (y1 > -20 && y0 < h + 20) {
+      g.fillStyle = 'rgba(20,30,60,0.35)'; g.fillRect(rx - 10, y1, rw + 20, 4); // l'ombre du tablier sur la glace
+      for (const x of [rx - 10, rx + rw + 4]) { g.fillStyle = '#5a4a3a'; g.fillRect(x, y0 - 6, 6, y1 - y0 + 12); g.fillStyle = '#8a6a4a'; g.fillRect(x + 1, y0 - 6, 4, y1 - y0 + 12); g.fillStyle = '#eef3fb'; g.fillRect(x + 1, y0 - 6, 2, y1 - y0 + 12);
+        for (let y = y0 - 4; y < y1 + 6; y += 9) { g.fillStyle = '#3a2a1e'; g.fillRect(x - 1, y, 8, 2); } }
+    } }
+    { const y = sy(RAIL.y); if (y > -20 && y < h + 20) {
+      dessinRails(g, y, rx - 10, rx + rw + 10);
+      for (const [x, s2] of [[rx - 18, -1], [rx + rw + 16, 1]]) { // la croix de Saint-André et la barrière levée
+        g.fillStyle = '#2a2632'; g.fillRect(x, y - 26, 2, 18); g.fillStyle = '#d8323a'; g.fillRect(x - 5, y - 30, 12, 2); g.fillRect(x - 5, y - 26, 12, 2); g.fillStyle = '#f4f4f8'; g.fillRect(x - 3, y - 30, 3, 2); g.fillRect(x + 3, y - 26, 3, 2);
+        g.fillStyle = (Math.floor(t * 2) % 2) ? '#ff5040' : '#5a2020'; g.fillRect(x - 2, y - 22, 2, 2); g.fillStyle = (Math.floor(t * 2) % 2) ? '#5a2020' : '#ff5040'; g.fillRect(x + 2, y - 22, 2, 2);
+        for (let k = 0; k < 7; k++) { g.fillStyle = k % 2 ? '#f4f4f8' : '#d8323a'; g.fillRect(x + s2 * 2, y - 12 - k * 3, 2, 3); }
+      }
+    } }
+    // la brume sur les côtés : plus on s'éloigne de la route, plus le paysage s'efface (la route reste au premier plan)
+    for (const [x0, x1] of [[0, rx - 12], [rx + rw + 12, w]]) {
+      const gr = g.createLinearGradient(x0 < rx ? x0 : x1, 0, x0 < rx ? x1 : x0, 0);
+      gr.addColorStop(0, 'rgba(226,234,248,0.42)'); gr.addColorStop(0.55, 'rgba(226,234,248,0.12)'); gr.addColorStop(1, 'rgba(226,234,248,0)');
+      g.fillStyle = gr; g.fillRect(x0, 0, x1 - x0, h);
+    }
     // les éléments à part (du plus loin au plus proche)
     const decor = E.decor.slice().sort((a, b) => b.y - a.y);
     for (const o of decor) {
@@ -657,6 +775,54 @@ const Bus = (() => {
     // guirlandes lumineuses au-dessus des rues des petites villes
     for (let y = -40 + (Math.floor(E.d) % 120); y < h; y += 120) if (enVille(ici(y))) {
       for (let x = rx - 12; x < rx + rw + 12; x += 2) { const yy = y + Math.round(Math.sin((x - rx + 12) / (rw + 24) * Math.PI) * 6); g.fillStyle = '#2a2632'; g.fillRect(x, yy, 2, 1); if ((x >> 1) % 3 === 0) { g.fillStyle = ['#ff6a5a', '#ffd24a', '#7ad0ff', '#7aff9a'][(x >> 1) % 4]; g.fillRect(x, yy + 1, 2, 2); } }
+    }
+    // la galerie anti-avalanche des montagnes : piliers à gauche, son toit fait de l'ombre sur la route
+    { const ya = sy(REP.galerie[1] * LONGUEUR), yb = sy(REP.galerie[0] * LONGUEUR); if (yb > -20 && ya < h + 20) {
+      const top = Math.max(-10, ya), bot = Math.min(h + 10, yb);
+      g.fillStyle = 'rgba(20,24,50,0.34)'; g.fillRect(rx - 14, top, rw + 20, bot - top);
+      // le toit de la galerie (une dalle de béton enneigée, 56 pixels de large), adossé à la paroi rocheuse
+      const tx = rx - 70;
+      g.fillStyle = '#5a5e6c'; g.fillRect(tx - 10, top, 10, bot - top); g.fillStyle = '#7a7e8c'; for (let y = top + ((Math.floor(E.d) % 12)); y < bot; y += 12) g.fillRect(tx - 10, y, 7, 5); // la paroi
+      g.fillStyle = '#f4f8ff'; g.fillRect(tx, top, 56, bot - top); g.fillStyle = '#dde6f2'; g.fillRect(tx + 40, top, 16, bot - top);
+      g.fillStyle = 'rgba(150,170,210,0.25)'; for (let y = top - 30 + (Math.floor(E.d) % 30); y < bot; y += 30) { g.beginPath(); g.ellipse(tx + 24, y, 18, 5, 0, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = '#b8c2d4'; g.fillRect(tx + 54, top, 2, bot - top); g.fillStyle = '#ffffff'; g.fillRect(tx + 52, top, 2, bot - top); // la corniche de neige
+      if (ya > 0) { g.fillStyle = '#8a8e9a'; g.fillRect(tx, ya, 58, 3); } if (yb < h) { g.fillStyle = '#6a6e7a'; g.fillRect(tx, yb - 3, 58, 3); }
+      for (let y = Math.floor((top - (Math.floor(E.d) % 22)) / 22) * 22 + (Math.floor(E.d) % 22); y < bot; y += 22) { g.fillStyle = '#8a8e9a'; g.fillRect(rx - 12, y, 8, 6); g.fillStyle = '#b4b8c4'; g.fillRect(rx - 12, y, 8, 2); g.fillStyle = 'rgba(20,24,50,0.4)'; g.fillRect(rx - 4, y + 2, 10, 3); }
+      g.fillStyle = '#6a6e7a'; g.fillRect(rx + rw + 4, top, 3, bot - top); // le bord du toit, au-dessus de la route
+    } }
+    // le premier plan, qui défile plus vite : de grandes cimes sombres au bord de l'écran dans la forêt, l'ombre des
+    // nuages sur la montagne et la campagne (de la profondeur, sans rien cacher de la route)
+    const pp = (E.d * 1.45);
+    for (let k = -1; k < 4; k++) {
+      const yy = Math.floor(pp / 140) - k, ry = Math.round(busY - (yy * 140 - pp)), rr = PX.rng(yy * 13 + 7), cote = rr() < 0.5 ? -1 : 1;
+      if (ici(ry) !== 'foret') continue;
+      const cx = cote < 0 ? -4 + rr() * 22 : w + 4 - rr() * 22, im = SP.cimes[15 + Math.floor(rr() * 3)], z = 3 + Math.round(rr() * 2);
+      g.globalAlpha = 0.5; g.drawImage(ombreDe(im), Math.round(cx - im.width * z / 2 + 10), Math.round(ry - im.height * z / 2 + 8), im.width * z, im.height * z);
+      g.globalAlpha = 0.93; g.drawImage(im, Math.round(cx - im.width * z / 2), Math.round(ry - im.height * z / 2), im.width * z, im.height * z); g.globalAlpha = 1;
+    }
+    for (let k = 0; k < 3; k++) {
+      const per = 520, yy = ((E.d * 0.9 + k * 190) % per), ry = Math.round(h - yy + 60), p2 = ici(Math.max(0, Math.min(h - 1, ry)));
+      if (p2 !== 'montagne' && p2 !== 'campagne') continue;
+      const cx = ((k * 211 + t * 6) % (w + 160)) - 80;
+      g.fillStyle = 'rgba(40,50,96,0.06)'; g.beginPath(); g.ellipse(cx, ry, 90, 40, 0.2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(cx + 50, ry + 14, 60, 26, 0, 0, Math.PI * 2); g.fill();
+    }
+    // la lumière du jour (une teinte multipliée sur toute l'image), puis, la nuit venue, les fenêtres, les réverbères et les phares
+    const N = nuit(f);
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = teinte(f); g.fillRect(-4, 0, w + 8, h); g.globalCompositeOperation = 'source-over';
+    if (N > 0) {
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = N;
+      for (let k = Math.floor((E.d - (h - busY) - 40) / TR); k <= Math.floor((E.d + busY + 40) / TR); k++) {
+        if (k < 0) continue; const tr = TRANCHES.get(k); if (!tr || !tr.lum) continue; const oy = Math.round(busY - ((k + 1) * TR - E.d));
+        for (const [lx, ly] of tr.lum) g.drawImage(halo(9, 'rgba(255,200,110,0.55)'), lx - 9, ly + oy - 9);
+      }
+      for (const o of E.decor) if (o.lampe) g.drawImage(halo(12, 'rgba(255,200,110,0.5)'), o.x - 11, sy(o.y) - 28);
+      for (const o of E.obstacles) { if (!o.img || o.pris || o.type === 'cadeau' || o.type === 'coeur' || ['travaux', 'nid', 'cerf', 'vache'].includes(o.type)) continue; const y = sy(o.y), x = G.laneX(o.voie); if (y < -30 || y > h + 30) continue;
+        g.drawImage(halo(6, 'rgba(255,60,50,0.7)'), x - 10, y - 8); g.drawImage(halo(6, 'rgba(255,60,50,0.7)'), x - 2, y - 8); // les feux arrière
+        g.drawImage(halo(16, 'rgba(255,240,190,0.35)'), x - 16, y - o.img.height - 26); }
+      const bxc = G.laneX(0) + LANE * E.x; // les phares du car
+      g.globalAlpha = N * 0.9; const gr = g.createLinearGradient(0, busY, 0, busY - 90); gr.addColorStop(0, 'rgba(255,244,200,0.55)'); gr.addColorStop(1, 'rgba(255,244,200,0)');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(bxc - 7, busY + 2); g.lineTo(bxc - 22, busY - 90); g.lineTo(bxc + 22, busY - 90); g.lineTo(bxc + 7, busY + 2); g.fill();
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     }
     // la neige qui tombe (plus fort dans les montagnes ; ça change doucement d'un paysage à l'autre)
     const FLOCONS = { montagne: 70, foret: 45, campagne: 25, ville: 45, arrivee: 45 }, ml = melange(f);
