@@ -449,8 +449,14 @@ const JeuxAtelier = (() => {
       line(P, cx - 9, corpsY + 4, cx - 16, corpsY + 6 - lev('bg') * 12 + (lev('bg') ? 0 : 8), '#c8943a'); line(P, cx + 9, corpsY + 4, cx + 16, corpsY + 6 - lev('bd') * 12 + (lev('bd') ? 0 : 8), '#c8943a');
       // la tête de lion, sa crinière, la couronne
       const ty = corpsY - 12;
-      P.ellipse(cx, ty, 12, 11, '#a8641e'); P.ellipse(cx, ty, 9, 8, '#e8b860'); P.ellipse(cx - 2, ty - 2, 5, 4, '#f0c878');
-      P.px(cx - 4, ty - 1, '#1d1626'); P.px(cx + 3, ty - 1, '#1d1626'); P.rect(cx - 1, ty + 2, 3, 2, '#5a2a14'); P.hline(cx - 3, ty + 5, 7, '#7a3a1a');
+      // la crinière en mèches (un anneau de touffes ombrées), le visage clair, de grands yeux brillants, un museau
+      // rond, un sourire : un roi lion de bois gentil
+      for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, mx = Math.round(cx + Math.cos(a) * 10), my = Math.round(ty + Math.sin(a) * 9); P.ellipse(mx, my, 4, 4, k % 2 ? '#a8641e' : '#c47a2a'); P.px(mx - 1, my - 1, '#d8923a'); }
+      P.ellipse(cx, ty, 9, 8, '#e8b860'); P.ellipse(cx - 1, ty - 1, 7, 6, '#f0c878'); P.ellipse(cx - 3, ty - 3, 3, 2, '#f8dca0');
+      for (const ex of [cx - 4, cx + 3]) { P.rect(ex, ty - 2, 2, 3, '#2a1a10'); P.px(ex, ty - 2, '#ffffff'); }
+      P.ellipse(cx, ty + 3, 3, 2, '#f8e8c8'); P.rect(cx - 1, ty + 1, 3, 2, '#5a2a14'); P.px(cx, ty + 1, '#8a4a2a');
+      P.px(cx - 2, ty + 5, '#7a3a1a'); P.hline(cx - 1, ty + 6, 3, '#7a3a1a'); P.px(cx + 2, ty + 5, '#7a3a1a');
+      P.px(cx - 6, ty + 2, '#f09a6a'); P.px(cx + 6, ty + 2, '#f09a6a');
       if (th.etape !== 'salut' || th.salut < 1.2) { P.rect(cx - 7, ty - 16, 14, 6, '#e8b830'); for (let k = 0; k < 5; k++) P.px(cx - 6 + k * 3, ty - 18, '#f8e070'); P.px(cx - 3, ty - 13, '#c8343a'); P.px(cx + 3, ty - 13, '#3a6aa8'); }
       else { const p = (th.salut - 1.2) / 0.4; P.rect(cx - 7 + Math.round(p * 30), ty - 16 - Math.round(Math.sin(p * Math.PI) * 30), 14, 6, '#e8b830'); }
       if (emm) for (let k = 0; k < 6; k++) P.px(cx + Math.round(Math.cos(t * 9 + k) * 16), ty + Math.round(Math.sin(t * 9 + k) * 8) - 8, '#e8e4dc');
@@ -932,12 +938,16 @@ const JeuxAtelier = (() => {
       P.rect(ax - 14, ay - 4, 28, 36, '#1d1626'); P.trap(ax - 4, 9, ax - 3, 7, ay - 4, 26, '#f4ecd8'); line(P, ax - 6, ay - 4, ax - 3, ay + 14, '#3a3446'); line(P, ax + 5, ay - 4, ax + 2, ay + 14, '#3a3446');
       P.rect(ax - 5, ay - 4, 4, 3, A.ROUGE[2]); P.rect(ax + 1, ay - 4, 4, 3, A.ROUGE[2]); P.px(ax, ay - 3, A.ROUGE[1]);
       for (const yb of [ay + 6, ay + 12, ay + 18]) P.px(ax, yb, D.OR[3]);
-      // la tête de bois peint : joues roses, moustache en guidon, mâchoire de pantin
-      P.ellipse(ax, ay - 16, 13, 13, A.PIN[3]); P.ellipse(ax - 1, ay - 17, 12, 12, '#e8c8a0'); P.ellipse(ax - 4, ay - 21, 5, 4, '#f4dcb8');
-      P.px(ax - 5, ay - 18, '#1d1626'); P.px(ax + 4, ay - 18, '#1d1626'); P.px(ax - 5, ay - 19, '#ffffff'); P.hline(ax - 7, ay - 22, 4, '#3a2a24'); P.hline(ax + 3, ay - 22, 4, '#3a2a24');
-      P.ellipse(ax - 8, ay - 13, 2, 1, '#e8908a'); P.ellipse(ax + 7, ay - 13, 2, 1, '#e8908a');
-      P.hline(ax - 6, ay - 11, 13, '#3a2a24'); P.px(ax - 7, ay - 12, '#3a2a24'); P.px(ax + 7, ay - 12, '#3a2a24'); P.px(ax - 8, ay - 13, '#3a2a24'); P.px(ax + 8, ay - 13, '#3a2a24');
-      P.hline(ax - 3, ay - 8, 7, '#a8343a'); P.vline(ax - 6, ay - 9, 6, '#b8905a'); P.vline(ax + 6, ay - 9, 6, '#b8905a');
+      // la tête de bois peint, ronde et gaie : des yeux plissés de rire, de grosses joues roses, une petite moustache
+      // en croc qui remonte, un grand sourire (l'automate a l'air d'un vieux magicien bienveillant)
+      const VIS = ['#c88a5a', '#e0a878', '#f0c49a', '#f8dcbc'];
+      P.ellipse(ax, ay - 16, 12, 12, VIS[0]); P.ellipse(ax - 1, ay - 17, 11, 11, VIS[1]); P.ellipse(ax - 2, ay - 18, 9, 9, VIS[2]); P.ellipse(ax - 4, ay - 21, 4, 3, VIS[3]);
+      for (const sx of [-1, 1]) { const ex = ax + sx * 5; P.px(ex - 1, ay - 19, '#3a2a24'); P.px(ex, ay - 20, '#3a2a24'); P.px(ex + 1, ay - 19, '#3a2a24'); line(P, ex - 2, ay - 23, ex + 2, ay - 24, '#8a8a92'); } // yeux rieurs, sourcils gris
+      P.ellipse(ax - 8, ay - 14, 2, 2, '#f09a8a'); P.ellipse(ax + 7, ay - 14, 2, 2, '#f09a8a'); P.px(ax - 9, ay - 15, '#ffc8b8');
+      P.ellipse(ax, ay - 15, 2, 2, VIS[0]); P.px(ax - 1, ay - 16, VIS[3]); // le nez rond
+      for (const sx of [-1, 1]) { line(P, ax + sx, ay - 12, ax + sx * 6, ay - 13, '#e8e4dc'); P.px(ax + sx * 7, ay - 14, '#e8e4dc'); } // la moustache blanche en croc
+      P.hline(ax - 4, ay - 10, 9, '#8a3a30'); P.px(ax - 5, ay - 11, '#8a3a30'); P.px(ax + 5, ay - 11, '#8a3a30'); P.hline(ax - 3, ay - 9, 7, '#c8505a'); // le sourire
+      P.vline(ax - 7, ay - 9, 4, VIS[0]); P.vline(ax + 7, ay - 9, 4, VIS[0]); // les charnières de la mâchoire, discrètes
       // le haut-de-forme et son ruban rouge
       P.rect(ax - 11, ay - 48, 22, 20, '#1d1626'); P.rect(ax - 9, ay - 47, 4, 17, '#3a3446'); P.rect(ax - 17, ay - 30, 34, 4, '#1d1626'); P.hline(ax - 16, ay - 30, 32, '#3a3446'); P.rect(ax - 11, ay - 34, 22, 3, A.ROUGE[2]); P.hline(ax - 11, ay - 34, 22, A.ROUGE[3]);
       for (const sg of [-1, 1]) { P.ellipse(ax + sg * 14, ay - 2, 2, 2, D.OR[2]); P.px(ax + sg * 14, ay - 2, D.OR[4]); }

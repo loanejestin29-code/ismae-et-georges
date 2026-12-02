@@ -402,48 +402,79 @@ const Atelier = (() => {
     return fini(c, 11, 11);
   }
   // une marionnette suspendue au plafond (clown, danseuse, soldat), avec ses fils
+  // une marionnette suspendue, gaie et bien finie : une croix de bois et ses fils, une tête ronde aux joues roses,
+  // de petits yeux souriants, des cheveux ou un chapeau, un costume à deux tons et des mains rondes
   function marionnette(type, phase) {
-    const { c, P } = mk(16, 46), f = phase % 2, fil = '#e8e4dc';
-    for (const x of [3, 8, 13]) P.vline(x, 0, 20, fil);
-    P.rect(2, 0, 13, 2, PIN[3]); P.rect(7, -0 + 0, 2, 4, PIN[3]);
-    const corps = type === 'clown' ? [JAUNE[2], ROUGE[2]] : type === 'danseuse' ? ['#f6c8d6', '#ffe0ea'] : [BLEU[2], ROUGE[2]];
-    P.ellipse(8, 22, 3, 3, '#f0c8a0'); if (type === 'clown') { P.px(8, 22, ROUGE[2]); P.trap(6, 5, 8, 1, 15, 5, BLEU[2]); } else if (type === 'soldat') P.rect(5, 16, 7, 4, '#1d1626'); else P.px(8, 19, '#5a3a24');
-    P.rect(5, 26, 7, 8, corps[0]); P.hline(5, 26, 7, corps[1]);
-    line(P, 5, 27, 2 + f, 33, corps[0]); line(P, 11, 27, 14 - f, 33, corps[0]);
-    line(P, 6, 34, 5 - f, 43, corps[1]); line(P, 10, 34, 11 + f, 43, corps[1]); P.px(5 - f, 44, '#1d1626'); P.px(11 + f, 44, '#1d1626');
-    return PX.outline(c, '#1d1626');
+    const { c, P } = mk(18, 48), f = phase % 2, fil = '#e8e4dc', PEAU = ['#d8946c', '#f0b890', '#fcd8b8'];
+    // la croix du marionnettiste et les fils (tête, mains, pieds)
+    P.rect(2, 0, 14, 2, PIN[3]); P.hline(2, 0, 14, PIN[5]); P.rect(8, 0, 2, 5, PIN[2]);
+    for (const [x0, x1, y1] of [[3, 3 + f, 30], [15, 15 - f, 30], [9, 9, 12], [6, 6 - f, 46], [12, 12 + f, 46]]) line(P, x0, 1, x1, Math.min(y1, 14), fil);
+    const T = type === 'clown' ? { haut: JAUNE, bas: ROUGE, col: '#ffffff' } : type === 'danseuse' ? { haut: ['#c86a8a', '#e88aa8', '#f4a8c0', '#ffd0e0'], bas: ['#c86a8a', '#e88aa8', '#f4a8c0', '#ffd0e0'], col: '#ffffff' } : { haut: BLEU, bas: ROUGE, col: JAUNE[3] };
+    // la tête : ronde, ombrée à droite, deux yeux en arcs souriants, des joues roses, un petit sourire
+    const hy = 19; P.ellipse(9, hy, 4, 4, PEAU[1]); P.ellipse(8, hy - 1, 3, 3, PEAU[2]); P.vline(13, hy - 2, 4, PEAU[0]);
+    P.px(7, hy, '#3a2a24'); P.px(8, hy - 1, '#3a2a24'); P.px(10, hy - 1, '#3a2a24'); P.px(11, hy, '#3a2a24'); // les yeux fermés de plaisir (deux arcs)
+    P.px(6, hy + 2, '#f08a8a'); P.px(12, hy + 2, '#f08a8a'); P.px(8, hy + 3, '#b84a4a'); P.px(9, hy + 3, '#b84a4a'); P.px(10, hy + 3, '#b84a4a');
+    // la coiffure
+    if (type === 'clown') { P.px(9, hy + 1, ROUGE[2]); P.ellipse(4, hy - 2, 2, 2, ROUGE[2]); P.ellipse(14, hy - 2, 2, 2, ROUGE[2]); P.trap(9, 1, 7, 5, hy - 9, 5, BLEU[2]); P.px(9, hy - 10, JAUNE[3]); }
+    else if (type === 'danseuse') { P.ellipse(9, hy - 4, 4, 2, '#5a3a24'); P.ellipse(9, hy - 7, 2, 2, '#5a3a24'); P.px(8, hy - 8, '#7a5236'); P.px(12, hy - 4, '#f4a8c0'); }
+    else { P.rect(6, hy - 11, 7, 7, '#1d1626'); P.hline(5, hy - 4, 9, '#1d1626'); P.hline(6, hy - 6, 7, ROUGE[2]); P.px(9, hy - 9, JAUNE[3]); P.px(7, hy - 10, '#3a3446'); }
+    // le col, le corps (deux tons), les bras qui se balancent, les mains rondes
+    P.hline(6, hy + 5, 7, T.col);
+    P.rect(6, hy + 6, 7, 8, T.haut[2]); P.vline(6, hy + 6, 8, T.haut[3]); P.vline(12, hy + 6, 8, T.haut[1]);
+    if (type === 'clown') for (const [x, y] of [[8, hy + 8], [10, hy + 11]]) P.px(x, y, '#ffffff');
+    if (type === 'soldat') { P.vline(9, hy + 6, 8, JAUNE[3]); P.px(8, hy + 8, JAUNE[3]); P.px(10, hy + 8, JAUNE[3]); }
+    if (type === 'danseuse') { P.ellipse(9, hy + 14, 6, 2, '#ffd0e0'); P.hline(3, hy + 15, 13, '#f4a8c0'); }
+    line(P, 6, hy + 7, 3 + f, hy + 13, T.haut[2]); line(P, 12, hy + 7, 15 - f, hy + 13, T.haut[2]);
+    P.ellipse(3 + f, hy + 14, 1, 1, PEAU[1]); P.ellipse(15 - f, hy + 14, 1, 1, PEAU[1]);
+    // les jambes, les chaussures
+    const jb = type === 'danseuse' ? '#f4e0d8' : T.bas[2];
+    line(P, 8, hy + 14, 7 - f, hy + 25, jb); line(P, 10, hy + 14, 11 + f, hy + 25, jb);
+    P.rect(6 - f, hy + 25, 3, 2, type === 'danseuse' ? '#e88aa8' : '#3a2a24'); P.rect(10 + f, hy + 25, 3, 2, type === 'danseuse' ? '#e88aa8' : '#3a2a24');
+    return PX.outline(c, '#3a2430');
   }
 
   // ------------------------------------------------------------ LES PERSONNAGES
-  // Jiminy Cricket, en petit (sur la carte) : chapeau haut-de-forme, visage vert, queue-de-pie, parapluie
-  const JIMINY_PETIT = ['..kkkk..', '..kkkk..', '.kkkkkk.', '..GgGG..', '..GwwG..', '..GGGG..', '.bBBBBb.', 'u.bOOb..', 'u.bBBb..', 'u..bb...', '..c..c..', '..k..k..'];
-  const PAL_J = { k: '#1d1626', G: '#7ab83a', g: '#4a8a2a', w: '#ffffff', b: '#1e2e5a', B: '#2c4a8a', O: '#e8742a', u: '#c8343a', c: '#c8b890' };
+  // Jiminy Cricket, en petit (sur la carte) : haut-de-forme, visage vert tendre, grand sourire, queue-de-pie, parapluie
+  const JIMINY_PETIT = ['...kkkk..', '...kkkk..', '..kkkkkk.', '...GGGg..', '..GHeGeg.', '..GGGGGg.', '...GmmG..', '..bBBBBb.', 'u.bOOOb..', 'u.bBBBb..', 'u..bbb...', '...c.c...', '..kk.kk..'];
+  const PAL_J = { k: '#1d1626', G: '#8ac85a', g: '#5a9a3a', H: '#b8e888', e: '#1d1626', m: '#c8505a', b: '#1e2e5a', B: '#2c4a8a', O: '#e8742a', u: '#c8343a', c: '#c8b890' };
   let jPetit = null;
-  function jiminy() { return jPetit || (jPetit = PX.outline(PX.fromRows(JIMINY_PETIT, PAL_J), '#1d1626')); }
-  // Jiminy en grand (mini-jeux, boîte de dialogue) : 28 × 40
+  function jiminy() { return jPetit || (jPetit = PX.outline(PX.fromRows(JIMINY_PETIT, PAL_J), '#2a3a1a')); }
+  // Jiminy en grand (mini-jeux, boîte de dialogue) : un grillon élégant et gai. Haut-de-forme et son ruban, visage
+  // vert pomme bien rond (ombré à droite), de petits yeux noirs qui brillent sous des sourcils expressifs, un nez
+  // rond, deux antennes, un grand sourire ; col cassé, gilet orange, queue-de-pie, gants blancs, parapluie rouge.
   const cacheJ = {};
   function jiminyGrand(pose = 'neutre', anim = 0) {
     const cle = pose + anim;
     if (cacheJ[cle]) return cacheJ[cle];
-    const { c, P } = mk(30, 42);
-    // le chapeau
-    P.rect(9, 0, 12, 9, '#1d1626'); P.rect(6, 8, 18, 2, '#1d1626'); P.hline(10, 6, 10, '#3a6aa8'); P.px(10, 1, '#4a4458');
-    // la tête verte, les grands yeux, le sourire
-    P.ellipse(15, 15, 8, 6, '#7ab83a'); P.ellipse(14, 14, 6, 4, '#9ad05a');
-    const yeux = pose === 'inquiet' ? [[11, 13], [18, 13]] : [[11, 14], [18, 14]];
-    for (const [x, y] of yeux) { P.ellipse(x, y, 2, 2, '#ffffff'); P.px(x + (pose === 'malin' ? 1 : 0), y, '#1d1626'); }
-    if (pose === 'joie' || pose === 'content') { P.hline(12, 18, 6, '#3a1a14'); P.px(11, 17, '#3a1a14'); P.px(18, 17, '#3a1a14'); }
-    else if (pose === 'inquiet') { P.hline(13, 19, 4, '#3a1a14'); P.px(12, 20, '#3a1a14'); P.px(17, 20, '#3a1a14'); }
-    else { P.hline(12, 19, 6, '#3a1a14'); if (anim) P.hline(13, 20, 4, '#c8343a'); }
-    // la queue-de-pie bleue, le gilet orange, le col blanc
-    P.rect(9, 21, 12, 12, '#2c4a8a'); P.rect(12, 22, 6, 9, '#e8742a'); P.hline(12, 21, 6, '#ffffff'); P.px(15, 24, '#f8e070'); P.px(15, 27, '#f8e070');
-    P.trap(8, 4, 6, 4, 30, 6, '#1e2e5a'); P.trap(18, 4, 20, 4, 30, 6, '#1e2e5a');
-    // les jambes beiges, les chaussures
-    P.rect(11, 33, 3, 6, '#c8b890'); P.rect(16, 33, 3, 6, '#c8b890'); P.rect(9, 39, 5, 2, '#1d1626'); P.rect(16, 39, 5, 2, '#1d1626');
-    // les bras, selon la pose ; le parapluie rouge
-    if (pose === 'joie') { line(P, 9, 23, 4, 16, '#2c4a8a'); line(P, 21, 23, 26, 16, '#2c4a8a'); P.px(4, 15, '#7ab83a'); P.px(26, 15, '#7ab83a'); line(P, 27, 16, 28, 2, '#1d1626'); P.trap(23, 1, 22, 13, 2, 4, '#c8343a'); }
-    else { line(P, 9, 23, 5, 30, '#2c4a8a'); line(P, 21, 23, 25, 30, '#2c4a8a'); P.px(5, 31, '#7ab83a'); P.px(25, 31, '#7ab83a'); line(P, 26, 31, 27, 41, '#1d1626'); P.trap(25, 3, 24, 5, 24, 8, '#c8343a'); P.px(27, 23, '#1d1626'); }
-    return (cacheJ[cle] = PX.outline(c, '#1d1626'));
+    const { c, P } = mk(32, 44), V = ['#4a8a2a', '#6aaa3e', '#8ac85a', '#a8dc78', '#c8f0a0'];
+    // les antennes, qui sortent du chapeau
+    line(P, 12, 4, 7, 0, '#3a5a2a'); line(P, 19, 4, 24, 0, '#3a5a2a');
+    // le haut-de-forme : un peu incliné, ruban bleu, reflet
+    P.rect(10, 1, 12, 9, '#1d1626'); P.vline(11, 2, 7, '#3a3446'); P.rect(7, 9, 18, 2, '#1d1626'); P.hline(10, 7, 12, '#3a6aa8'); P.hline(10, 8, 12, '#2a4a7a');
+    // la tête : un ovale vert pomme, ombré à droite, éclairé en haut à gauche
+    P.ellipse(16, 16, 8, 6, V[1]); P.ellipse(15, 15, 7, 5, V[2]); P.ellipse(13, 14, 4, 3, V[3]); P.px(12, 13, V[4]);
+    // les yeux : petits, noirs, un reflet blanc ; les sourcils changent avec la pose
+    const oy = pose === 'inquiet' ? 15 : 15;
+    for (const x of [12, 19]) { P.rect(x, oy, 2, 2, '#1d1626'); P.px(x, oy, '#ffffff'); }
+    if (pose === 'inquiet') { line(P, 11, 13, 14, 12, '#2a4a1a'); line(P, 18, 12, 21, 13, '#2a4a1a'); }
+    else if (pose === 'malin') { P.hline(11, 13, 3, '#2a4a1a'); line(P, 18, 12, 21, 13, '#2a4a1a'); }
+    else { line(P, 11, 13, 13, 12, '#2a4a1a'); line(P, 19, 12, 21, 13, '#2a4a1a'); }
+    // le nez rond et la bouche
+    P.ellipse(16, 18, 1, 1, V[0]); P.px(15, 17, V[3]);
+    if (pose === 'inquiet') { P.hline(14, 21, 4, '#5a2a24'); P.px(13, 22, '#5a2a24'); P.px(18, 22, '#5a2a24'); }
+    else { P.hline(13, 20, 7, '#5a2a24'); P.px(12, 19, '#5a2a24'); P.px(20, 19, '#5a2a24'); P.hline(14, 21, 5, '#c8505a'); if (pose === 'joie' || anim) P.hline(15, 22, 3, '#c8505a'); }
+    // le col cassé, le nœud, le gilet orange et ses boutons d'or, la queue-de-pie bleue
+    P.rect(10, 23, 12, 11, '#2c4a8a'); P.vline(10, 23, 11, '#3a5aa0'); P.rect(13, 24, 6, 9, '#e8742a'); P.vline(13, 24, 9, '#f89a4a');
+    P.trap(12, 4, 13, 2, 23, 2, '#ffffff'); P.trap(16, 4, 17, 2, 23, 2, '#ffffff'); P.rect(15, 23, 2, 2, '#c8343a');
+    P.px(16, 27, '#f8e070'); P.px(16, 30, '#f8e070');
+    P.trap(9, 4, 7, 5, 32, 7, '#1e2e5a'); P.trap(19, 4, 21, 5, 32, 7, '#1e2e5a');
+    // les jambes vertes et fines, des guêtres beiges, des chaussures vernies
+    P.rect(12, 34, 2, 5, V[1]); P.rect(18, 34, 2, 5, V[1]); P.rect(11, 37, 4, 3, '#e8dcc0'); P.rect(17, 37, 4, 3, '#e8dcc0'); P.rect(10, 40, 5, 2, '#1d1626'); P.rect(17, 40, 5, 2, '#1d1626'); P.px(11, 40, '#4a4458'); P.px(18, 40, '#4a4458');
+    // les bras, les gants blancs, le parapluie rouge
+    if (pose === 'joie') { line(P, 10, 25, 5, 18, '#2c4a8a'); line(P, 22, 25, 27, 18, '#2c4a8a'); P.ellipse(5, 17, 1, 1, '#ffffff'); P.ellipse(27, 17, 1, 1, '#ffffff'); line(P, 28, 17, 29, 3, '#1d1626'); P.trap(25, 1, 23, 12, 2, 4, '#c8343a'); P.hline(24, 5, 10, '#a82a2a'); }
+    else if (pose === 'parle' || pose === 'malin') { line(P, 10, 25, 6, 31, '#2c4a8a'); P.ellipse(6, 32, 1, 1, '#ffffff'); line(P, 22, 25, 26, 20, '#2c4a8a'); P.ellipse(27, 19, 1, 1, '#ffffff'); P.px(27, 17, '#ffffff'); line(P, 6, 33, 6, 43, '#1d1626'); P.trap(6, 1, 4, 5, 28, 6, '#c8343a'); }
+    else { line(P, 10, 25, 6, 31, '#2c4a8a'); line(P, 22, 25, 26, 31, '#2c4a8a'); P.ellipse(6, 32, 1, 1, '#ffffff'); P.ellipse(26, 32, 1, 1, '#ffffff'); line(P, 27, 32, 28, 43, '#1d1626'); P.trap(27, 3, 25, 6, 24, 9, '#c8343a'); P.px(28, 23, '#1d1626'); }
+    return (cacheJ[cle] = PX.outline(c, '#1d2a14'));
   }
   let jPortrait = null;
   function portraitJiminy() { if (jPortrait) return jPortrait; jPortrait = PX.canvas(28, 26); jPortrait.getContext('2d').drawImage(jiminyGrand('content'), 1, 0, 28, 26, 0, 0, 28, 26); return jPortrait; }
