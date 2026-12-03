@@ -41,7 +41,17 @@ const Parc = (() => {
     gr.addColorStop(0, PX.rgba(col, 0.85)); gr.addColorStop(0.4, PX.rgba(col, 0.32)); gr.addColorStop(1, PX.rgba(col, 0)); g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2);
     return (HALOS[k] = c);
   }
-  function lueur(g, x, y, r, col, a = 1) { if (a <= 0) return; g.globalAlpha = Math.min(1, a); g.drawImage(halo(Math.max(2, Math.round(r)), col), Math.round(x - r), Math.round(y - r)); g.globalAlpha = 1; }
+  // jusqu'à 32 pixels de rayon, un halo à la taille exacte ; au-delà, un seul halo par couleur, agrandi en douceur
+  // (sinon chaque nouvelle taille, image après image, gardait en mémoire un nouveau dessin, de plus en plus grand :
+  // à l'approche de l'arche, plus d'un gigaoctet, ce qui faisait saccader puis lâcher les téléphones)
+  const GRAND = 64;
+  function lueur(g, x, y, r, col, a = 1) {
+    if (a <= 0) return;
+    const q = Math.max(2, Math.round(r)); g.globalAlpha = Math.min(1, a);
+    if (q <= 32) g.drawImage(halo(q, col), Math.round(x - q), Math.round(y - q));
+    else { const lisse0 = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.drawImage(halo(GRAND, col), Math.round(x - q), Math.round(y - q), 2 * q, 2 * q); g.imageSmoothingEnabled = lisse0; }
+    g.globalAlpha = 1;
+  }
 
   // ------------------------------------------------------------ LE CHÂTEAU (W × H), de face
   // une très haute flèche au centre entourée de flèches plus petites, des tours de toutes les hauteurs, des
@@ -877,6 +887,18 @@ const Parc = (() => {
     }
     if (!S.texte && t > FEE.debut + FEE.duree + 0.8) { S.texte = true; if (S.fin) S.fin(); setTimeout(() => { if (F) F.apres = true; }, 9000); }
   }
+  // une étincelle toute prête pour chaque couleur (son halo, son cœur de 2 × 2 et son point blanc), pour la poser
+  // d'un seul dessin : au plus fort du bouquet, il y en a plus de mille à l'écran
+  const ETINCELLES = {};
+  function etincelleImg(col) {
+    if (ETINCELLES[col]) return ETINCELLES[col];
+    const c = PX.canvas(10, 10), g = c.getContext('2d');
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 0.6; g.drawImage(halo(4, col), 1, 1);
+    g.globalAlpha = 1; g.fillStyle = col; g.fillRect(4, 4, 2, 2);
+    g.globalAlpha = 0.8; g.fillStyle = '#ffffff'; g.fillRect(4, 4, 1, 1);
+    return (ETINCELLES[col] = c);
+  }
   function dessinFinal(g0, V) {
     const S = F, W = S.V.w, H = S.V.h, t = S.t, base = S.base, g = S.buf.getContext('2d'), P = PX.painter(S.buf);
     g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
@@ -895,8 +917,7 @@ const Parc = (() => {
     for (const f of S.fus) { f.trace.forEach(([x, y], i) => { g.globalAlpha = (i + 1) / f.trace.length * 0.8; g.fillStyle = '#ffe8b0'; g.fillRect(Math.round(x), Math.round(y), 1, 2); }); g.globalAlpha = 1; g.fillStyle = '#ffffff'; g.fillRect(Math.round(f.x), Math.round(f.y), 2, 2); }
     const etincelle = (q) => {
       const a = 1 - q.t / q.max, x = Math.round(q.x), y = Math.round(q.y);
-      lueur(g, x + 1, y + 1, 4, q.col, Math.min(1, a * 1.4) * 0.6);
-      g.globalAlpha = Math.min(1, a * 1.8); g.fillStyle = q.col; g.fillRect(x, y, 2, 2); g.fillStyle = '#ffffff'; g.globalAlpha *= 0.8; g.fillRect(x, y, 1, 1);
+      g.globalAlpha = Math.min(1, a * 1.6); g.drawImage(etincelleImg(q.col), x - 4, y - 4);
       const tr = q.saule ? 0.16 : 0.07; g.globalAlpha = a * 0.5; g.fillStyle = q.col; g.fillRect(Math.round(q.x - q.vx * tr), Math.round(q.y - q.vy * tr), 1, 1); g.fillRect(Math.round(q.x - q.vx * tr * 0.5), Math.round(q.y - q.vy * tr * 0.5), 1, 1);
       if (q.t > q.max * 0.6 && Math.random() < 0.08) { g.globalAlpha = a; g.fillStyle = '#ffffff'; g.fillRect(x, y, 1, 1); }
     };
