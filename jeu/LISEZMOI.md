@@ -363,11 +363,11 @@ image ni aucun son externe.
   magie, et c'est **le parc** (`js/parc.js`) : la caméra les suit de dos, un peu en hauteur, et le joueur
   les fait avancer au joystick (ils démarrent et s'arrêtent en douceur ; à l'arrêt, deux chevrons dorés
   montrent qu'on peut avancer) dans la grande rue de Noël (une vraie perspective : les immeubles sont dessinés
-  colonne par colonne). Le château reste caché : la rue est fermée, tout au bout, par une grande arche en
+  colonne par colonne, et toute la rue deux fois plus fin que le reste du jeu, pour qu'elle défile nettement). Le château reste caché : la rue est fermée, tout au bout, par une grande arche en
   briques rouges, moulures crème et toits vert-de-gris (pour ne pas faire penser au château rose et bleu),
   avec sa tour d'horloge, ses tourelles, sa couronne de Noël et ses sapins, ouverte sur une lumière dorée ; derrière, on ne
-  voit qu'une lueur magique et des étincelles qui montent. Ils passent sous l'arche « BIENVENUE » (deux
-  mascottes en costume accueillent les visiteurs) ; de chaque côté, des immeubles à l'ancienne en relief
+  voit qu'une lueur magique et des étincelles qui montent. À l'entrée, deux mascottes en costume
+  accueillent les visiteurs ; de chaque côté, des immeubles à l'ancienne en relief
   (certains avancent sur le trottoir, on voit leur flanc), leurs enseignes, auvents rayés et vitrines
   allumées ; sur les toits, des chats (assis, ou qui se promènent), des pigeons, un orchestre de chats et
   ses notes, le père Noël et son traîneau, un bonhomme de neige, des cheminées qui fument ; des

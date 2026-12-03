@@ -2,8 +2,8 @@
 //  parc.js — LE PARC, la fin du jeu (lancé par finale.js après l'éclair de magie, au sortir de la forêt).
 //
 //  1. LA MONTÉE (en perspective, un peu moins de quinze secondes) : la caméra suit Ismae et Loane de dos, main
-//     dans la main, Georges à côté d'eux ; ils passent les grilles du parc (deux mascottes en costume les accueillent)
-//     et remontent la grande rue de Noël jusqu'à la grande arche qui la ferme : le château est derrière, on ne le
+//     dans la main, Georges à côté d'eux ; deux mascottes en costume les accueillent à l'entrée du parc ; ils
+//     remontent la grande rue de Noël jusqu'à la grande arche qui la ferme : le château est derrière, on ne le
 //     voit pas (seule une lueur magique monte de derrière l'arche). De chaque côté, des immeubles à l'ancienne, en
 //     relief (certains avancent sur le trottoir), leurs enseignes, auvents rayés et vitrines allumées ; sur les
 //     toits, des chats (assis, ou qui se promènent), des pigeons, un orchestre de chats, le père Noël et son traîneau,
@@ -213,14 +213,6 @@ const Parc = (() => {
     for (let k = 0; k < 26; k++) { const a = r() * Math.PI * 2, d = r() * 12; const x = Math.round(15 + Math.cos(a) * d), y = Math.round(17 + Math.sin(a) * d); P.px(x, y, '#fff0b0'); amp.push([x, y]); }
     return { img: PX.outline(c, '#0a1a10'), amp };
   }
-  // ouvert : une arche (les barreaux ne descendent pas jusqu'au sol : on passe dessous)
-  function grille(w, h, ouvert) {
-    const { c, P } = mk(w, h);
-    for (const x0 of [0, w - 22]) { P.rect(x0, 26, 22, h - 26, '#8a4a3a'); for (let y = 28; y < h; y += 5) for (let x = x0 + ((y / 5) % 2) * 4; x < x0 + 22; x += 8) P.rect(x, y, 7, 4, y % 10 ? '#9a5444' : '#7a4030'); P.rect(x0 - 2, 22, 26, 5, '#c8b8a0'); P.hline(x0 - 2, 22, 26, '#eef3fb'); P.rect(x0 + 6, 8, 10, 14, '#2a2638'); P.rect(x0 + 8, 10, 6, 10, '#ffe0a0'); }
-    for (let x = 22; x < w - 22; x++) { const t = (x - 22) / (w - 44), y = Math.round(28 - Math.sin(t * Math.PI) * 18); P.px(x, y, '#2a2638'); P.px(x, y + 1, '#2a2638'); if (x % 6 === 0) P.vline(x, y + 2, ouvert ? Math.min(h - y - 2, 6 + Math.round(Math.sin(t * Math.PI) * 6)) : h - y - 2, '#2a2638'); if (x % 4 === 0) P.px(x, y - 1, LUMIERES[(x / 4) % 5]); }
-    const sw = 70, sx = Math.round(w / 2 - sw / 2); P.rect(sx, 2, sw, 12, '#1e2a5a'); P.rect(sx + 1, 3, sw - 2, 10, '#2c3e8e'); P.hline(sx, 2, sw, OR[3]); P.hline(sx, 13, sw, OR[2]); Arendelle.texte(P, 'BIENVENUE', Math.round(w / 2 - Arendelle.largeurTexte('BIENVENUE') / 2), 6, OR[4]);
-    return { img: c, lum: [[11, 15], [w - 11, 15]] };
-  }
   // deux mascottes en costume (une souris, et sa compagne au nœud à pois) qui accueillent les visiteurs
   function mascotte(elle) {
     const { c, P } = mk(18, 30), N = '#141018', PE = '#f6c8a0';
@@ -320,12 +312,17 @@ const Parc = (() => {
   // Les immeubles des deux trottoirs sont dessinés colonne par colonne, comme dans les vieux jeux en 3D : chacun
   // avance plus ou moins sur le trottoir, et on voit le flanc de ceux qui dépassent (du relief) ; de loin, on pioche
   // dans des copies réduites des façades (sinon elles scintillent), et elles se fondent dans la brume du soir.
+  // La rue est dessinée Q fois plus fin que le reste du jeu (Q = 2), directement à l'écran : les façades, le sol et
+  // les personnages glissent par demi-pixels quand on avance, au lieu de sauter d'un gros pixel à l'autre. Les
+  // coordonnées restent celles du jeu (le dessin est simplement agrandi Q fois).
   let T = null;
   const F0 = 200, HT = 150, PMAX = 24; // l'échelle 1 ; la hauteur des bandes de façades ; l'avancée maximale d'un immeuble
   const BRUME = '#3a2e6a';
   // une couleur fondue dans la brume (gardée en mémoire : on en calcule des centaines à chaque image)
   const VOILES = new Map();
   const voile = (col, b) => { const q = Math.round(clamp(b) * 32); if (!q) return col; const k = col + q; let v = VOILES.get(k); if (!v) { v = PX.mix(col, BRUME, q / 32); VOILES.set(k, v); } return v; };
+  const brume = (Z) => clamp((Z - 380) / 1500) * 0.75; // la brume du soir, selon la distance
+  const PROCHE = 360; // plus près que ça, on voit les rayures des pavés et les joints des dalles (plus loin, elles scintilleraient)
   function lancer(J, o) {
     T = { J, fin: o.fin, t: 0, phase: 'marche', zc: 0, v: 0, pas: 0, immobile: 0, coeurs: [], feux: [], prochainFeu: 1.4, fumees: [], notes: [], ballons: [], prochainBallon: 1.2, magie: [], V: { w: J.V.w, h: J.V.h }, cache: {} };
     construire(T);
@@ -333,14 +330,20 @@ const Parc = (() => {
     // c'est le joueur qui avance (le joystick reste là, les autres boutons s'effacent)
     document.body.classList.remove('cinema'); document.body.classList.add('balade');
   }
-  // les copies de plus en plus petites d'une image (chacune moitié de la précédente, en moyennant les pixels)
+  // les copies réduites d'une bande de façades : niv[b][a] est réduite 2^a fois en largeur et 2^b fois en hauteur
+  // (chaque fois de moitié, en moyennant les pixels). Vue de biais, une façade se serre bien plus en largeur qu'en
+  // hauteur : on prend pour chaque colonne de l'écran la copie qui lui va, ni trop fine (sinon elle grésille quand on
+  // avance) ni trop floue.
+  const NA = 7, NB = 3;
   function reductions(c) {
-    const out = [c];
-    while (out.length < 7 && out[out.length - 1].width > 16) {
-      const a = out[out.length - 1], b = PX.canvas(Math.ceil(a.width / 2), Math.max(1, Math.ceil(a.height / 2))), g = b.getContext('2d');
-      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(a, 0, 0, b.width, b.height); out.push(b);
-    }
-    return out;
+    const moitie = (a, larg) => {
+      const b = PX.canvas(larg ? Math.ceil(a.width / 2) : a.width, larg ? a.height : Math.ceil(a.height / 2)), g = b.getContext('2d');
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(a, 0, 0, b.width, b.height); return b;
+    };
+    const niv = [[c]];
+    for (let b = 1; b < NB; b++) niv.push([moitie(niv[b - 1][0], false)]);
+    for (const ligne of niv) while (ligne.length < NA) ligne.push(moitie(ligne[ligne.length - 1], true));
+    return niv;
   }
   // une rangée d'immeubles collés : une longue bande (les façades, et la lumière de leurs fenêtres et vitrines), et
   // chaque immeuble (sa place dans la bande, sa hauteur, son toit, sa couleur, de combien il avance sur le trottoir)
@@ -356,7 +359,9 @@ const Parc = (() => {
       segs.push({ u0: x, w: f.w - 2, h: f.h, toit: f.toit, style: f.style, mur: f.mur, p });
       x += f.w - 2;
     }
-    return { niv: reductions(c), lum: reductions(lc), segs };
+    // la lumière des fenêtres et des vitrines, ajoutée une fois pour toutes à la bande
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(lc, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    return { niv: reductions(c), segs };
   }
   // le flanc d'un immeuble qui dépasse de ses voisins : un mur un peu plus sombre, ses étages, une petite fenêtre
   // allumée, l'arête éclairée, la neige sur le rebord du toit
@@ -471,6 +476,7 @@ const Parc = (() => {
   }
   function construire(S) {
     const W = S.V.w, H = S.V.h, r = PX.rng(1955);
+    S.Q = Math.max(1, Math.min(2, S.J.V.s || 1));
     S.cx = Math.round(W / 2); S.hy = Math.round(H * 0.42); S.camH = H - 14 - S.hy;
     S.Xw = Math.round(W * 0.36); S.Xr = Math.round(S.Xw * 0.62);
     S.zA = -160; S.zB = 1150; S.zFin = S.zB - 70; // l'entrée ; la grande arche au bout de la rue ; l'arrivée, sous l'arche
@@ -495,8 +501,8 @@ const Parc = (() => {
       { f: (g, P, t) => montagnesRusses(g, P, 105, 178, t), w: 210, h: 180, X: -(S.Xw + 480), z: 1650, k: 2.4 },
     ].map((a) => Object.assign(a, mk(a.w, a.h)));
     S.arche = arche(2 * S.Xw + 70, 236, S.Xr);
-    // l'entrée et ses mascottes, les réverbères, les guirlandes en travers de la rue
-    S.porte = grille(2 * S.Xr + 56, 124, true); S.zPorte = 330;
+    // à l'entrée, deux mascottes ; les réverbères, les guirlandes en travers de la rue
+    S.zPorte = 330;
     S.mascottes = [mascotte(false), mascotte(true)];
     S.rev = reverbere(56); S.lampes = []; for (let z = 200; z < S.zB - 40; z += 140) S.lampes.push(z);
     S.guirlandes = [460, 680, 900];
@@ -542,11 +548,35 @@ const Parc = (() => {
     S.flocons = Array.from({ length: Math.round(W * 0.16) }, () => ({ x: r() * W, y: r() * H, v: 9 + r() * 20, ph: r() * 6, k: r() < 0.22 ? 2 : 1 }));
     { const { c, g } = mk(W, H), vg = g.createRadialGradient(W / 2, H * 0.42, H * 0.36, W / 2, H * 0.42, W * 0.72); vg.addColorStop(0, 'rgba(6,4,20,0)'); vg.addColorStop(1, 'rgba(6,4,20,0.55)'); g.fillStyle = vg; g.fillRect(0, 0, W, H); S.vignette = c; }
     S.ismae = Entites.SPR.ismae; S.loane = Sprites.person(Object.assign({}, CONFIG.loane, CONFIG.finale.tenue)); S.georges = Entites.SPR.georges;
-    S.buf = PX.canvas(W, H); S.calque = PX.canvas(W, H);
+    S.buf = PX.canvas(W * S.Q, H * S.Q); S.calque = PX.canvas(W * S.Q, H * S.Q);
+    S.sol = sol(S);
+  }
+  // le sol, une fois pour toutes (il ne change pas quand on avance : la rue est droite) : la chaussée pavée, les
+  // trottoirs dallés, les bordures et la neige qui les longe, la lumière des vitrines sur les trottoirs, la brume au
+  // loin ; ligne par ligne, en Q fois plus fin. Ce qui bouge (les rayures des pavés, les joints des dalles, la lumière
+  // de l'arche) est ajouté à chaque image.
+  function sol(S) {
+    const W = S.V.w, H = S.V.h, Q = S.Q, hy = S.hy, cx = S.cx, h0 = hy + 1, c = PX.canvas(W * Q, (H - h0) * Q), g = c.getContext('2d');
+    const X = (v) => Math.round(v * Q);
+    for (let yb = 0; yb < c.height; yb++) {
+      const Z = F0 * S.camH / (h0 + (yb + 0.5) / Q - hy), s = F0 / Z, b = brume(Z), col = (k) => voile(k, b);
+      const xr = S.Xr * s, xw = S.Xw * s, bw = Math.max(1, X(2.5 * s)), nw = Math.max(1, X(3 * s)), g0 = X(cx - xr), d0 = X(cx + xr);
+      g.fillStyle = col('#585470'); g.fillRect(0, yb, W * Q, 1);
+      g.fillStyle = col(Z < PROCHE ? '#3e3a52' : '#423d56'); g.fillRect(g0, yb, d0 - g0, 1);
+      g.fillStyle = col('#4e4966'); g.fillRect(X(cx - 7 * s), yb, Math.max(1, X(14 * s)), 1); // la bande pavée du milieu
+      g.fillStyle = col('#9a96b0'); g.fillRect(g0 - bw, yb, bw, 1); g.fillRect(d0, yb, bw, 1);
+      g.fillStyle = col('#dfe6f2'); g.fillRect(g0 - bw - nw, yb, nw, 1); g.fillRect(d0 + bw, yb, nw, 1); // la neige le long des bordures
+      g.globalCompositeOperation = 'lighter';
+      g.fillStyle = `rgba(255,190,110,${(0.12 * (1 - b)).toFixed(3)})`; g.fillRect(X(cx - xw), yb, X(26 * s), 1); g.fillRect(X(cx + xw - 26 * s), yb, X(26 * s), 1);
+      g.globalCompositeOperation = 'source-over';
+    }
+    return c;
   }
   const vue = {
     update(dt) { if (T) majMontee(dt); else if (F) majFinal(dt); },
-    draw(g, V) { if (T) dessinMontee(g, V); else if (F) dessinFinal(g, V); },
+    draw(g, V) { if (!T && F) dessinFinal(g, V); },
+    // la montée se dessine en plus fin, directement sur l'écran (w × h : la taille de l'image à l'écran)
+    ecran(eg, w, h) { if (!T) return false; dessinMontee(); eg.save(); eg.setTransform(1, 0, 0, 1, 0, 0); eg.imageSmoothingEnabled = false; eg.drawImage(T.buf, 0, 0, w, h); eg.restore(); return true; },
     joystick: true, action() {}, // (le joystick marche pendant la montée : c'est le joueur qui fait avancer le couple)
   };
   function majMontee(dt) {
@@ -602,19 +632,20 @@ const Parc = (() => {
     }
     for (const q of S.feux) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 6 * dt; } S.feux = S.feux.filter((q) => q.t < q.max);
   }
-  function dessinMontee(g0, V) {
-    const S = T, W = S.V.w, H = S.V.h, t = S.t, cx = S.cx, hy = S.hy;
+  function dessinMontee() {
+    const S = T, W = S.V.w, H = S.V.h, t = S.t, cx = S.cx, hy = S.hy, Q = S.Q;
     const g = S.buf.getContext('2d'), P = PX.painter(S.buf);
-    g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    g.setTransform(Q, 0, 0, Q, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    // arrondi au pixel fin (1/Q de pixel du jeu)
+    const R = (v) => Math.round(v * Q) / Q;
     // la projection d'un point du monde, et une image posée dans le monde (pieds au sol, centrée), k unités par pixel
     const proj = (X, Y, z) => { const Z = z - S.zc; if (Z < 12) return null; const s = F0 / Z; return { x: cx + X * s, y: hy + (S.camH - Y) * s, s, Z }; };
     const poser = (im, X, z, k = 1, Y = 0) => {
       const p = proj(X, Y, z); if (!p) return null;
-      const e = k * p.s, w = Math.max(1, Math.round(im.width * e)), h = Math.max(1, Math.round(im.height * e)), x = Math.round(p.x - w / 2), y = Math.round(p.y - h);
-      if (x < W && x + w > 0 && y < H && y + h > 0) { g.imageSmoothingEnabled = e < 0.9; g.drawImage(im, x, y, w, h); g.imageSmoothingEnabled = false; }
+      const e = k * p.s, w = Math.max(1 / Q, R(im.width * e)), h = Math.max(1 / Q, R(im.height * e)), x = R(p.x - w / 2), y = R(p.y - h);
+      if (x < W && x + w > 0 && y < H && y + h > 0) { g.imageSmoothingEnabled = e * Q < 0.9; g.drawImage(im, x, y, w, h); g.imageSmoothingEnabled = false; }
       return Object.assign(p, { e, w, h, x0: x, y0: y });
     };
-    const brume = (Z) => clamp((Z - 380) / 1500) * 0.75;
     const ajout = (fn) => { g.globalCompositeOperation = 'lighter'; fn(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; };
     // 1. le ciel, les étoiles qui scintillent, la lune, les petits feux d'artifice au loin
     g.drawImage(S.ciel, 0, 0);
@@ -635,28 +666,42 @@ const Parc = (() => {
       lueur(g, pa.x, pa.y - ah * 0.95, ah * 1.3, '#c070ff', 0.32 * pul); lueur(g, pa.x, pa.y - ah * 0.85, ah * 0.8, '#ffc0e0', 0.25 * pul);
       for (const q of S.magie) { const x = pa.x + q.u * aw * 0.9 + Math.sin(q.t * 3 + q.u * 9) * 3, y = pa.y - ah * 0.8 - q.y * Math.max(0.6, ea * 1.6), a = 1 - q.t / q.max; lueur(g, x, y, 2.5, q.col, a); g.globalAlpha = a; g.fillStyle = '#ffffff'; g.fillRect(Math.round(x), Math.round(y), 1, 1); g.globalAlpha = 1; }
     });
-    // 4. le sol, ligne par ligne : la chaussée pavée, les trottoirs dallés, les bordures ; la lumière des vitrines sur
-    // les trottoirs ; la lumière dorée de l'arche sur les pavés ; la brume au loin
-    let jPrec = null;
-    for (let y = hy + 1; y < H; y++) {
-      const Z = F0 * S.camH / (y - hy + 0.5), z = S.zc + Z, s = F0 / Z, b = brume(Z);
-      const c = (col) => voile(col, b), xr = S.Xr * s, xw = S.Xw * s, j = Math.floor(z / 18), proche = Z < 360; // (au loin, pas de rayures : elles scintilleraient)
-      g.fillStyle = c('#585470'); g.fillRect(0, y, W, 1);
-      if (proche && jPrec !== null && j !== jPrec) { g.fillStyle = c('#4a4660'); g.fillRect(0, y, W, 1); }
-      jPrec = j;
-      g.fillStyle = c(!proche ? '#423d56' : Math.floor(z / 9) % 2 ? '#45405a' : '#3e3a52'); g.fillRect(Math.round(cx - xr), y, Math.round(xr * 2), 1);
-      g.fillStyle = c('#4e4966'); g.fillRect(Math.round(cx - 7 * s), y, Math.max(1, Math.round(14 * s)), 1); // la bande pavée du milieu
-      g.fillStyle = c('#9a96b0'); const bw = Math.max(1, Math.round(2.5 * s)); g.fillRect(Math.round(cx - xr) - bw, y, bw, 1); g.fillRect(Math.round(cx + xr), y, bw, 1);
-      g.fillStyle = c('#dfe6f2'); g.fillRect(Math.round(cx - xr) - bw - Math.max(1, Math.round(3 * s)), y, Math.max(1, Math.round(3 * s)), 1); g.fillRect(Math.round(cx + xr) + bw, y, Math.max(1, Math.round(3 * s)), 1); // la neige le long des bordures
+    // 4. le sol (dessiné une fois pour toutes), et ce qui bouge quand on avance : une rangée de pavés sur deux un peu
+    // plus claire et les joints des dalles des trottoirs (de près seulement), la lumière dorée de l'arche sur les pavés.
+    // Chacun d'un seul trait de pinceau, en suivant la perspective de la rue.
+    g.drawImage(S.sol, 0, hy + 1, W, H - hy - 1);
+    { const yDe = (Z) => hy + F0 * S.camH / Z, sDe = (y) => (y - hy) / S.camH, Zbas = F0 * S.camH / (H - hy), zc = S.zc;
+      // la chaussée de part et d'autre de la bande du milieu, entre les hauteurs ya et yb (k : sa largeur, en part de la chaussée)
+      const chaussee = (ya, yb, k = 1, milieu = 7) => {
+        const sa = sDe(ya), sb = sDe(yb);
+        g.moveTo(cx - S.Xr * k * sa, ya); g.lineTo(cx - milieu * sa, ya); g.lineTo(cx - milieu * sb, yb); g.lineTo(cx - S.Xr * k * sb, yb); g.closePath();
+        g.moveTo(cx + milieu * sa, ya); g.lineTo(cx + S.Xr * k * sa, ya); g.lineTo(cx + S.Xr * k * sb, yb); g.lineTo(cx + milieu * sb, yb); g.closePath();
+      };
+      g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgb(7,6,8)'; g.beginPath(); // '#3e3a52' → '#45405a'
+      for (let k = Math.floor((zc + Zbas) / 9); k * 9 < zc + PROCHE; k++) {
+        if (k % 2 === 0) continue;
+        const Z0 = Math.max(Zbas, k * 9 - zc), Z1 = Math.min(PROCHE, k * 9 + 9 - zc); if (Z1 <= Z0) continue;
+        chaussee(R(yDe(Z1)), R(yDe(Z0)));
+      }
+      g.fill();
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(214,213,219)'; g.beginPath(); // '#585470' → '#4a4660'
+      for (let m = Math.ceil((zc + Zbas) / 18); m * 18 < zc + PROCHE; m++) {
+        const y = R(yDe(m * 18 - zc)); if (y >= H) continue;
+        const bord = (S.Xr + 5.5) * sDe(y + 0.5); g.rect(0, y, cx - bord, 1); g.rect(cx + bord, y, W - cx - bord, 1);
+      }
+      g.fill();
       g.globalCompositeOperation = 'lighter';
-      g.fillStyle = `rgba(255,190,110,${(0.12 * (1 - b)).toFixed(3)})`; g.fillRect(Math.round(cx - xw), y, Math.round(26 * s), 1); g.fillRect(Math.round(cx + xw - 26 * s), y, Math.round(26 * s), 1);
-      const pres = S.zB - z; if (pres < 320 && pres > 0) { g.fillStyle = `rgba(255,214,140,${(0.3 * (1 - pres / 320)).toFixed(3)})`; g.fillRect(Math.round(cx - xr * 0.9), y, Math.round(xr * 1.8), 1); }
-      g.globalCompositeOperation = 'source-over';
-    }
+      const Zl = Math.max(Zbas, S.zB - zc - 320), Zh = S.zB - zc;
+      if (Zh > Zl) {
+        const ya = yDe(Zh), yb = yDe(Zl), gr = g.createLinearGradient(0, ya, 0, yb);
+        for (let i = 0; i <= 8; i++) { const y = ya + (yb - ya) * i / 8, pres = S.zB - zc - F0 * S.camH / Math.max(0.01, y - hy); gr.addColorStop(i / 8, `rgba(255,214,140,${clamp(0.3 * (1 - pres / 320), 0, 0.3).toFixed(3)})`); }
+        g.fillStyle = gr; g.beginPath(); chaussee(ya, yb, 0.9, 0); g.fill();
+      }
+      g.globalCompositeOperation = 'source-over'; }
     // 5. la grande arche au bout de la rue (elle cache tout ce qu'il y a derrière), ses lumières, sa lumière dorée
     { const p = poser(A.img, 0, S.zB, 1);
       if (p) {
-        const bz = brume(p.Z); if (bz > 0.02) { g.globalAlpha = bz; g.imageSmoothingEnabled = p.e < 0.9; g.drawImage(A.nuit, p.x0, p.y0, p.w, p.h); g.imageSmoothingEnabled = false; g.globalAlpha = 1; }
+        const bz = brume(p.Z); if (bz > 0.02) { g.globalAlpha = bz; g.imageSmoothingEnabled = p.e * Q < 0.9; g.drawImage(A.nuit, p.x0, p.y0, p.w, p.h); g.imageSmoothingEnabled = false; g.globalAlpha = 1; }
         const o = A.ouv, ox = p.x0 + (o.x + o.w / 2) * p.e, oyc = p.y0 + (o.y + o.h * 0.6) * p.e;
         ajout(() => {
           lueur(g, ox, oyc, o.w * p.e * 0.75, '#ffe0a0', 0.4);
@@ -665,12 +710,12 @@ const Parc = (() => {
           for (let i = 0; i < 18; i++) { const u = ((i * 0.618 + t * 0.07) % 1), v = ((i * 0.377 + t * (0.1 + (i % 3) * 0.05)) % 1), x = p.x0 + (o.x + u * o.w) * p.e, y = p.y0 + (o.y + (1 - v) * o.h) * p.e; if (Math.sin(t * 7 + i * 2.1) > 0) { g.fillStyle = '#ffffff'; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(p.e)), Math.max(1, Math.round(p.e))); lueur(g, x, y, Math.max(2, 3 * p.e), '#fff4c0', 0.6); } }
         });
       } }
-    // 6. les immeubles, colonne par colonne : pour chaque colonne de l'écran, le premier immeuble que l'on y voit
-    // (sa façade, ou le flanc de celui qui dépasse de ses voisins)
-    const cg = S.calque.getContext('2d'); cg.globalCompositeOperation = 'source-over'; cg.globalAlpha = 1; cg.clearRect(0, 0, W, H); cg.imageSmoothingEnabled = false;
-    const cols = [];
-    for (let x = 0; x < W; x++) {
-      const dx = x + 0.5 - cx, cote = dx < 0 ? 0 : 1, m = Math.abs(dx) / F0, M = S.murs[cote];
+    // 6. les immeubles, colonne par colonne (en colonnes fines : Q par pixel du jeu) : pour chaque colonne, le premier
+    // immeuble que l'on y voit (sa façade, ou le flanc de celui qui dépasse de ses voisins). Ce calque est en pixels fins.
+    const cg = S.calque.getContext('2d'); cg.setTransform(1, 0, 0, 1, 0, 0); cg.globalCompositeOperation = 'source-over'; cg.globalAlpha = 1; cg.clearRect(0, 0, S.calque.width, S.calque.height); cg.imageSmoothingEnabled = false;
+    const cols = [], Y = (v) => Math.round(v * Q);
+    for (let x = 0; x < W * Q; x++) {
+      const dx = (x + 0.5) / Q - cx, cote = dx < 0 ? 0 : 1, m = Math.abs(dx) / F0, M = S.murs[cote];
       const zMin = S.zc + (S.Xw - PMAX) / m; if (zMin > S.zB) continue;
       let hit = null, pPrec = null;
       for (const sg of M.segs) {
@@ -681,24 +726,31 @@ const Parc = (() => {
         pPrec = sg.p;
       }
       if (!hit) continue;
-      const s = F0 / hit.Z, yb = Math.round(hy + S.camH * s);
+      const s = F0 / hit.Z, yb = Y(hy + S.camH * s);
       if (hit.flanc) {
-        const tex = flanc(hit.sg), yt = Math.round(hy + (S.camH - tex.height) * s);
+        const tex = flanc(hit.sg), yt = Y(hy + (S.camH - tex.height) * s);
         cg.drawImage(tex, Math.min(tex.width - 1, Math.floor(hit.v)), 0, 1, tex.height, x, yt, 1, yb - yt);
-        cols.push([x, yt, yb, hit.Z, -1]);
+        cols.push([x, yt, yb, hit.Z]);
       } else {
-        const du = (hit.Z * hit.Z) / (F0 * hit.Xf), L = clamp(Math.floor(Math.log2(Math.max(1, Math.sqrt(du / s)))), 0, M.niv.length - 1), k = 2 ** L;
-        const u = cote ? S.zB - hit.z : hit.z - S.zA, src = M.niv[L], su = Math.min(src.width - 1, Math.max(0, Math.floor(u / k)));
-        const yt = Math.round(hy + (S.camH - HT) * s);
+        // la copie réduite qui convient : au plus un pixel de la façade par colonne fine, en largeur comme en hauteur
+        const du = (hit.Z * hit.Z) / (F0 * hit.Xf) / Q, dv = 1 / (s * Q);
+        const a = clamp(Math.ceil(Math.log2(Math.max(1, du)) - 0.15), 0, NA - 1), b = clamp(Math.ceil(Math.log2(Math.max(1, dv)) - 0.15), 0, NB - 1);
+        const u = cote ? S.zB - hit.z : hit.z - S.zA, src = M.niv[b][a], su = Math.min(src.width - 1, Math.max(0, Math.floor(u / 2 ** a)));
+        const yt = Y(hy + (S.camH - HT) * s);
         cg.drawImage(src, su, 0, 1, src.height, x, yt, 1, yb - yt);
-        cols.push([x, yt, yb, hit.Z, L, su, cote]);
+        cols.push([x, yt, yb, hit.Z]);
       }
     }
+    // la brume sur les immeubles lointains (par bandes de colonnes de même brume)
     cg.globalCompositeOperation = 'source-atop'; cg.fillStyle = BRUME;
-    for (const [x, yt, yb, Z] of cols) { const a = brume(Z); if (a > 0.01) { cg.globalAlpha = a; cg.fillRect(x, yt, 1, yb - yt); } }
+    for (let i = 0; i < cols.length;) {
+      const [x0, , , Z0] = cols[i], a = Math.round(brume(Z0) * 48) / 48; let j = i, y0 = Infinity, y1 = -Infinity;
+      while (j < cols.length && cols[j][0] === x0 + (j - i) && Math.round(brume(cols[j][3]) * 48) / 48 === a) { y0 = Math.min(y0, cols[j][1]); y1 = Math.max(y1, cols[j][2]); j++; }
+      if (a > 0.01) { cg.globalAlpha = a; cg.fillRect(x0, y0, j - i, y1 - y0); }
+      i = j;
+    }
     cg.globalAlpha = 1; cg.globalCompositeOperation = 'source-over';
-    g.drawImage(S.calque, 0, 0);
-    ajout(() => { for (const [x, yt, yb, Z, L, su, cote] of cols) { if (L < 0) continue; const src = S.murs[cote].lum[L]; g.globalAlpha = 0.6 * (1 - brume(Z) * 0.7); g.drawImage(src, su, 0, 1, src.height, x, yt, 1, yb - yt); } });
+    g.drawImage(S.calque, 0, 0, W, H);
     // 7. tout ce qui est posé dans la rue et sur les toits, du plus loin au plus proche
     const items = [], Zde = (z) => z - S.zc;
     const ombre = (p) => { g.fillStyle = 'rgba(10,8,30,0.35)'; g.fillRect(Math.round(p.x - 5 * p.s), Math.round(p.y) - 1, Math.max(2, Math.round(10 * p.s)), Math.max(1, Math.round(2 * p.s))); };
@@ -726,7 +778,6 @@ const Parc = (() => {
       if (Zde(z) < 30) continue;
       items.push([Zde(z), () => { const p = poser(S.rev.img, sg * (S.Xr + 8), z, 1); if (!p) return; ajout(() => { for (const [lx, ly] of S.rev.lum) lueur(g, p.x0 + lx * p.e, p.y0 + ly * p.e, Math.max(3, 15 * p.e), '#ffd890', 0.7 * (1 - brume(p.Z) * 0.5)); }); }]);
     }
-    if (Zde(S.zPorte) > 20) items.push([Zde(S.zPorte), () => { const p = poser(S.porte.img, 0, S.zPorte, 1); if (p) ajout(() => { for (const [lx, ly] of S.porte.lum) lueur(g, p.x0 + lx * p.e, p.y0 + ly * p.e, 16 * p.e, '#ffe0a0', 0.6); }); }]);
     S.mascottes.forEach((im, k) => { const z = S.zPorte - 12; if (Zde(z) > 20) items.push([Zde(z), () => poser(im, (k ? 1 : -1) * (S.Xr - 6), z, 1, Math.abs(Math.sin(t * 3 + k)) * 2)]); });
     for (const z of S.guirlandes) {
       if (Zde(z) < 130) continue; // tout près, elle passe au-dessus de l'écran : elle s'efface avant
@@ -774,14 +825,14 @@ const Parc = (() => {
     items.sort((a, b) => b[0] - a[0]).forEach(([, fn]) => fn());
     for (const c of S.coeurs) { const p = proj(c.X, c.Y, c.z); if (!p) continue; g.globalAlpha = 1 - c.t / 1.4; g.drawImage(Entites.SPR.coeur, Math.round(p.x) - 2, Math.round(p.y)); g.globalAlpha = 1; }
     // 8. la neige qui tombe, le vignettage
-    g.fillStyle = '#f4f6ff'; g.globalAlpha = 0.85; for (const f of S.flocons) g.fillRect(Math.round(f.x), Math.round(f.y), f.k, f.k); g.globalAlpha = 1;
-    g.drawImage(S.vignette, 0, 0);
+    g.fillStyle = '#f4f6ff'; g.globalAlpha = 0.85; for (const f of S.flocons) g.fillRect(R(f.x), R(f.y), f.k, f.k); g.globalAlpha = 1;
+    g.imageSmoothingEnabled = true; g.drawImage(S.vignette, 0, 0); g.imageSmoothingEnabled = false;
     // 9. la lumière de l'arche qui envahit l'écran quand ils arrivent dessous, puis le blanc (et la découverte)
     const lum = clamp((S.zc - (S.zB - 430)) / 360);
     if (lum > 0) { const o = A.ouv, p = proj(0, 0, S.zB); if (p) ajout(() => lueur(g, p.x + (o.x + o.w / 2 - A.img.width / 2) * p.s, p.y - (A.img.height - o.y - o.h * 0.55) * p.s, (o.w * 0.6 + 40) * p.s + lum * W * 0.5, '#ffe6b0', lum * 0.75)); }
     if (S.t < 1.2) { g.fillStyle = `rgba(255,250,240,${(1 - S.t / 1.2).toFixed(3)})`; g.fillRect(0, 0, W, H); }
     if (S.phase === 'lumiere') { g.fillStyle = `rgba(255,248,232,${clamp(S.tA / 0.9).toFixed(3)})`; g.fillRect(0, 0, W, H); }
-    g0.save(); g0.setTransform(1, 0, 0, 1, 0, 0); g0.imageSmoothingEnabled = false; g0.drawImage(S.buf, 0, 0, V.w, V.h); g0.restore();
+    g.setTransform(1, 0, 0, 1, 0, 0);
   }
 
   // ============================================================ L'IMAGE FINALE

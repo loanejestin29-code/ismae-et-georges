@@ -588,7 +588,8 @@ const Jeu = (() => {
     }
     if (zoomAnim) recadrer();
     else if (retrait > 0.002) reduire();
-    else eg.drawImage(buf, 0, 0, V.w * V.s, V.h * V.s);
+    // (une vue qui sait se dessiner en plus fin, directement à l'écran, le fait ici : la grande rue de la fin)
+    else if (!(J.vue && J.vue.ecran && J.vue.ecran(eg, V.w * V.s, V.h * V.s))) eg.drawImage(buf, 0, 0, V.w * V.s, V.h * V.s);
   }
 
   // Pendant les explications d'un mini-jeu (J.vue.reduire), l'image rétrécit au-dessus de la boîte de dialogue :
