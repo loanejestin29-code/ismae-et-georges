@@ -6,15 +6,16 @@
 //  la grande fenêtre sur les toits enneigés, le panneau d'outils. Au plafond, des marionnettes
 //  suspendues qui se balancent. Dans la pièce : l'établi de Geppetto (et son tiroir à secret), le
 //  théâtre de marionnettes, le circuit du petit train et son village miniature, la boîte à musique,
-//  l'automate magicien, le bocal de Cléo, le fauteuil à bascule, le cheval à bascule…
+//  l'automate magicien, le bocal de Cléo, le fauteuil à bascule, le cheval à bascule… La pièce est petite et
+//  bien remplie (pas de grand vide au milieu) : juste un tapis tressé pour circuler.
 //  Les six endroits où les souvenirs sont tombés (C.postes) lancent chacun leur mini-jeu
 //  (epreuve-chasse.js → jeux-atelier.js). Les dessins sont dans decor-atelier.js.
 // =====================================================================
 'use strict';
 
 Jeu.enregistrerCarte('atelier', () => {
-  const W = 720, H = 470, FOND = 132, A = Atelier, D = RestoDecor;
-  const C = new Carte('atelier', W, H, { ambiance: 'chaud', fond: '#140c08', arrivees: { entree: { x: 360, y: 438, dir: 'up' } } });
+  const W = 640, H = 370, FOND = 132, A = Atelier, D = RestoDecor, TX = W / 2 - 26; // TX : la trappe de l'escalier
+  const C = new Carte('atelier', W, H, { ambiance: 'chaud', fond: '#140c08', arrivees: { entree: { x: W / 2, y: H - 32, dir: 'up' } } });
   C.neige = 0;
   const P = C.P, r = PX.rng(1883);
   const poser = (def, x, y, o) => poserResto(C, def, x, y, o);
@@ -42,12 +43,15 @@ Jeu.enregistrerCarte('atelier', () => {
     P.dither(x0, y, mx - 2 - x0, 1, '#b8cdf0', lv); P.dither(mx + 2, y, x1 - mx - 2, 1, '#b8cdf0', lv);
   }
   // les ombres des grands meubles, et la sciure sous l'établi (seulement là où Geppetto travaille)
-  for (const [cx, cy, rx, ry] of [[200, 266, 70, 10], [640, 294, 52, 9], [500, 407, 32, 7], [650, 431, 34, 7], [40, 192, 26, 6], [300, 180, 22, 4], [594, 148, 12, 3], [676, 202, 30, 5], [422, 144, 18, 4], [520, 188, 15, 4]]) ombreSol(cx, cy, rx, ry);
-  for (let k = 0; k < 360; k++) { const a = r() * 6.28, d = Math.sqrt(r()); P.px(Math.round(170 + Math.cos(a) * d * 76), Math.round(286 + Math.sin(a) * d * 20), r.pick(['#e8c890', '#d8b078', '#f0d8a8'])); }
-  for (let k = 0; k < 26; k++) { const x = 110 + r.int(130), y = 272 + r.int(30); D.anneau(P, x, y, 2, 1, '#e8c890'); }
+  // le tapis tressé du milieu (là où l'on passe)
+  for (let k = 0; k < 9; k++) { const rx = 50 - k * 5, ry = 17 - Math.round(k * 1.7); P.ellipse(316, 286, rx, Math.max(1, ry), ['#7a2a24', '#a8583a', '#c8943a', '#5a6a3a', '#a8583a', '#e8c890', '#7a2a24', '#c8943a', '#a8583a'][k]); }
+  for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2; P.px(Math.round(316 + Math.cos(a) * 46), Math.round(286 + Math.sin(a) * 15), '#4a1a14'); }
+  for (const [cx, cy, rx, ry] of [[190, 254, 70, 10], [420, 266, 52, 9], [470, 339, 32, 7], [570, 276, 34, 7], [40, 192, 26, 6], [312, 216, 22, 4], [616, 148, 12, 3], [588, 354, 30, 5], [422, 144, 18, 4], [520, 188, 15, 4]]) ombreSol(cx, cy, rx, ry);
+  for (let k = 0; k < 300; k++) { const a = r() * 6.28, d = Math.sqrt(r()); P.px(Math.round(160 + Math.cos(a) * d * 70), Math.round(270 + Math.sin(a) * d * 14), r.pick(['#e8c890', '#d8b078', '#f0d8a8'])); }
+  for (let k = 0; k < 22; k++) { const x = 100 + r.int(130), y = 258 + r.int(22); D.anneau(P, x, y, 2, 1, '#e8c890'); }
   // la trappe de l'escalier (vers la boutique)
-  P.rect(334, H - 30, 52, 30, '#120a06'); P.rect(336, H - 28, 48, 28, '#1e120a'); for (let y = H - 24; y < H; y += 6) { P.rect(340, y, 40, 2, '#5a3a20'); P.hline(340, y, 40, '#7a5230'); }
-  P.rect(330, H - 32, 60, 3, '#3e2416'); P.rect(326, H - 34, 8, 30, '#55351f');
+  P.rect(TX, H - 30, 52, 30, '#120a06'); P.rect(TX + 2, H - 28, 48, 28, '#1e120a'); for (let y = H - 24; y < H; y += 6) { P.rect(TX + 6, y, 40, 2, '#5a3a20'); P.hline(TX + 6, y, 40, '#7a5230'); }
+  P.rect(TX - 4, H - 32, 60, 3, '#3e2416'); P.rect(TX - 8, H - 34, 8, 30, '#55351f');
 
   // ---- le mur du fond : plâtre et colombages
   A.mur(P, W, FOND, 7);
@@ -66,12 +70,11 @@ Jeu.enregistrerCarte('atelier', () => {
   A.croix(P, 372, 20, 476, 90);
   // la grande fenêtre et ses volets ; le panneau d'outils
   const fen = A.fenetre(P, 506, 24, 72, 58, 3);
-  A.outils(P, 614, 22, 88, 70, 5);
   C.solide(0, 0, W, FOND + 4); C.solide(0, 0, 8, H); C.solide(W - 8, 0, 8, H);
-  C.solide(0, H - 4, W, 4); C.solide(326, H - 34, 8, 34); C.solide(386, H - 34, 8, 34); // le bas de la pièce, les deux montants de l'escalier
+  C.solide(0, H - 4, W, 4); C.solide(TX - 8, H - 34, 8, 34); C.solide(TX + 52, H - 34, 8, 34); // le bas de la pièce, les deux montants de l'escalier
   C.lumiere(fen.lune[0], fen.lune[1], 40, 'neon'); C.lumiere(fen.bougie[0], fen.bougie[1], 20, 'feu');
   C.lumiere(542, 140, 70, 'neon');
-  C.zone(500, FOND, 84, 10, 'fenetreAtelier'); C.zone(612, FOND, 92, 10, 'outilsAtelier'); C.zone(246, FOND, 116, 10, 'jouetsAtelier');
+  C.zone(500, FOND, 84, 10, 'fenetreAtelier'); C.zone(246, FOND, 116, 10, 'jouetsAtelier');
 
   // ---- les balanciers et les coucous des horloges (animés)
   C.dynamiques.push({ sortY: 1, draw(g, J) {
@@ -97,75 +100,75 @@ Jeu.enregistrerCarte('atelier', () => {
   C.fumees.push({ x: poe.x + poe.def.vapeur[0], y: poe.y + poe.def.vapeur[1], t: 0, vx: 1, vy: -9 });
   // contre le mur : le coin chaud près du poêle (les bûches, le panier de Figaro, le fauteuil sous la fenêtre,
   // le bocal de Cléo), l'horloge comtoise, la maison de poupée sous les outils, le cheval à bascule sous les
-  // étagères, l'armoire de l'horloger dans le coin. Le milieu de la pièce reste dégagé.
+  // étagères, l'armoire de l'horloger dans le coin.
   poser(A.buches(), 452, FOND + 16, { solide: [-11, -4, 22, 4] });
   poser(A.litFigaro(), 476, 176, { solide: [-9, -3, 18, 3], texte: 'litFigaro', zw: 22 });
   poser(A.fauteuil(), 520, 186, { solide: [-12, -5, 24, 5], texte: 'fauteuilAtelier', zw: 24 });
-  const com = poser(A.comtoise(), 594, FOND + 14, { solide: [-10, -6, 20, 6], texte: 'comtoise', zw: 20 });
+  const com = poser(A.comtoise(), 616, FOND + 14, { solide: [-10, -6, 20, 6], texte: 'comtoise', zw: 20 });
   C.dynamiques.push({ sortY: FOND + 14.5, draw(g, J) { const t = J.t || 0, [bx, by] = com.def.balancier, x = com.x + bx, y = com.y + by, a = Math.sin(t * 2) * 0.3, ex = Math.round(x + Math.sin(a) * 22), ey = Math.round(y + Math.cos(a) * 22); Objets.line(PX.painter(g.canvas), x, y, ex, ey, '#a8782a'); g.fillStyle = '#d8a83e'; g.fillRect(ex - 3, ey - 3, 6, 6); g.fillStyle = '#fff0b8'; g.fillRect(ex - 2, ey - 2, 2, 2); } });
-  const boc = poser(A.bocal(), 560, 186, { solide: [-6, -3, 12, 3], texte: 'cleo', zw: 22 });
+  const boc = poser(A.bocal(), 556, 186, { solide: [-6, -3, 12, 3], texte: 'cleo', zw: 22 });
   C.dynamiques.push({ sortY: 186.5, draw(g, J) {
     const t = J.t || 0, [ex, ey] = boc.def.eau, x = Math.round(boc.x + ex + Math.sin(t * 0.9) * 5), y = Math.round(boc.y + ey + Math.sin(t * 1.7) * 2), s = Math.cos(t * 0.9) > 0 ? 1 : -1;
     g.fillStyle = '#f08a24'; g.fillRect(x - 2, y - 1, 5, 3); g.fillStyle = '#ffb070'; g.fillRect(x - 1, y - 1, 2, 1); g.fillStyle = '#e8742a'; g.fillRect(x - 3 * s, y - 2, 1, 5); g.fillStyle = '#1d1626'; g.fillRect(x + 2 * s, y, 1, 1);
     if ((t % 2.4) < 0.8) { g.fillStyle = '#e8f6ff'; g.fillRect(x + 3 * s, Math.round(y - 3 - (t % 2.4) * 8), 1, 1); }
   } });
-  poser(A.chevalBascule(), 300, 178, { solide: [-18, -4, 36, 4], texte: 'chevalBascule', zw: 34 });
+  poser(A.chevalBascule(), 312, 214, { solide: [-18, -4, 36, 4], texte: 'chevalBascule', zw: 34 });
   poser(A.armoire(), 40, 190, { solide: [-22, -8, 44, 8], texte: 'armoireAtelier', zw: 40 });
-  poser(A.maisonPoupee(), 676, 200, { solide: [-26, -8, 52, 8], texte: 'maisonPoupee', zw: 48 });
+  poser(A.maisonPoupee(), 588, 352, { solide: [-26, -8, 52, 8], texte: 'maisonPoupee', zw: 48 });
 
   // ---- l'établi de Geppetto, et son tiroir à secret
-  const eta = poser(A.etabli(), 200, 262, { solide: [-62, -18, 124, 18] });
+  const eta = poser(A.etabli(), 190, 250, { solide: [-62, -18, 124, 18] });
   C.lumiere(eta.x + eta.def.bougie[0], eta.y + eta.def.bougie[1], 26, 'feu');
-  C.zone(160, 256, 80, 14, null, { dialogue: (J) => Chasse.poste('tiroir', J) });
+  C.zone(150, 244, 80, 14, null, { dialogue: (J) => Chasse.poste('tiroir', J) });
   // ---- le théâtre de marionnettes (le roi lion, et sa couronne)
-  const the = poser(A.theatre(), 640, 290, { solide: [-46, -18, 92, 18] });
-  C.zone(604, 284, 72, 14, null, { dialogue: (J) => Chasse.poste('theatre', J) });
-  C.dynamiques.push({ sortY: 290.5, draw(g, J) { Chasse.dessinPoste('theatre', g, J, the.x + the.def.scene[0], the.y + the.def.scene[1]); } });
+  const the = poser(A.theatre(), 420, 262, { solide: [-46, -18, 92, 18] });
+  C.zone(384, 256, 72, 14, null, { dialogue: (J) => Chasse.poste('theatre', J) });
+  C.dynamiques.push({ sortY: 262.5, draw(g, J) { Chasse.dessinPoste('theatre', g, J, the.x + the.def.scene[0], the.y + the.def.scene[1]); } });
   // ---- le circuit du petit train, son village miniature et le train arrêté
-  A.circuit(P, 150, 392, 74, 34, 5);
-  for (const [x, y, s] of [[118, 384, 1], [146, 378, 2], [176, 388, 3], [132, 404, 4], [166, 406, 5]]) poser(A.maisonMini(s), x, y, { solide: [-7, -3, 14, 3] });
+  A.circuit(P, 130, 316, 74, 34, 5);
+  for (const [x, y, s] of [[98, 308, 1], [126, 302, 2], [156, 312, 3], [112, 328, 4], [146, 330, 5]]) poser(A.maisonMini(s), x, y, { solide: [-7, -3, 14, 3] });
   // de petits sapins de bois, dans le village miniature
-  for (const [x, y] of [[104, 394], [196, 394], [150, 372]]) { for (let k = 0; k < 8; k++) P.hline(x - Math.floor(k / 2), y - 10 + k, Math.floor(k / 2) * 2 + 1, k % 3 ? '#2c6a3a' : '#1e4a2c'); P.rect(x, y - 2, 1, 3, '#5a3a24'); P.px(x, y - 11, '#e8eeff'); }
-  C.dynamiques.push({ sortY: 428, draw(g, J) { Chasse.dessinPoste('train', g, J, 150, 392); } });
-  C.zone(100, 426, 100, 14, null, { dialogue: (J) => Chasse.poste('train', J) });
-  C.solide(70, 358, 160, 70);
+  for (const [x, y] of [[84, 318], [176, 318], [130, 296]]) { for (let k = 0; k < 8; k++) P.hline(x - Math.floor(k / 2), y - 10 + k, Math.floor(k / 2) * 2 + 1, k % 3 ? '#2c6a3a' : '#1e4a2c'); P.rect(x, y - 2, 1, 3, '#5a3a24'); P.px(x, y - 11, '#e8eeff'); }
+  C.dynamiques.push({ sortY: 352, draw(g, J) { Chasse.dessinPoste('train', g, J, 130, 316); } });
+  C.zone(80, 350, 100, 14, null, { dialogue: (J) => Chasse.poste('train', J) });
+  C.solide(50, 284, 160, 68);
   // ---- la boîte à musique et sa danseuse
-  const boi = poser(A.boiteMusique(), 500, 404, { solide: [-27, -12, 54, 12] });
-  C.dynamiques.push({ sortY: 404.5, draw(g, J) { Chasse.dessinPoste('boite', g, J, boi.x + boi.def.danseuse[0], boi.y + boi.def.danseuse[1]); } });
-  C.zone(476, 400, 50, 12, null, { dialogue: (J) => Chasse.poste('boite', J) });
+  const boi = poser(A.boiteMusique(), 470, 336, { solide: [-27, -12, 54, 12] });
+  C.dynamiques.push({ sortY: 336.5, draw(g, J) { Chasse.dessinPoste('boite', g, J, boi.x + boi.def.danseuse[0], boi.y + boi.def.danseuse[1]); } });
+  C.zone(446, 332, 50, 12, null, { dialogue: (J) => Chasse.poste('boite', J) });
   // ---- l'automate magicien et ses trois chapeaux
-  poser(A.magicien(), 650, 428, { solide: [-28, -10, 56, 10] });
-  C.zone(624, 424, 52, 12, null, { dialogue: (J) => Chasse.poste('magicien', J) });
+  poser(A.magicien(), 570, 272, { solide: [-28, -10, 56, 10] });
+  C.zone(544, 268, 52, 12, null, { dialogue: (J) => Chasse.poste('magicien', J) });
 
   // ---- les marionnettes suspendues au plafond, qui se balancent (par-dessus tout)
-  const suspendues = [['clown', 214, 0.3], ['danseuse', 300, 1.7], ['soldat', 660, 2.9]];
+  const suspendues = [['clown', 214, 0.3], ['danseuse', 300, 1.7], ['soldat', 580, 2.9]];
   C.dynamiques.push({ sortY: 99999, draw(g, J) {
     const t = J.t || 0;
     for (const [type, x, ph] of suspendues) { const a = Math.sin(t * 1.1 + ph) * 0.06, im = A.marionnette(type, Math.floor(t * 1.5 + ph) % 2); g.save(); g.translate(x, 12); g.rotate(a); g.drawImage(im, -im.width / 2, 0); g.restore(); }
   } });
   // les lampes à huile suspendues
   // les lampes à huile suspendues : chacune éclaire un coin de l'atelier (l'établi, le centre, le théâtre)
-  for (const [x, sol] of [[140, 250], [440, 300], [604, 280]]) {
+  for (const [x, sol] of [[140, 240], [330, 280], [560, 262]]) {
     const lp = PX.canvas(12, 40), Q = PX.painter(lp); Q.vline(6, 0, 26, '#3a2a24'); Q.rect(3, 26, 7, 2, D.OR[2]); Q.rect(4, 28, 5, 7, '#f6e2a0'); Q.vline(4, 28, 7, '#fff4c8'); Q.rect(3, 35, 7, 2, D.OR[1]); Q.px(6, 31, '#fff0b0');
     C.dessusImg(PX.outline(lp, '#1d1626'), x - 7, 8); C.lumiere(x, 40, 70, 'lamp'); C.lumiere(x + 40, sol, 96, 'lamp');
   }
-  C.lumiere(150, 392, 70, 'lamp'); C.lumiere(560, 410, 70, 'lamp');
+  C.lumiere(130, 316, 70, 'lamp'); C.lumiere(470, 336, 70, 'lamp');
 
   // ---- les personnages : Geppetto à son établi, Figaro qui se promène, Jiminy, Pinocchio sur l'étagère
-  C.geppetto = new Entites.Perso({ id: 'geppetto', cfg: CONFIG.chasse.geppettoCfg, x: 122, y: 272, dir: 'right', fixe: true, dialogue: (J) => Chasse.parler('geppetto', J) });
-  C.geppetto.zone = () => ({ x: 106, y: 262, w: 32, h: 18, dialogue: C.geppetto.dialogue });
+  C.geppetto = new Entites.Perso({ id: 'geppetto', cfg: CONFIG.chasse.geppettoCfg, x: 112, y: 260, dir: 'right', fixe: true, dialogue: (J) => Chasse.parler('geppetto', J) });
+  C.geppetto.zone = () => ({ x: 96, y: 250, w: 32, h: 18, dialogue: C.geppetto.dialogue });
   C.pnj.push(C.geppetto);
-  C.dynamiques.push({ sortY: 272.5, draw(g, J) { // le couteau à sculpter de Geppetto
-    if (!C.geppetto.visible || C.geppetto.dir !== 'right') return;
-    const t = J.t || 0, x = 128, y = 258 - Math.round(Math.abs(Math.sin(t * 5)) * 2);
+  C.dynamiques.push({ sortY: 260.5, draw(g, J) { // le couteau à sculpter de Geppetto
+    if (!C.geppetto.visible || C.geppetto.dir !== 'right' || Math.hypot(C.geppetto.x - 112, C.geppetto.y - 260) > 2) return;
+    const t = J.t || 0, x = 118, y = 246 - Math.round(Math.abs(Math.sin(t * 5)) * 2);
     g.fillStyle = '#e6e9f0'; g.fillRect(x, y, 4, 1); g.fillStyle = '#8a5a32'; g.fillRect(x + 4, y, 3, 1);
     if (Math.sin(t * 5) > 0.95) J.particule('feuille', x + 2, y, { vx: (Math.random() - 0.5) * 20, vy: -10, max: 0.6, col: '#e8c890', ph: 0 });
   } });
-  C.figaro = new Entites.ChatPNJ({ nom: 'smoking', x: 500, y: 332, mode: 'promeneur', x1: 456, x2: 560, vitesse: 18 });
+  C.figaro = new Entites.ChatPNJ({ nom: 'smoking', x: 300, y: 298, mode: 'promeneur', x1: 250, x2: 372, vitesse: 18 });
   C.figaro.dialogue = () => CONFIG.chasse.figaro;
   C.figaro.zone = () => ({ x: C.figaro.x - 10, y: C.figaro.y - 10, w: 20, h: 16, dialogue: C.figaro.dialogue });
   C.pnj.push(C.figaro);
-  C.jiminy = { id: 'jiminy', hauteur: 14, x: 232, y: 263, h: 26, visible: false, saut: 0, get sortY() { return this.y + 0.6; }, update(dt) { if (this.saut > 0) this.saut = Math.max(0, this.saut - dt); },
+  C.jiminy = { id: 'jiminy', hauteur: 14, x: 222, y: 251, h: 26, visible: false, saut: 0, get sortY() { return this.y + 0.6; }, update(dt) { if (this.saut > 0) this.saut = Math.max(0, this.saut - dt); },
     draw(g) { if (!this.visible) return; const im = A.jiminy(), b = this.saut > 0 ? Math.round(Math.sin(this.saut / 0.4 * Math.PI) * 4) : 0; Entites.ombre(g, this.x, this.y - this.h, 3); g.drawImage(im, Math.round(this.x - im.width / 2), Math.round(this.y - this.h - im.height + 1 - b)); },
     zone() { return this.visible ? { x: this.x - 10, y: this.y - 6, w: 20, h: 14, dialogue: (J) => Chasse.parler('jiminy', J) } : null; } };
   C.pnj.push(C.jiminy);
@@ -183,15 +186,15 @@ Jeu.enregistrerCarte('atelier', () => {
   C.zone(250, FOND - 2, 30, 8, null, { dialogue: (J) => Chasse.parler('marionnette', J) });
 
   // ---- la trappe vers la boutique, l'arrivée ; les lueurs des endroits où les souvenirs sont tombés
-  C.porte(336, H - 24, 48, 20, 'montaigu', 'antiquaire', 'down'); C.portes[C.portes.length - 1].condition = () => Scenes.quete.chasse !== 'gagne';
-  C.porte(336, H - 24, 48, 20, 'final', 'entree', 'down'); C.portes[C.portes.length - 1].condition = () => Scenes.quete.chasse === 'gagne';
+  C.porte(TX + 2, H - 24, 48, 20, 'montaigu', 'antiquaire', 'down'); C.portes[C.portes.length - 1].condition = () => Scenes.quete.chasse !== 'gagne';
+  C.porte(TX + 2, H - 24, 48, 20, 'final', 'entree', 'down'); C.portes[C.portes.length - 1].condition = () => Scenes.quete.chasse === 'gagne';
   C.postes = {
     horloge: { x: 120, y: 112, h: 80, etincelle: [120, 54] },
-    tiroir: { x: 200, y: 262, h: 30, etincelle: [eta.x + eta.def.tiroir[0], eta.y + eta.def.tiroir[1]] },
-    theatre: { x: 640, y: 290, h: 90, etincelle: [640, 236] },
-    train: { x: 150, y: 400, h: 30, etincelle: [150, 426] },
-    boite: { x: 500, y: 404, h: 44, etincelle: [boi.x + boi.def.danseuse[0], boi.y + boi.def.danseuse[1] - 6] },
-    magicien: { x: 650, y: 428, h: 60, etincelle: [650, 370] },
+    tiroir: { x: 190, y: 250, h: 30, etincelle: [eta.x + eta.def.tiroir[0], eta.y + eta.def.tiroir[1]] },
+    theatre: { x: 420, y: 262, h: 90, etincelle: [420, 208] },
+    train: { x: 130, y: 324, h: 30, etincelle: [130, 350] },
+    boite: { x: 470, y: 336, h: 44, etincelle: [boi.x + boi.def.danseuse[0], boi.y + boi.def.danseuse[1] - 6] },
+    magicien: { x: 570, y: 272, h: 60, etincelle: [570, 214] },
   };
   C.onEntree = (J) => Chasse.entree(J);
   C.apresLumiere = (g, J, sprLum) => Chasse.lueurs(g, J, sprLum);

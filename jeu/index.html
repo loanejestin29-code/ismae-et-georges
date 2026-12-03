@@ -45,8 +45,9 @@
       -3px -3px 0 0 #0b0816, 3px -3px 0 0 #0b0816, -3px 3px 0 0 #0b0816, 3px 3px 0 0 #0b0816,
       0 10px 0 2px rgba(0, 0, 0, 0.35); }
   #dialogue::before { content: ""; position: absolute; inset: 3px; border: 2px solid var(--nuit-3); pointer-events: none; }
-  /* en haut de l'écran, quand en bas elle cacherait la scène (moteur.js → placerDialogue) */
-  #dialogue.haut { bottom: auto; top: calc(36px + env(safe-area-inset-top, 0px)); }
+  /* la boîte reste en bas : c'est la scène qui remonte (moteur.js → vise) ; pendant les explications d'un
+     mini-jeu, l'aide et les bulles s'effacent */
+  body.parle #cui-aide, body.parle #cui-bulle { visibility: hidden; }
   #dialogue.narration { background: #1a1430; font-style: normal; }
   #dialogue.narration #dlg-texte { color: var(--encre-2); }
   #dlg-portrait { flex: none; width: 68px; height: 60px; background: radial-gradient(circle at 50% 70%, #3a2f5e, #1a1430 70%);
@@ -61,7 +62,6 @@
     #dialogue { left: calc(18px + env(safe-area-inset-left, 0px)); transform: none; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
       width: min(580px, calc(100vw - 236px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); font-size: 16px; }
     #dlg-portrait { width: 51px; height: 45px; }
-    #dialogue.haut { bottom: auto; top: calc(26px + env(safe-area-inset-top, 0px)); }
     #aide { font-size: 12px; }
   }
 
@@ -255,12 +255,12 @@
   .fiche-nom { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #8a3a4a; }
   .fiche { display: flow-root; }
   /* le souvenir lui-même, en grand, à gauche de la fiche (et en petit dans le carnet) */
-  .fiche-objet, .carnet-objet { float: left; image-rendering: pixelated; image-rendering: crisp-edges; box-shadow: 2px 3px 0 0 rgba(20, 10, 30, 0.35); }
-  .fiche-objet { height: 108px; width: auto; margin: 0 14px 4px 0; }
-  .fiche-objet.large { float: none; display: block; height: 76px; margin: 2px auto 10px; }
+  .fiche-objet, .carnet-objet { float: left; image-rendering: pixelated; image-rendering: crisp-edges; box-shadow: 0 0 0 2px #1d1a34, 2px 3px 0 2px rgba(20, 10, 30, 0.3); }
+  .fiche-objet { height: 96px; width: auto; margin: 2px 14px 4px 2px; }
+  .fiche-objet.large { float: none; display: block; height: 52px; margin: 4px auto 12px; }
   .fiche-objet-nom { margin: 0 0 3px; font-size: 18px; font-weight: 700; color: #2a1a2e; }
-  .carnet-objet { height: 54px; width: auto; margin: 0 9px 2px 0; }
-  .carnet-objet.large { height: 40px; }
+  .carnet-objet { height: 50px; width: auto; margin: 2px 10px 2px 2px; }
+  .carnet-objet.large { height: 26px; }
   .fiche-texte { margin: 0; font-size: 17px; line-height: 1.35; text-wrap: pretty; }
   .btn-pixel { font-family: var(--titre); font-size: 12px; line-height: 1.2; padding: 12px 18px 10px; color: var(--nuit); background: var(--or); border: 0; cursor: pointer;
     box-shadow: 0 -3px 0 0 #fff1c0 inset, 0 -3px 0 0 #0b0816, 0 3px 0 0 #0b0816, -3px 0 0 0 #0b0816, 3px 0 0 0 #0b0816, 0 6px 0 0 var(--or-2); }
@@ -317,7 +317,7 @@
     .cadre h2 { margin-bottom: 6px; }
     .vic-indice { margin-bottom: 8px; }
     .fiche { margin-bottom: 10px; }
-    .fiche-objet { height: 84px; } .fiche-objet.large { height: 58px; }
+    .fiche-objet { height: 76px; } .fiche-objet.large { height: 42px; }
     .carnet-liste { gap: 6px; margin-bottom: 10px; }
     .carnet-liste li { padding: 5px 8px 6px; }
     .carnet-texte { font-size: 13px; }

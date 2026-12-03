@@ -1,9 +1,9 @@
 // =====================================================================
 //  souvenirs.js — les grandes illustrations des cinq souvenirs (et du message) : celles qu'on voit en grand
-//  (la découverte dans l'atelier, l'écran « INDICE OBTENU », le carnet, la fenêtre de la collection).
+//  (la découverte dans l'atelier, la fenêtre de la collection). Le carnet et l'écran « INDICE OBTENU »
+//  montrent, eux, les petits objets dans leur case (indices.js), comme la collection en haut à gauche.
 //  Dessinées au pixel près, à plus grande taille que les petits objets de la carte (decor-grenier.js) :
 //  formes calculées point par point, lumière en haut à gauche, contours colorés (jamais noirs), reflets.
-//  carte(id) : l'illustration posée sur une carte de collection (velours, cadre doré, ombre douce).
 // =====================================================================
 'use strict';
 
@@ -189,21 +189,5 @@ const Souvenirs = (() => {
   // la même forme, en silhouette violette au liseré d'or (le dos, dans l'animation de découverte)
   const verso = (id) => cache['v' + id] || (cache['v' + id] = PX.outline(PX.silhouette(illustration(id), '#3a2560'), '#e8b54a'));
 
-  // la carte de collection : velours prune, double cadre doré aux coins ornés, l'illustration au centre et
-  // son ombre douce ; pour le message, une carte en largeur
-  function carte(id) {
-    const k = 'c' + id; if (cache[k]) return cache[k];
-    const im = illustration(id), W = id === 'phrase' ? im.width + 16 : 72, H = id === 'phrase' ? im.height + 16 : 60, { c, P } = mk(W, H), g = c.getContext('2d');
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const d = Math.hypot((x - W / 2) / W, (y - H * 0.45) / H); P.px(x, y, ton(['#1e1030', '#2a163e', '#36204e', '#44295e', '#52346e'], 0.85 - d * 1.4 + (((x + y * 2) % 7 === 0) ? 0.08 : 0))); }
-    const cadre = (m, col, clair) => { P.rect(m, m, W - 2 * m, 1, clair); P.rect(m, H - m - 1, W - 2 * m, 1, col); P.rect(m, m, 1, H - 2 * m, clair); P.rect(W - m - 1, m, 1, H - 2 * m, col); };
-    cadre(0, '#7a5014', '#c8962e'); cadre(1, '#b8862a', '#f0cc6a'); cadre(3, '#8a5a1a', '#d8a83e');
-    for (const [x, y] of [[4, 4], [W - 5, 4], [4, H - 5], [W - 5, H - 5]]) { P.px(x, y, '#fff0b0'); P.px(x + (x < W / 2 ? 1 : -1), y, '#e8b83e'); P.px(x, y + (y < H / 2 ? 1 : -1), '#e8b83e'); }
-    // l'ombre sous l'objet, puis l'objet
-    const ox = Math.round((W - im.width) / 2), oy = Math.round((H - im.height) / 2) - 1;
-    g.globalAlpha = 0.45; g.drawImage(PX.silhouette(im, '#0a0612'), ox + 2, oy + 3); g.globalAlpha = 1;
-    g.drawImage(im, ox, oy);
-    return (cache[k] = c);
-  }
-
-  return { illustration, verso, carte, DESSINS };
+  return { illustration, verso, DESSINS };
 })();

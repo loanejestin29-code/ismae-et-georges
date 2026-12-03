@@ -179,18 +179,12 @@ const EpreuveNeige = (() => {
       { faire: () => { p.dir = 'right'; p.dire('!', 1); J.georges.surprendre('!'); } },
       { jusqua: () => !o.chemin },
       { dire: B().rencontre.slice(0, 1) },
-      // le câlin : Olaf rejoint Georges, la caméra se cale sur eux, et on le voit en entier, sans texte par-dessus
-      // Georges trottine à sa rencontre, un peu à l'écart d'Ismae, et Olaf le rejoint
-      { faire: () => { const G = J.georges, H = { x: p.x + 30, y: p.y + 10 }; J.acteurs = [o]; J.regard = { x: H.x, y: H.y - 4 }; G.allerVers([{ x: H.x - 6, y: H.y }], 46); o.allerVers([{ x: H.x + 8, y: H.y - 6 }, { x: H.x + 7, y: H.y + 1 }], 40, (q) => { q.dir = 'left'; }); } },
-      { jusqua: () => !o.chemin && !(J.georges.chemin && J.georges.chemin.length) },
-      { faire: () => { J.zoomer(0.6, 0.6); } }, // gros plan sur le câlin (environ 1,5 fois plus près)
-      { attendre: 0.5 },
-      { faire: () => { calin.debut(J, o); Musique.miaou(1.1, 0.1); } },
-      { attendre: 2.6 },
-      { faire: () => { calin.fin(J); J.zoomer(1, 0.6); } },
-      { attendre: 0.6 },
+      // le câlin, tout simple : Olaf court vers Georges, des cœurs, et on enchaîne
+      { faire: () => { J.acteurs = [o]; o.allerVers([{ x: J.georges.x + 10, y: J.georges.y }], 40); } },
+      { jusqua: () => !o.chemin },
+      { faire: () => { J.georges.reaction = 2; for (let k = 0; k < 4; k++) J.particule('coeur', J.georges.x + (k - 1.5) * 5, J.georges.y - 14, { vy: -14 - k * 3, max: 1.3 }); Musique.miaou(1.1, 0.1); } },
       { dire: B().rencontre.slice(1, 2) },
-      { faire: () => { J.regard = null; J.georges.reprendreSuivi(J); o.allerVers([{ x: p.x + 22, y: p.y - 6 }], 40, (q) => q.regarder(p.x, p.y)); } },
+      { faire: () => { o.allerVers([{ x: p.x + 22, y: p.y - 6 }], 40, (q) => q.regarder(p.x, p.y)); } },
       { jusqua: () => !o.chemin },
       { dire: B().rencontre.slice(2, -1) },
       { faire: () => { Q.neige = 'quete'; majInventaire(); const s = document.querySelector('#inventaire'); if (s) { s.classList.remove('arrive'); void s.offsetWidth; s.classList.add('arrive'); } } },
@@ -198,34 +192,6 @@ const EpreuveNeige = (() => {
       { faire: () => { const P0 = F().olafPlace; o.allerVers([{ x: 820, y: o.y - 60 }, { x: 820, y: 880 }, { x: 860, y: 820 }, P0], 46, (q) => { q.dir = 'down'; }); } },
     ], () => { J.cinematique = false; J.acteurs = null; J.regard = null; });
   }
-  // Le câlin d'Olaf : il serre Georges dans ses bras de brindilles (deux bras qui l'entourent), tous deux se
-  // balancent doucement, Georges ferme les yeux de bonheur et des cœurs montent. Dessiné par-dessus Georges.
-  const calin = {
-    actif: false, t: 0, o: null,
-    get sortY() { return this.o ? this.o.y + 0.5 : 0; },
-    debut(J, o) {
-      this.actif = true; this.t = 0; this.o = o;
-      const G = J.georges; G.etat = 'assis'; G.dir = 'right'; G.reaction = 0;
-      if (!J.carte.dynamiques.includes(this)) J.carte.dynamiques.push(this);
-    },
-    fin(J) { this.actif = false; J.georges.reaction = 1.2; },
-    update(dt, J) {
-      if (!this.actif) return;
-      this.t += dt;
-      const G = J.georges, o = this.o;
-      o.x = G.x + 12 + Math.round(Math.sin(this.t * 5) * 1); o.dir = 'left'; o.saut = 0;
-      if (Math.floor(this.t * 2.5) !== Math.floor((this.t - dt) * 2.5)) J.particule('coeur', G.x + (Math.random() - 0.5) * 14, G.y - 16, { vy: -16 - Math.random() * 8, max: 1.3 });
-    },
-    draw(g, J) {
-      if (!this.actif) return;
-      const G = J.georges, o = this.o, P = PX.painter(g.canvas), b = Math.round(Math.sin(this.t * 5) * 1);
-      // les deux bras de brindilles autour de Georges (avec leurs petits doigts)
-      const bras = (y0, y1, x1) => { Objets.line(P, o.x - 4, o.y + y0, G.x + x1, G.y + y1 + b, '#6a4428'); Objets.line(P, o.x - 4, o.y + y0 + 1, G.x + x1, G.y + y1 + 1 + b, '#4a2c18'); P.px(G.x + x1 - 1, G.y + y1 - 1 + b, '#6a4428'); P.px(G.x + x1 - 1, G.y + y1 + 1 + b, '#6a4428'); };
-      bras(-11, -8, -5); bras(-8, -4, -6);
-      // les yeux de Georges, fermés de bonheur (deux petits arcs)
-      if (this.t > 0.4) { g.fillStyle = '#1d1626'; g.fillRect(Math.round(G.x) + 1, Math.round(G.y) - 9 + b, 2, 1); g.fillRect(Math.round(G.x) + 4, Math.round(G.y) - 9 + b, 2, 1); }
-    },
-  };
   function entreeOaken(J) {
     if (oakenVu) return;
     oakenVu = true;

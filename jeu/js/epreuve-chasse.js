@@ -78,7 +78,7 @@ const Chasse = (() => {
     Musique.morceau('grenier');
     C.jiminy.visible = Q.chasse !== 'aVenir';
     const pin = C.pinocchio; pin.vivant = Q.chasse === 'gagne'; pin.chemin = null; pin.nez = 0;
-    if (pin.vivant) { pin.x = 372; pin.y = 336; } else { pin.x = 265; pin.y = 44; } // dans l'atelier, ou sur son étagère
+    if (pin.vivant) { pin.x = 330; pin.y = 300; } else { pin.x = 265; pin.y = 44; } // dans l'atelier, ou sur son étagère
     if (Q.chasse === 'aVenir') { if (S.commencee) { Q.chasse = 'quete'; C.jiminy.visible = true; } else return intro(J); }
     if (!trouve('georges')) cacherGeorges(J);
   }
@@ -100,9 +100,9 @@ const Chasse = (() => {
     J.jouerScript([
       { attendre: 0.5 },
       { dire: K().arrivee },
-      { faire: () => { p.allerVers([{ x: 330, y: 340 }], 40); } },
+      { faire: () => { p.allerVers([{ x: 300, y: 302 }], 40); } },
       { jusqua: () => !p.chemin },
-      { faire: () => { canard.visible = true; canard.x = 230; canard.y = 344; fig.x = 214; fig.y = 344; fig.mode = 'script'; Musique.miaou(1.3, 0.06); } },
+      { faire: () => { canard.visible = true; canard.x = p.x - 76; canard.y = p.y + 4; fig.x = p.x - 92; fig.y = p.y + 4; fig.mode = 'script'; Musique.miaou(1.3, 0.06); } },
       { jusqua: (j) => { canard.x += 120 * j.dt; fig.x += 60 * j.dt; return canard.x >= p.x - 8; } },
       { faire: () => { p.visible = false; chute.actif = true; Musique.choc ? Musique.choc() : Musique.oh(); J.secousse = 0.3;
         const postes = C.postes, ks = Object.keys(CONTENU).filter((id) => CONTENU[id] !== 'georges');
@@ -110,18 +110,18 @@ const Chasse = (() => {
         for (let k = 0; k < 10; k++) J.particule('fumee', p.x + (Math.random() - 0.5) * 20, p.y - 4, { vx: (Math.random() - 0.5) * 30, vy: -6, max: 1 });
       } },
       { attendre: 1.6 },
-      { faire: () => { G.surprendre && G.surprendre('!'); Musique.miaou(1.2, 0.1); G.allerVers([{ x: 520, y: 380 }, { x: 640, y: 440 }], 140); fig.mode = 'script'; fig.x = p.x + 20; } },
+      { faire: () => { G.surprendre && G.surprendre('!'); Musique.miaou(1.2, 0.1); G.allerVers([{ x: 470, y: 304 }, { x: 610, y: 290 }], 140); fig.mode = 'script'; fig.x = p.x + 20; } },
       { jusqua: (j) => { fig.x += 150 * j.dt; fig.y += 40 * j.dt; return !G.chemin || !G.chemin.length; } },
-      { faire: () => { cacherGeorges(J); fig.x = 500; fig.y = 332; fig.mode = 'promeneur'; canard.visible = false; } },
+      { faire: () => { cacherGeorges(J); fig.x = 300; fig.y = 298; fig.mode = 'promeneur'; canard.visible = false; } },
       { dire: K().chute },
-      { faire: () => { chute.actif = false; p.visible = true; p.dir = 'left'; gep.allerVers([{ x: gep.x, y: p.y - 2 }, { x: p.x - 20, y: p.y - 2 }], 70); } },
+      { faire: () => { chute.actif = false; p.visible = true; p.dir = 'left'; gep.allerVers([{ x: 246, y: gep.y }, { x: 246, y: p.y - 2 }, { x: p.x - 20, y: p.y - 2 }], 70); } },
       { jusqua: () => !gep.chemin },
       { faire: () => { gep.dir = 'right'; } },
       { dire: K().geppettoChute },
       { faire: () => { C.jiminy.visible = true; C.jiminy.saut = 0.4; Musique.couic(); gep.dir = 'up'; p.dir = 'up'; } },
       { dire: K().jiminy },
     ], () => {
-      gep.allerVers([{ x: BANC.x, y: p.y - 2 }, BANC], 60, () => { gep.dir = 'right'; });
+      gep.allerVers([{ x: 246, y: p.y - 2 }, { x: 246, y: BANC.y }, BANC], 60, () => { gep.dir = 'right'; });
       J.cinematique = false;
       Q.chasse = 'quete'; S.commencee = true; sauver();
       majHud();
@@ -142,13 +142,11 @@ const Chasse = (() => {
     const k = CONTENU[id], P2 = K().postes[id];
     if (Q.chasse !== 'quete') return P2.avant;
     if (trouve(k)) return P2.fait;
-    J.jouerScript([{ dire: P2.intro }], () => {
-      JeuxAtelier.lancer(id, J, (ok) => {
-        if (!ok) { J.cinematique = false; return; }
-        const ca = J.carte.postes[id];
-        if (k === 'georges') trouverGeorges(J, ca); else decouvrir(k, J, ca);
-      });
-    });
+    JeuxAtelier.lancer(id, J, (ok) => {
+      if (!ok) { J.cinematique = false; return; }
+      const ca = J.carte.postes[id];
+      if (k === 'georges') trouverGeorges(J, ca); else decouvrir(k, J, ca);
+    }, P2.intro);
     return null;
   }
   // ce que montre chaque trésor sur la carte, selon que son souvenir a été retrouvé ou non
@@ -424,7 +422,7 @@ const Chasse = (() => {
     if (pin && pin.lueur > 0) { const r = 14 + Math.round(Math.sin(J.t * 6) * 2); g.globalAlpha = Math.min(1, pin.lueur); g.drawImage(sprLum(r, 'neon'), Math.round(pin.x - r), Math.round(pin.y - 12 - r)); for (let k = 0; k < 6; k++) { const a = J.t * 4 + k; g.fillStyle = '#cfe6ff'; g.fillRect(Math.round(pin.x + Math.cos(a) * 12), Math.round(pin.y - 12 + Math.sin(a) * 10), 1, 1); } g.globalAlpha = 1; }
     if (Q.chasse === 'gagne') { // la phrase flotte au-dessus de l'établi
       ORDRE.forEach((k, i) => {
-        const sym = Grenier.symbole(k), x = 166 + i * 17, y = 196 + Math.round(Math.sin(J.t * 2 + i) * 1.5);
+        const sym = Grenier.symbole(k), x = 156 + i * 17, y = 184 + Math.round(Math.sin(J.t * 2 + i) * 1.5);
         g.globalAlpha = 0.55; g.drawImage(sprLum(9, 'xmas'), x - 5, y - 4); g.globalAlpha = 1;
         g.drawImage(sym, x - 4, y - 5);
       });
@@ -457,7 +455,7 @@ const Chasse = (() => {
           Q.chasse = 'gagne'; majHud();
           // Geppetto : quelqu'un attend Ismae dehors… le cadeau (finale.js)
           const gep = J.carte.geppetto; gep.dir = 'right';
-          J.jouerScript([{ attendre: 0.4 }, { dire: CONFIG.finale.geppetto }], () => Indices.suite(CONFIG.finale.suite, () => { J.cinematique = false; J.reperes = [{ visible: true, x: 360, y: 452 }]; }));
+          J.jouerScript([{ attendre: 0.4 }, { dire: CONFIG.finale.geppetto }], () => Indices.suite(CONFIG.finale.suite, () => { J.cinematique = false; J.reperes = [{ visible: true, x: 320, y: 352 }]; }));
         });
       }));
     });

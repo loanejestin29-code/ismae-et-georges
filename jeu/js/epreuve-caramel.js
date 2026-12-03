@@ -62,12 +62,10 @@ const EpreuveCaramel = (() => {
       { faire: () => { lin.dir = 'left'; p.dir = 'right'; } },
       { dire: S.debut.slice(1) },
       // le tablier, sans texte par-dessus : Linguini le tend, Ismae le prend et l'enfile
-      { faire: () => { J.regard = { x: (p.x + lin.x) / 2, y: p.y }; J.zoomer(0.6, 0.6); } }, // gros plan (environ 1,5 fois plus près)
-      { attendre: 0.7 },
+      { attendre: 0.4 },
       { faire: () => tablier.debut(J, lin) },
       { jusqua: () => tablier.fini },
       { attendre: 0.3 },
-      { faire: () => { J.zoomer(1, 0.6); J.regard = null; } },
       { dire: S.tablier },
       { dire: S.fin },
     ], () => { J.cinematique = false; J.acteurs = null; Q.caramel = 'commande'; reperes(J); lin.pauseT = 0.5; });

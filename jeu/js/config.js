@@ -201,7 +201,7 @@ const CONFIG = {
     travail: [['tom', 'Doucement, hein. Rien ne presse.']],
     aie: [['ismae', 'Aïe, je me suis coupé le doigt !']],
     appel: [['ismae', 'Loane ! Viens me faire un bisou magique !']],
-    reponse: [['loane', 'Viens le chercher ! 😏']],
+    reponse: [['loane', 'Viens le chercher !']],
     victoire: [
       ['loane', 'Bon, t\'as réussi à m\'attraper !'],
       ['loane', 'Tu viens de réussir ta première épreuve !'],
@@ -259,7 +259,7 @@ const CONFIG = {
     colere: [['roi', 'QUOI ?! C\'est impossible ! Il a triché ! Shérif, faites quelque chose !'], ['sherif', 'Euh… bravo ?']],
     boude: [['roi', 'Pff. Puisque c\'est comme ça, je boude.']],
     pouce: ['Le roi Jean se met à sucer son pouce…'],
-    pleure: [['roi', 'Mamaaaaan ! 😭'], ['roi', 'Personne ne m\'aime ! Même pas le chat !'], ['sire', 'Allons, allons, Sire… Ce n\'était qu\'un chat.'], ['roi', 'Snif… Gardes ! Rendez-lui son… snif… son chat.']],
+    pleure: [['roi', 'Mamaaaaan !'], ['roi', 'Personne ne m\'aime ! Même pas le chat !'], ['sire', 'Allons, allons, Sire… Ce n\'était qu\'un chat.'], ['roi', 'Snif… Gardes ! Rendez-lui son… snif… son chat.']],
     retrouvailles: [['ismae', 'Georges ! Tu m\'as manqué, mon vieux.'], 'Georges se frotte contre ses jambes en ronronnant très fort.'],
     robin: [
       ['robin', 'Joli tir, l\'ami ! Même moi, j\'aurais eu du mal à faire mieux.'],
@@ -883,7 +883,7 @@ const CONFIG = {
       'Loane prend la main d\'Ismae. Devant eux, la brume commence à se lever…',
     ],
     // le texte final (codé, pour que la surprise ne se lise pas dans le code)
-    fin: 'dJSIgUWahJndgEGbgUGZgQXdil6wkBCdlBipAKeZyVHduVmdhdCbgUGZg4WaGJCIsIyj4+OpdKOIlxmYtV2cuVGIyV2cp5WYnJ3bgA6wgUmc1RnblZXYgUmbVJCIsISIgMVSSFEUgQkTBxUWF50UJREIAOMITJVVPpEIYVVREJCIsISIgUUQNNVSgw0iD/kTggVVFl1TKJyW',
+    fin: '==QXiECIllWYyZHIhxGIlRGI0VnYpOMZgQXZgYKgiXmc1RnblZXYnwGIlRGIulmRiwiIhAyUJJVQQBCROFETZVkTTlERgA4wgMlUV9kSggVVFRkIsISIgUUQNNVSgw0iD/kTggVVFl1TKJyW',
     // ------------------------------------------------------------ le quiz : les questions et les bonnes réponses
     // (classement : 3 points par plat à sa place, 1 point à une place près ; inventaire : 2 points par bon objet ;
     //  questions à choix : 3 points ; il faut « seuil » du total pour obtenir la fiche)
@@ -1011,11 +1011,11 @@ const CONFIG = {
       horloge: {
         titre: 'La grande horloge', plateau: 'ROUES',
         aide: ['Glisse une roue sur un axe : vert, elle engrène · puis tourne la manivelle', 'Glisse une roue sur un axe : vert, elle engrène · puis tourne la manivelle'],
-        debut: 'Pose les roues sur les axes pour relier la manivelle (à gauche) à la porte du coucou (en haut à droite). Deux roues qui se touchent tournent ensemble… chacune dans l\'autre sens !',
+        debut: 'Pose les quatre roues sur les axes pour relier la manivelle (à gauche) à la porte du coucou (en haut à droite) : chacune a sa place. Deux roues qui se touchent tournent ensemble… chacune dans l\'autre sens !',
         bouton: 'UN INDICE', indice: 'Regarde ce qui clignote : cette roue-là, sur cet axe-là.', indiceEnlever: 'Cette roue-là n\'est pas à sa place : enlève-la, remets-la sur le plateau.',
         indiceManivelle: 'Tout est en place ! Tourne la manivelle dans le sens de la flèche.',
         relie: 'Ça engrène jusqu\'à la porte ! Tourne la manivelle pour voir…', manque: 'La porte du coucou ne bouge pas : il manque des roues entre les deux.',
-        sens: 'La roue de la porte tourne à l\'envers ! Il faut une roue de plus… ou de moins.', coince: 'Ça coince ! Des roues se bloquent les unes les autres.',
+        sens: 'La roue de la porte tourne à l\'envers ! Essaie un autre chemin : il faut les quatre roues.', coince: 'Ça coince ! Des roues se bloquent les unes les autres.',
         chevauche: 'Trop grosse pour cet axe : elle frotte contre une autre roue.', gagne: 'Coucou ! Et voilà ton écharpe autour de son cou.',
       },
       theatre: {
@@ -1048,9 +1048,9 @@ const CONFIG = {
         gagne: 'Clic ! Le tiroir s\'ouvre.',
       },
       magicien: {
-        titre: 'L\'automate magicien',
+        titre: 'L\'automate magicien', cle: 'TOURNE LA CLÉ',
         aideCle: ['Touche trois fois la clé pour remonter l\'automate', 'Clique trois fois sur la clé pour remonter l\'automate'], regarde: ['Suis bien le bon chapeau…', 'Suis bien le bon chapeau…'], aide: ['Touche le chapeau où se cache Georges', 'Clique sur le chapeau où se cache Georges'],
-        debut: 'Remonte l\'automate. Il va montrer où est Georges, puis mélanger ses chapeaux. Ne le quitte pas des yeux !',
+        debut: 'D\'abord, remonte l\'automate : touche trois fois la grosse clé dorée, dans son dos. Il va montrer où est Georges, puis mélanger ses chapeaux. Ne le quitte pas des yeux !',
         figaro: 'Raté : c\'est Figaro ! Il se moque de toi. On recommence.', manche: ['Bien vu ! Il va plus vite, maintenant.', 'Encore ! Attention : quatre chapeaux.'],
         gagne: 'Georges ! Le voilà !',
       },
@@ -1097,7 +1097,7 @@ const CONFIG = {
     linge: ['Une chaussette rouge sèche toute seule au milieu des draps. Mystère.'],
     poubelles: ['Georges fait semblant de ne pas être intéressé.'],
     puits: ['Une vieille pompe. Elle grince comme un chat de mauvaise humeur.'],
-    coeur: ['Un cœur est gravé dans l\'écorce : « I + ♥ ».'],
+    coeur: ['Deux initiales sont gravées dans l\'écorce, au milieu d\'un cœur : « I + L ».'],
     barriere: ['La rue est barrée par des travaux. On reviendra plus tard.'],
     chatFenetre: ['Un chat te regarde depuis sa fenêtre. Il a l\'air de te juger.'],
     chatToits: ['Là-haut, un chat se promène sur les toits comme un funambule.'],

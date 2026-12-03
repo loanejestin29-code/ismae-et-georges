@@ -115,12 +115,15 @@ const Service = (() => {
     E.alertes[cle] = E.t + delai;
     remy(pose, T().remy[cle]);
   }
-  // les petits conseils de Rémy, la première fois qu'on arrive à un poste
+  // les petits conseils de Rémy, la première fois qu'on arrive à un poste : dans la boîte de dialogue, le jeu en
+  // pause et l'image rétrécie juste au-dessus (on voit bien le poste pendant qu'il explique)
   function conseil(cle) {
     if (vus[cle]) return;
     vus[cle] = true;
     const t = T().conseils[cle];
-    if (t) remy('parle', t, 5.5);
+    if (!t) return;
+    E.remyPose = 'parle'; $('cui-bulle').hidden = true; E.bulleT = 0;
+    E.J.dire([['remy', t]], () => { if (E) E.remyPose = 'neutre'; });
   }
 
   // ------------------------------------------------------------ mise en page (recalculée à chaque image)
@@ -1274,7 +1277,7 @@ const Service = (() => {
     particules(g, P);
     g.restore();
   }
-  const vue = { update, draw, pointeur, action() {} };
+  const vue = { update, draw, pointeur, action() {}, reduire: true };
 
   // pour les essais (#test)
   const dev = { etat: () => E, carnet: () => K, note: () => N, servir, aller };

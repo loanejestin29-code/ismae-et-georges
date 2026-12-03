@@ -53,10 +53,10 @@ const Bus = (() => {
   const DIFF = { vitesse: [125, 240], reaction: [1.0, 0.66], decale: 0.3, deux: [0.3, 0.62], bouge: 0.55, resteMax: 2 };
   const LANE = 26, NL = 3;
   let E = null;
-  // Les repères qui marquent la progression (en fraction du trajet) : la galerie anti-avalanche des montagnes, le
-  // pont sur la rivière gelée au cœur de la forêt, le passage à niveau de la campagne, la place du village et son
-  // grand sapin, puis la tour des remparts de Montaigu.
-  const REP = { galerie: [0.085, 0.125], riviere: 0.27, rails: 0.465, place: 0.765, tour: 0.955 };
+  // Les repères qui marquent la progression (en fraction du trajet) : le pont sur la rivière gelée au cœur de la
+  // forêt, le passage à niveau de la campagne, la place du village et son grand sapin, puis la tour des remparts
+  // de Montaigu.
+  const REP = { riviere: 0.27, rails: 0.465, place: 0.765, tour: 0.955 };
   const RIV = { y: REP.riviere * 18000, h: 46 }, RAIL = { y: REP.rails * 18000, h: 14 };
   // La lumière du jour avance avec le trajet : début d'après-midi en montagne, lumière froide sous les sapins,
   // heure dorée sur la campagne, crépuscule bleu dans les petites villes, nuit à Montaigu (fenêtres et
@@ -808,27 +808,6 @@ const Bus = (() => {
     for (let y = -40 + (Math.floor(E.d) % 120); y < h; y += 120) if (enVille(ici(y))) {
       for (let x = rx - 12; x < rx + rw + 12; x += 2) { const yy = y + Math.round(Math.sin((x - rx + 12) / (rw + 24) * Math.PI) * 6); g.fillStyle = '#2a2632'; g.fillRect(x, yy, 2, 1); if ((x >> 1) % 3 === 0) { g.fillStyle = ['#ff6a5a', '#ffd24a', '#7ad0ff', '#7aff9a'][(x >> 1) % 4]; g.fillRect(x, yy + 1, 2, 2); } }
     }
-    // la galerie anti-avalanche des montagnes : piliers à gauche, son toit fait de l'ombre sur la route
-    { const ya = sy(REP.galerie[1] * LONGUEUR), yb = sy(REP.galerie[0] * LONGUEUR); if (yb > -20 && ya < h + 20) {
-      const top = Math.max(-10, ya), bot = Math.min(h + 10, yb);
-      g.fillStyle = 'rgba(20,24,50,0.34)'; g.fillRect(rx - 14, top, rw + 20, bot - top);
-      // le toit de la galerie (une dalle de béton enneigée, 56 pixels de large), adossé à la paroi rocheuse
-      const tx = rx - 70;
-      g.fillStyle = '#5a5e6c'; g.fillRect(tx - 10, top, 10, bot - top); g.fillStyle = '#7a7e8c'; for (let y = top + ((Math.floor(E.d) % 12)); y < bot; y += 12) g.fillRect(tx - 10, y, 7, 5); // la paroi
-      g.fillStyle = '#f4f8ff'; g.fillRect(tx, top, 56, bot - top); g.fillStyle = '#dde6f2'; g.fillRect(tx + 40, top, 16, bot - top);
-      g.fillStyle = 'rgba(150,170,210,0.25)'; for (let y = top - 30 + (Math.floor(E.d) % 30); y < bot; y += 30) { g.beginPath(); g.ellipse(tx + 24, y, 18, 5, 0, 0, Math.PI * 2); g.fill(); }
-      g.fillStyle = '#b8c2d4'; g.fillRect(tx + 54, top, 2, bot - top); g.fillStyle = '#ffffff'; g.fillRect(tx + 52, top, 2, bot - top); // la corniche de neige
-      if (ya > 0) { g.fillStyle = '#8a8e9a'; g.fillRect(tx, ya, 58, 3); } if (yb < h) { g.fillStyle = '#6a6e7a'; g.fillRect(tx, yb - 3, 58, 3); }
-      for (let y = Math.floor((top - (Math.floor(E.d) % 22)) / 22) * 22 + (Math.floor(E.d) % 22); y < bot; y += 22) { g.fillStyle = '#8a8e9a'; g.fillRect(rx - 12, y, 8, 6); g.fillStyle = '#b4b8c4'; g.fillRect(rx - 12, y, 8, 2); g.fillStyle = 'rgba(20,24,50,0.4)'; g.fillRect(rx - 4, y + 2, 10, 3); }
-      g.fillStyle = '#6a6e7a'; g.fillRect(rx + rw + 4, top, 3, bot - top); // le bord du toit, au-dessus de la route
-    } }
-    // l'ombre des nuages qui glisse sur la montagne et la campagne (de la profondeur, sans rien cacher de la route)
-    for (let k = 0; k < 3; k++) {
-      const per = 520, yy = ((E.d * 0.9 + k * 190) % per), ry = Math.round(h - yy + 60), p2 = ici(Math.max(0, Math.min(h - 1, ry)));
-      if (p2 !== 'montagne' && p2 !== 'campagne') continue;
-      const cx = ((k * 211 + t * 6) % (w + 160)) - 80;
-      g.fillStyle = 'rgba(40,50,96,0.06)'; g.beginPath(); g.ellipse(cx, ry, 90, 40, 0.2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(cx + 50, ry + 14, 60, 26, 0, 0, Math.PI * 2); g.fill();
-    }
     // la lumière du jour (une teinte multipliée sur toute l'image), puis, la nuit venue, les fenêtres, les réverbères et les phares
     const N = nuit(f);
     g.globalCompositeOperation = 'multiply'; g.fillStyle = teinte(f); g.fillRect(-4, 0, w + 8, h); g.globalCompositeOperation = 'source-over';
@@ -1025,6 +1004,10 @@ const Bus = (() => {
     if (flash) etapes.push(
       { faire: () => { Musique.klaxon(); flash.phares = 1.4; p.dir = 'right'; } },
       { jusqua: (j) => (flash.phares -= j.dt) <= 0 },
+      // il roule jusqu'à Ismae pour lui parler
+      { faire: () => { flash.roule = true; Musique.vroum(); } },
+      { jusqua: (j) => { const stop = p.x + Montaigu.flash(-1).ax + 10; flash.x = Math.max(stop, flash.x - 110 * j.dt); return flash.x <= stop; } },
+      { faire: () => { flash.roule = false; } },
       { dire: B.flash },
       { faire: () => { Musique.victoire(); Indices.gagner(3, () => { indice = true; }); } },
       { jusqua: () => indice },

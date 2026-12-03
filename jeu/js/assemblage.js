@@ -137,10 +137,14 @@ const Assemblage = (() => {
     if (!E) return;
     const w = V.w, h = V.h, P = PX.painter(g.canvas), L = mise(V);
     g.drawImage(decor(w, h), 0, 0);
-    // le plateau des éléments
-    g.fillStyle = 'rgba(18,13,34,0.9)'; g.fillRect(L.plateau.x, L.plateau.y, L.plateau.w, L.plateau.h);
-    g.fillStyle = 'rgba(80,100,160,0.25)'; for (let y = L.plateau.y + 3; y < L.plateau.y + L.plateau.h; y += 6) g.fillRect(L.plateau.x + 2, y, L.plateau.w - 4, 1);
-    g.fillStyle = '#e8b54a'; g.fillRect(L.plateau.x, L.plateau.y, L.plateau.w, 1); g.fillRect(L.plateau.x, L.plateau.y + L.plateau.h - 1, L.plateau.w, 1);
+    // le plateau des éléments : un lit de neige tassée, gris-bleu clair (le charbon, les bras, les cailloux et
+    // l'écharpe se voient bien dessus, et les boules blanches aussi)
+    const pl = L.plateau;
+    g.fillStyle = '#1d1a34'; g.fillRect(pl.x - 1, pl.y - 1, pl.w + 2, pl.h + 2);
+    g.fillStyle = '#b6c6da'; g.fillRect(pl.x, pl.y, pl.w, pl.h);
+    g.fillStyle = '#c6d4e6'; for (let y = pl.y + 3; y < pl.y + pl.h; y += 6) g.fillRect(pl.x + 2, y, pl.w - 4, 2);
+    g.fillStyle = '#eef4fb'; g.fillRect(pl.x, pl.y, pl.w, 1); g.fillRect(pl.x, pl.y, 1, pl.h);
+    g.fillStyle = '#8ea2bf'; g.fillRect(pl.x, pl.y + pl.h - 1, pl.w, 1); g.fillRect(pl.x + pl.w - 1, pl.y, 1, pl.h);
     for (const p of E.pieces) {
       if (p.pose || (E.prise && E.prise.p === p)) continue;
       g.drawImage(p.img, p.tx, p.ty, p.w * p.st, p.h * p.st);

@@ -63,6 +63,7 @@ const Jeu = (() => {
     const versJeu = (e) => ({ x: (e.clientX * ecran.width) / innerWidth / V.s, y: (e.clientY * ecran.height) / innerHeight / V.s });
     J.versJeu = versJeu;
     ecran.addEventListener('pointerdown', (e) => {
+      if (retrait > 0.05 && !dialogue) return; // l'image du mini-jeu reprend sa place après les explications
       // un mini-jeu qui se manipule au doigt ou à la souris (l'assemblage du bonhomme de neige)
       if (J.vue && J.vue.pointeur && !dialogue) {
         try { ecran.setPointerCapture(e.pointerId); } catch (_) { /* rien */ }
@@ -153,9 +154,11 @@ const Jeu = (() => {
   function ouvrirDialogue(src, fin) {
     let lignes = typeof src === 'string' ? CONFIG.textes[src] : src;
     if (!lignes || !lignes.length) { if (fin) fin(); return; }
-    lignes = lignes.map((l) => (Array.isArray(l) ? { qui: l[0], texte: l[1] } : { qui: null, texte: l }));
+    // (jamais d'émoji dans une bulle : ça fait tache à côté du pixel art)
+    const net = (t) => String(t).replace(/\s*\p{Extended_Pictographic}\uFE0F?/gu, '');
+    lignes = lignes.map((l) => (Array.isArray(l) ? { qui: l[0], texte: net(l[1]) } : { qui: null, texte: net(l) }));
     dialogue = { lignes, i: 0, n: 0, fin };
-    $('dialogue').hidden = false;
+    $('dialogue').hidden = false; document.body.classList.add('parle');
     majLigne();
   }
   function majLigne() {
@@ -180,33 +183,21 @@ const Jeu = (() => {
     $('dialogue').classList.toggle('narration', !p);
     dialogue.qui = l.qui;
     majDialogue();
-    placerDialogue(true);
   }
-  // La boîte de dialogue ne doit jamais cacher ce qui raconte l'histoire : si, en bas, elle recouvre
-  // Ismae, Georges, celui qui parle ou un acteur de la scène (J.acteurs), elle passe en haut de l'écran
-  // (et redescend à la ligne suivante si la voie est libre).
+  // La boîte de dialogue reste toujours en bas de l'écran. Si elle recouvre Ismae, Georges, celui qui parle
+  // ou un acteur de la scène (J.acteurs), c'est la scène qui remonte un peu (la caméra descend, voir vise()).
   J.acteurs = null;
-  let placeT = 0;
-  function boitesActeurs() {
-    const k = V.s / Math.min(window.devicePixelRatio || 1, 3), cx = Math.round(cam.x), cy = Math.round(cam.y), out = [];
+  function acteursVus() {
     const liste = [J.joueur, J.georges].concat(J.acteurs || []);
     if (dialogue && dialogue.qui) for (const e of J.pnj || []) if (e.id === dialogue.qui) liste.push(e);
-    for (const e of liste) {
-      if (!e || e.visible === false || e.x === undefined) continue;
-      const h = e.hauteur || 36, w = e.largeur || 12, sol = e.y - (e.h || 0); // (Rémy, Jiminy : perchés sur un meuble)
-      out.push({ l: (e.x - w - cx) * k, r: (e.x + w - cx) * k, t: (sol - h - cy) * k, b: (sol + 4 - cy) * k });
-    }
-    return out;
+    return liste.filter((e) => e && e.visible !== false && e.x !== undefined);
   }
-  function placerDialogue(nouvelle) {
+  // la boîte de dialogue, en pixels du jeu (null si elle est fermée)
+  function boiteJeu() {
     const el = $('dialogue');
-    if (el.hidden || !carte) return;
-    const B = boitesActeurs();
-    const cache = () => { const r = el.getBoundingClientRect(); return B.some((b) => b.r > r.left && b.l < r.right && b.b > r.top && b.t < r.bottom); };
-    if (nouvelle) el.classList.remove('haut');
-    if (!cache()) return;
-    el.classList.toggle('haut');
-    if (cache()) el.classList.toggle('haut'); // cachés des deux côtés : on garde la place habituelle
+    if (!dialogue || el.hidden) return null;
+    const r = el.getBoundingClientRect(), k = ecran.height / innerHeight / V.s;
+    return { l: r.left * k, r: r.right * k, t: r.top * k };
   }
   function majDialogue() {
     const l = dialogue.lignes[dialogue.i].texte;
@@ -216,7 +207,7 @@ const Jeu = (() => {
   function fermerDialogue() {
     const f = dialogue.fin;
     dialogue = null;
-    $('dialogue').hidden = true;
+    $('dialogue').hidden = true; document.body.classList.remove('parle');
     if (f) f();
   }
   function action() {
@@ -279,7 +270,7 @@ const Jeu = (() => {
     J.georges.x = gx; J.georges.y = gy; J.georges.etat = 'marche';
     J.trace = [{ x: gx, y: gy }, { x: a.x, y: a.y }];
     J.pnj = carte.pnj;
-    J.particules = [];
+    J.particules = []; J.acteurs = null;
     Musique.etouffer(carte.ambiance === 'interieur' || carte.ambiance === 'magasin');
     camera(true);
     if (J.onCarte) J.onCarte(carte);
@@ -309,6 +300,19 @@ const Jeu = (() => {
     let tx = p.x - w / 2, ty = p.y - 24 - h / 2;
     tx = carte.w <= w ? (carte.w - w) / 2 : Math.max(0, Math.min(carte.w - w, tx));
     ty = carte.h <= h ? (carte.h - h) / 2 : Math.max(0, Math.min(carte.h - h, ty));
+    // pendant un dialogue : la scène remonte juste assez pour que personne ne soit caché par la boîte
+    const B = !J.vue && boiteJeu();
+    if (B) {
+      let bas = -1e9, haut = 1e9;
+      for (const e of acteursVus()) {
+        const sol = e.y - (e.h || 0), l = e.largeur || 12; // (Rémy, Jiminy : perchés sur un meuble)
+        if (e.x + l - tx < B.l || e.x - l - tx > B.r) continue; // pas au-dessus de la boîte
+        if (sol < ty - 20 || sol > ty + h + 40) continue; // loin de l'écran : il ne compte pas
+        bas = Math.max(bas, sol + 4); haut = Math.min(haut, sol - (e.hauteur || 36));
+      }
+      const besoin = bas - (B.t - 6);
+      if (besoin > ty) ty = Math.max(ty, Math.min(besoin, haut - 4, carte.h - B.t)); // sans couper une tête, ni montrer sous la carte plus que la boîte ne cache
+    }
     return { x: tx, y: ty };
   }
   function camera(snap) {
@@ -345,7 +349,7 @@ const Jeu = (() => {
     for (const e of J.pnj) e.update && e.update(dt, J);
     for (const d of carte.dynamiques) d.update && d.update(dt, J);
     for (const s of J.systemes) s(dt, J);
-    if (J.vue && J.vue.update) J.vue.update(dt, J);
+    if (J.vue && J.vue.update && !(dialogue && J.vue.reduire)) J.vue.update(dt, J); // un mini-jeu attend qu'on ait lu ses explications
     majScript(dt);
     if (dialogue) {
       const l = dialogue.lignes[dialogue.i].texte;
@@ -355,7 +359,6 @@ const Jeu = (() => {
         if (Math.floor(dialogue.n / 3) > Math.floor(avant / 3)) Musique.bip(dialogue.qui ? (CONFIG.personnages[dialogue.qui] || {}).bip || 620 : 480);
         majDialogue();
       }
-      if ((placeT -= dt) < 0) { placeT = 0.2; placerDialogue(false); }
     }
     // la musique est plus forte près de la scène des chats musiciens (on peut la suivre dans la rue)
     if (carte.sourceMusique) {
@@ -580,7 +583,24 @@ const Jeu = (() => {
       g.fillStyle = `rgba(10,6,18,${Math.max(0, Math.min(1, a))})`; g.fillRect(0, 0, V.w, V.h);
     }
     if (zoomAnim) recadrer();
+    else if (retrait > 0.002) reduire();
     else eg.drawImage(buf, 0, 0, V.w * V.s, V.h * V.s);
+  }
+
+  // Pendant les explications d'un mini-jeu (J.vue.reduire), l'image rétrécit au-dessus de la boîte de dialogue :
+  // on voit toute l'épreuve en lisant. Puis elle reprend toute la place.
+  let retrait = 0, hautBoite = 1;
+  function majRetrait(dt) {
+    const cible = dialogue && J.vue && J.vue.reduire ? 1 : 0;
+    if (cible) hautBoite = $('dialogue').getBoundingClientRect().top / innerHeight;
+    retrait += (cible - retrait) * Math.min(1, dt * 9);
+    if (Math.abs(cible - retrait) < 0.003) retrait = cible;
+  }
+  function reduire() {
+    const cw = ecran.width, ch = ecran.height, f = 1 - retrait * (1 - Math.max(0.45, hautBoite - 0.035));
+    const w = Math.round(cw * f), h = Math.round(ch * f), x = Math.round((cw - w) / 2), y = Math.round(ch * 0.012 * retrait);
+    eg.fillStyle = '#0b0816'; eg.fillRect(0, 0, cw, ch);
+    eg.drawImage(buf, 0, 0, V.w, V.h, x, y, w, h);
   }
 
   // pendant un changement de zoom : on n'affiche qu'une partie de l'image, qui s'agrandit ou se resserre
@@ -608,6 +628,7 @@ const Jeu = (() => {
     last = now;
     if (J.secousse > 0) J.secousse = Math.max(0, J.secousse - dt);
     if (actif && !J.enPause && !J.overlay) update(dt);
+    majRetrait(dt);
     if (!J.enPause) render();
     image(boucle);
   }
@@ -634,7 +655,7 @@ const Jeu = (() => {
   J.enPause = false;
   J.pause = (oui) => { J.enPause = oui; if (oui && J.relacher) J.relacher(); };
   // (mode d'essai #test seulement) faire avancer le jeu de n images d'un coup, sans attendre l'horloge du navigateur
-  if (location.hash.startsWith('#test')) J.pas = (n = 1, dt = 1 / 30) => { for (let k = 0; k < n; k++) { if (actif && !J.enPause && !J.overlay) update(dt); } render(); };
+  if (location.hash.startsWith('#test')) J.pas = (n = 1, dt = 1 / 30) => { for (let k = 0; k < n; k++) { if (actif && !J.enPause && !J.overlay) update(dt); majRetrait(dt); } render(); };
   J.V = V; J.cam = cam;
   return J;
 })();

@@ -1,20 +1,19 @@
 // =====================================================================
 //  parc.js — LE PARC, la fin du jeu (lancé par finale.js après l'éclair de magie, au sortir de la forêt).
 //
-//  1. LE TRAVELLING (vue de côté, en parallaxe) : Ismae et Loane passent les grilles du parc et remontent
-//     la grande rue de Noël, main dans la main, Georges sur leurs talons. Plusieurs plans défilent :
-//       · le ciel étoilé, la lune, les collines au loin ;
-//       · les attractions qui dépassent des toits : la tour qui monte et descend, la grande roue, le manège
-//         volant, la montagne rouge et son petit train de la mine, les montagnes russes… et, au bout, le château ;
-//       · la rue : des façades à l'ancienne collées les unes aux autres (enseignes, auvents rayés, vitrines
-//         allumées, guirlandes), les réverbères, la place du grand sapin, le carrousel, le tramway à cheval,
-//         la foule qui se promène (oreilles de souris, ballons), deux mascottes en costume à l'entrée, et les amis de
-//         l'aventure qui acclament le couple au passage ;
-//       · le premier plan : des silhouettes de visiteurs qui passent devant la caméra.
-//     Au bout de la rue, sur la place du château, le couple s'arrête et se retourne ; la caméra s'approche.
-//  2. L'IMAGE FINALE : le château en grand, éclairé par les projecteurs et les couleurs du spectacle, ses
-//     reflets dans les douves, les sapins illuminés, la foule de dos ; Ismae, Loane et Georges de dos au
-//     premier plan. Le feu d'artifice monte en puissance, une fée trace un arc d'étincelles jusqu'à la grande
+//  1. LA MONTÉE (en perspective, un peu moins de quinze secondes) : la caméra suit Ismae et Loane de dos, main
+//     dans la main, Georges à côté d'eux ; ils passent les grilles du parc (deux mascottes en costume les accueillent)
+//     et remontent la grande rue de Noël jusqu'à la grande arche qui la ferme : le château est derrière, on ne le
+//     voit pas (seule une lueur magique monte de derrière l'arche). De chaque côté, des immeubles à l'ancienne, en
+//     relief (certains avancent sur le trottoir), leurs enseignes, auvents rayés et vitrines allumées ; sur les
+//     toits, des chats (assis, ou qui se promènent), des pigeons, un orchestre de chats, le père Noël et son traîneau,
+//     un bonhomme de neige, des cheminées qui fument ; au-dessus, la tour qui monte et descend, la grande roue, le
+//     manège volant, la montagne rouge, les montagnes russes ; des guirlandes en travers de la rue, des réverbères,
+//     la neige qui tombe, la foule (oreilles de souris, ballons qui s'envolent), et les amis de l'aventure qui sautent
+//     et lancent des cœurs au passage. Sous l'arche, la lumière dorée envahit tout…
+//  2. L'IMAGE FINALE, la découverte : le château en grand, d'abord éteint, s'allume de bas en haut dans une vague
+//     d'étincelles ; puis les projecteurs, les couleurs du spectacle, ses reflets dans les douves, les sapins
+//     illuminés, la foule de dos ; Ismae, Loane et Georges de dos au premier plan. Le feu d'artifice monte en puissance, une fée trace un arc d'étincelles jusqu'à la grande
 //     flèche, des gerbes jaillissent des tours, trois cœurs éclatent… et finale.js affiche le texte final.
 //  Tout est dessiné ici, au pixel près ; rien n'est dans une carte.
 // =====================================================================
@@ -177,7 +176,7 @@ const Parc = (() => {
       P.rect(0, 0, w, toit, mur[1]); P.hline(0, 0, w, '#eef3fb'); P.hline(0, 1, w, '#dfe7f4'); P.rect(Math.round(w / 2) - 8, 2, 16, 3, mur[2]);
       for (let x = 2; x < w - 2; x += 4) P.px(x, toit - 2, mur[2]);
     }
-    return { img: PX.outline(c, '#1a1428'), lum, amp, w: w + 2, h: h + 2 };
+    return { img: PX.outline(c, '#1a1428'), lum, amp, w: w + 2, h: h + 2, mur, toit, style };
   }
 
   // ------------------------------------------------------------ les décors de la rue
@@ -204,10 +203,11 @@ const Parc = (() => {
     for (let k = 0; k < 26; k++) { const a = r() * Math.PI * 2, d = r() * 12; const x = Math.round(15 + Math.cos(a) * d), y = Math.round(17 + Math.sin(a) * d); P.px(x, y, '#fff0b0'); amp.push([x, y]); }
     return { img: PX.outline(c, '#0a1a10'), amp };
   }
-  function grille(w, h) {
+  // ouvert : une arche (les barreaux ne descendent pas jusqu'au sol : on passe dessous)
+  function grille(w, h, ouvert) {
     const { c, P } = mk(w, h);
     for (const x0 of [0, w - 22]) { P.rect(x0, 26, 22, h - 26, '#8a4a3a'); for (let y = 28; y < h; y += 5) for (let x = x0 + ((y / 5) % 2) * 4; x < x0 + 22; x += 8) P.rect(x, y, 7, 4, y % 10 ? '#9a5444' : '#7a4030'); P.rect(x0 - 2, 22, 26, 5, '#c8b8a0'); P.hline(x0 - 2, 22, 26, '#eef3fb'); P.rect(x0 + 6, 8, 10, 14, '#2a2638'); P.rect(x0 + 8, 10, 6, 10, '#ffe0a0'); }
-    for (let x = 22; x < w - 22; x++) { const t = (x - 22) / (w - 44), y = Math.round(28 - Math.sin(t * Math.PI) * 18); P.px(x, y, '#2a2638'); P.px(x, y + 1, '#2a2638'); if (x % 6 === 0) P.vline(x, y + 2, h - y - 2, '#2a2638'); if (x % 4 === 0) P.px(x, y - 1, LUMIERES[(x / 4) % 5]); }
+    for (let x = 22; x < w - 22; x++) { const t = (x - 22) / (w - 44), y = Math.round(28 - Math.sin(t * Math.PI) * 18); P.px(x, y, '#2a2638'); P.px(x, y + 1, '#2a2638'); if (x % 6 === 0) P.vline(x, y + 2, ouvert ? Math.min(h - y - 2, 6 + Math.round(Math.sin(t * Math.PI) * 6)) : h - y - 2, '#2a2638'); if (x % 4 === 0) P.px(x, y - 1, LUMIERES[(x / 4) % 5]); }
     const sw = 70, sx = Math.round(w / 2 - sw / 2); P.rect(sx, 2, sw, 12, '#1e2a5a'); P.rect(sx + 1, 3, sw - 2, 10, '#2c3e8e'); P.hline(sx, 2, sw, OR[3]); P.hline(sx, 13, sw, OR[2]); Arendelle.texte(P, 'BIENVENUE', Math.round(w / 2 - Arendelle.largeurTexte('BIENVENUE') / 2), 6, OR[4]);
     return { img: c, lum: [[11, 15], [w - 11, 15]] };
   }
@@ -224,31 +224,6 @@ const Parc = (() => {
     P.ellipse(2, 15, 2, 2, '#ffffff'); P.ellipse(16, 13, 2, 2, '#ffffff'); line(P, 6, 16, 3, 15, N); line(P, 12, 16, 15, 13, N);
     return PX.outline(c, '#08060c');
   }
-  // le tramway à cheval de la grande rue (il descend la rue, vers la gauche), et ses passagers
-  function dessinTram(g, P, x, y, t, pass) {
-    x = Math.round(x); y = Math.round(y);
-    const ph = Math.floor(t * 5) % 2, b = ph;
-    // le cheval
-    const hx = x, hy = y - b;
-    for (const [k, lx] of [[0, 7], [1, 10], [2, 19], [3, 22]]) { const pas = (ph + k) % 2; P.vline(hx + lx + (pas ? 1 : 0), hy - 11, 10, k % 2 ? '#c8c0b0' : '#e0d8c8'); P.px(hx + lx + (pas ? 1 : 0), hy - 1, '#3a2a2a'); }
-    P.ellipse(hx + 15, hy - 16, 10, 6, '#ece4d4'); P.hline(hx + 8, hy - 21, 14, '#f8f2e6');
-    line(P, hx + 8, hy - 18, hx + 4, hy - 24, '#ece4d4', 6); P.rect(hx - 3, hy - 28, 9, 6, '#ece4d4'); P.rect(hx - 6, hy - 26, 4, 4, '#e0d8c8'); P.px(hx - 6, hy - 24, '#8a7a6a'); P.px(hx, hy - 27, '#1d1626'); P.rect(hx + 3, hy - 31, 2, 3, '#ece4d4');
-    for (let k = 0; k < 7; k++) P.px(hx + 5 + k, hy - 27 + k, '#8a7458'); P.vline(hx + 25, hy - 18, 8, '#8a7458'); // la crinière, la queue
-    P.hline(hx + 6, hy - 17, 18, '#c8343a'); P.hline(hx + 6, hy - 13, 18, '#c8343a'); P.rect(hx - 1, hy - 36, 2, 4, '#e83050'); P.px(hx, hy - 37, '#ffd24a');
-    line(P, hx + 23, hy - 15, x + 34, y - 13, '#5a3a2a');
-    // la voiture : caisse verte et or, banquettes, auvent rayé, lanternes, roues rouges
-    const cx = x + 34;
-    P.rect(cx, y - 22, 58, 13, '#2c6a4a'); P.hline(cx, y - 22, 58, OR[3]); P.hline(cx, y - 10, 58, OR[2]); for (let k = 0; k < 6; k++) P.rect(cx + 3 + k * 9, y - 19, 6, 6, '#245a3e');
-    for (const px of [cx + 1, cx + 56]) P.vline(px, y - 40, 18, OR[2]); P.vline(cx + 28, y - 40, 18, OR[1]);
-    for (let i = 0; i < 62; i++) { const bb = Math.floor(i / 6) % 2; P.vline(cx - 2 + i, y - 44, 4 + (i % 6 === 3 ? 1 : 0), bb ? '#f4ecd8' : '#c8343a'); }
-    P.hline(cx - 2, y - 45, 62, OR[3]);
-    (pass || []).forEach((p, k) => { const px = cx + 6 + k * 10, py = y - 30; P.rect(px - 3, py + 3, 7, 6, p[1]); P.ellipse(px, py, 3, 3, p[0]); P.hline(px - 3, py - 3, 7, p[2]); P.px(px - 1, py, '#1d1626'); if (p[3]) { P.ellipse(px - 2, py - 4, 1, 1, '#141018'); P.ellipse(px + 2, py - 4, 1, 1, '#141018'); } });
-    for (const wx of [cx + 10, cx + 48]) { P.ellipse(wx, y - 6, 6, 6, '#c8343a'); P.ellipse(wx, y - 6, 4, 4, '#2a1e2e'); for (let k = 0; k < 4; k++) { const a = t * 3 + k * Math.PI / 4; line(P, wx, y - 6, Math.round(wx + Math.cos(a) * 4), Math.round(y - 6 + Math.sin(a) * 4), '#e8b440'); } P.px(wx, y - 6, OR[4]); }
-    P.rect(cx - 4, y - 18, 4, 2, '#5a3a2a'); P.rect(cx - 3, y - 28, 2, 10, '#2a2638'); // le marchepied et le cocher
-    for (const lx of [cx - 1, cx + 58]) { P.rect(lx - 1, y - 30, 3, 4, '#2a2638'); P.px(lx, y - 29, '#fff0b0'); }
-    return [[cx - 1, y - 28], [cx + 58, y - 28]];
-  }
-
   // ------------------------------------------------------------ les attractions (dessinées à chaque image : elles bougent)
   function grandeRoue(g, P, cx, cy, R, t) {
     for (const s of [-1, 1]) { line(P, cx, cy, cx + s * Math.round(R * 0.6), cy + R + 14, '#3a3a5a', 2); }
@@ -257,26 +232,6 @@ const Parc = (() => {
     for (let k = 0; k < 110; k++) { const a = a0 + k / 110 * Math.PI * 2; P.px(Math.round(cx + Math.cos(a) * R), Math.round(cy + Math.sin(a) * R), LUMIERES[(k + Math.floor(t * 4)) % 5]); P.px(Math.round(cx + Math.cos(a) * (R - 4)), Math.round(cy + Math.sin(a) * (R - 4)), '#5a5a80'); }
     for (let k = 0; k < 16; k++) { const a = a0 + k / 16 * Math.PI * 2, x = Math.round(cx + Math.cos(a) * R), y = Math.round(cy + Math.sin(a) * R); P.rect(x - 3, y + 1, 7, 6, ['#c8343a', '#2c6aa8', '#e8b440', '#2c8a5a'][k % 4]); P.rect(x - 2, y + 2, 5, 2, '#ffe0a0'); }
     P.ellipse(cx, cy, 4, 4, OR[3]); P.ellipse(cx, cy, 2, 2, '#fff4c0');
-  }
-  function carrousel(g, P, x, base, t) { // en grand, sur la place, au niveau de la rue
-    const w = 120, x0 = Math.round(x - w / 2), toitY = base - 58;
-    P.rect(x0 + 4, base - 12, w - 8, 12, '#5a3a2a'); P.hline(x0 + 4, base - 12, w - 8, OR[3]); for (let i = 0; i < w - 8; i += 6) P.px(x0 + 6 + i, base - 7, LUMIERES[(i / 6 + Math.floor(t * 4)) % 5]);
-    g.globalAlpha = 0.4; g.fillStyle = '#ffd890'; g.fillRect(x0 + 6, toitY + 6, w - 12, base - 12 - toitY - 6); g.globalAlpha = 1;
-    P.rect(Math.round(x) - 6, toitY + 6, 12, base - 12 - toitY - 6, '#c8343a'); for (let y = toitY + 8; y < base - 12; y += 4) P.hline(Math.round(x) - 6, y, 12, OR[2]);
-    for (let k = 0; k < 8; k++) {
-      const a = t * 0.9 + k / 8 * Math.PI * 2, px = Math.round(x + Math.sin(a) * (w / 2 - 12)), devant = Math.cos(a) > 0;
-      if (!devant) continue;
-      const bb = Math.round(Math.sin(t * 3 + k * 1.3) * 3), dir = Math.cos(a) * Math.sign(Math.sin(a + 0.01)) >= 0 ? 1 : -1;
-      P.vline(px, toitY + 6, base - 12 - toitY - 6, OR[3]);
-      const hy = base - 30 + bb, col = k % 2 ? '#f4ecd8' : '#c8a878';
-      P.rect(px - 6, hy, 12, 6, col); P.rect(px + dir * 5 - 1, hy - 6, 4, 7, col); P.rect(px + dir * 6 - 1, hy - 7, 4, 3, col);
-      P.vline(px - 5, hy + 6, 5, '#8a6a4a'); P.vline(px + 4, hy + 6, 5, '#8a6a4a'); P.px(px + dir * 7, hy - 6, '#1d1626');
-      P.hline(px - 6, hy, 12, '#c8343a'); P.rect(px - 2, hy - 2, 4, 2, OR[3]); P.vline(px - dir * 6, hy + 1, 4, '#d8c0a0');
-    }
-    for (let j = 0; j < 24; j++) { const d = Math.round((w / 2 + 2) * (j / 24)); for (let i = -d; i <= d; i++) P.px(Math.round(x + i), toitY - 24 + j, Math.floor((i + 72) / 8) % 2 ? '#f4ecd8' : '#c8343a'); }
-    for (let i = 0; i < w + 4; i++) { const yy = toitY + (Math.floor(i / 8) % 2 ? 0 : 2); P.vline(x0 - 2 + i, toitY, yy - toitY + 4, Math.floor(i / 8) % 2 ? '#c8343a' : '#e8b440'); if (i % 4 === 0) P.px(x0 - 2 + i, toitY + 1, LUMIERES[(i / 4 + Math.floor(t * 3)) % 5]); }
-    P.vline(Math.round(x), toitY - 34, 10, OR[3]); for (let k = 0; k < 4; k++) P.hline(Math.round(x) + 1, toitY - 34 + k, 7 - k * 2, '#e8608a'); P.ellipse(Math.round(x), toitY - 24, 3, 2, OR[3]);
-    return [[x, toitY - 8, 40], [x, base - 30, 46]];
   }
   function montagne(g, P, x, base, t, cache) {
     if (!cache.mont) { // des aiguilles de roche rouge en strates, des cactus, des rails ; dessinée une fois
@@ -345,180 +300,476 @@ const Parc = (() => {
     }
     return out;
   }
-  function dessinPassant(g, P, w, x, y, t) {
-    const set = w.spr[w.dir] || w.spr.right, img = w.v ? set.walk[Math.floor((t + w.ph) * 7) % 4] : set.idle, b = w.saut > 0 ? Math.round(Math.sin(w.saut / 0.4 * Math.PI) * 5) : 0;
-    const ix = Math.round(x - img.width / 2), iy = Math.round(y - img.height - b);
-    g.fillStyle = 'rgba(10,8,30,0.35)'; g.fillRect(ix + 2, Math.round(y) - 1, img.width - 4, 2);
-    g.drawImage(img, ix, iy);
-    if (w.oreilles) for (const dx of [3, img.width - 5]) P.ellipse(ix + dx, iy + 1, 2, 2, '#141018');
-    if (w.ballon) { const bx = ix + (w.dir === 'left' ? 2 : img.width - 3), by = iy - 16 + Math.round(Math.sin(t * 2 + w.ph) * 1.5); line(P, bx, iy + 12, bx, by + 4, '#d8d8e8'); P.ellipse(bx, by, 4, 5, w.ballon); P.px(bx - 2, by - 2, '#ffffff'); if (w.ballon === '#e83050') { P.ellipse(bx - 4, by - 5, 2, 2, w.ballon); P.ellipse(bx + 4, by - 5, 2, 2, w.ballon); } }
-    if (w.extra) w.extra(g, P, ix, iy, img, t);
-  }
-  // un groupe de visiteurs en ombre chinoise, tout près de la caméra (premier plan)
-  function groupeOmbre(r, H) {
-    const n = 3 + r.int(4), w = n * 15 + 20, { c, P } = mk(w, 70), ballons = [];
-    for (let k = 0; k < n; k++) {
-      const x = 10 + k * 15 + r.int(5), y = 40 + r.int(8), rr = 7 + r.int(2), enfant = r() < 0.15;
-      P.ellipse(x, y + 22, rr + 7, 16, '#0a0818'); P.ellipse(x, y, rr, rr + 1, '#0a0818');
-      if (r() < 0.4) { P.ellipse(x - rr + 1, y - rr + 1, 3, 3, '#0a0818'); P.ellipse(x + rr - 1, y - rr + 1, 3, 3, '#0a0818'); }
-      if (enfant) { P.ellipse(x, y - rr - 8, 5, 5, '#0a0818'); P.ellipse(x - 5, y - rr - 3, 3, 2, '#0a0818'); P.ellipse(x + 5, y - rr - 3, 3, 2, '#0a0818'); }
-      if (r() < 0.3) { const bx = x + (r() < 0.5 ? -rr - 2 : rr + 2), by = 6 + r.int(8); line(P, x, y + 8, bx, by + 6, '#2a2438'); ballons.push([bx, by, pick(r, BALLONS)]); }
-    }
-    // le liseré de lumière sur le haut des silhouettes
-    const d = c.getContext('2d').getImageData(0, 0, w, 70).data;
-    for (let x = 0; x < w; x++) for (let y = 1; y < 70; y++) if (d[(y * w + x) * 4 + 3] > 0) { if (!d[((y - 1) * w + x) * 4 + 3]) P.px(x, y, '#3e3470'); break; }
-    for (const [bx, by, col] of ballons) { P.ellipse(bx, by, 5, 6, col); P.px(bx - 2, by - 3, '#ffffff'); }
-    return { img: c, ballons, w, h: 70 };
-  }
 
-  // ============================================================ LE TRAVELLING
+  // ============================================================ LA MONTÉE (la grande rue, en perspective)
+  // La caméra suit le couple de dos, un peu en hauteur : la grande rue file droit devant, jusqu'à la grande arche
+  // qui la ferme tout au bout. Le château est derrière : on ne le voit pas encore (il sera la grande découverte).
+  // Un point du monde (X : à droite de l'axe de la rue ; Y : sa hauteur ; z : sa distance depuis l'entrée) se
+  // dessine en x = cx + F0·X / Z et y = hy + F0·(camH − Y) / Z, où Z = z − zc est sa distance à la caméra ; zc avance
+  // avec le couple, qui reste toujours à Z = F0 (à l'échelle 1, au bas de l'écran).
+  // Les immeubles des deux trottoirs sont dessinés colonne par colonne, comme dans les vieux jeux en 3D : chacun
+  // avance plus ou moins sur le trottoir, et on voit le flanc de ceux qui dépassent (du relief) ; de loin, on pioche
+  // dans des copies réduites des façades (sinon elles scintillent), et elles se fondent dans la brume du soir.
   let T = null;
+  const F0 = 200, HT = 150, PMAX = 24; // l'échelle 1 ; la hauteur des bandes de façades ; l'avancée maximale d'un immeuble
+  const BRUME = '#3a2e6a';
   function lancer(J, o) {
-    T = { J, fin: o.fin, t: 0, phase: 'entree', cache: {}, coeurs: [], V: { w: J.V.w, h: J.V.h }, zoom: 1 };
+    T = { J, fin: o.fin, t: 0, phase: 'marche', zc: 0, v: 0, coeurs: [], feux: [], prochainFeu: 1.4, fumees: [], notes: [], ballons: [], prochainBallon: 1.2, magie: [], V: { w: J.V.w, h: J.V.h }, cache: {} };
     construire(T);
     J.vue = vue; J.cinematique = true;
     document.body.classList.add('cinema');
   }
+  // les copies de plus en plus petites d'une image (chacune moitié de la précédente, en moyennant les pixels)
+  function reductions(c) {
+    const out = [c];
+    while (out.length < 7 && out[out.length - 1].width > 16) {
+      const a = out[out.length - 1], b = PX.canvas(Math.ceil(a.width / 2), Math.max(1, Math.ceil(a.height / 2))), g = b.getContext('2d');
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(a, 0, 0, b.width, b.height); out.push(b);
+    }
+    return out;
+  }
+  // une rangée d'immeubles collés : une longue bande (les façades, et la lumière de leurs fenêtres et vitrines), et
+  // chaque immeuble (sa place dans la bande, sa hauteur, son toit, sa couleur, de combien il avance sur le trottoir)
+  function rangee(r, L, noms, n0) {
+    const styles = ['mansarde', 'pignon', 'corniche', 'tourelle', 'mansarde', 'corniche'];
+    const c = PX.canvas(L, HT), g = c.getContext('2d'), lc = PX.canvas(L, HT), lg = lc.getContext('2d'), segs = [];
+    let pPrec = -1;
+    for (let x = 0, n = n0; x < L;) {
+      const f = facade(r, 54 + r.int(34), 92 + r.int(46), pick(r, styles), noms[n++ % noms.length]), y = HT - f.h;
+      g.drawImage(f.img, x, y);
+      for (const [lx, ly, rr, col] of f.lum) { const q = Math.max(3, Math.round(rr * 0.8)); lg.drawImage(halo(q, col), Math.round(x + lx - q), Math.round(y + ly - q)); }
+      let p = r.int(5) * 6; if (p === pPrec) p = (p + 6 + r.int(2) * 6) % 30; pPrec = p;
+      segs.push({ u0: x, w: f.w - 2, h: f.h, toit: f.toit, style: f.style, mur: f.mur, p });
+      x += f.w - 2;
+    }
+    return { niv: reductions(c), lum: reductions(lc), segs };
+  }
+  // le flanc d'un immeuble qui dépasse de ses voisins : un mur un peu plus sombre, ses étages, une petite fenêtre
+  // allumée, l'arête éclairée, la neige sur le rebord du toit
+  function flanc(sg) {
+    if (sg.flanc) return sg.flanc;
+    const hs = Math.max(30, sg.h - sg.toit), { c, P } = mk(PMAX + 2, hs), base = PX.shade(sg.mur[0], -0.24), r = PX.rng(sg.u0 + 7);
+    P.rect(0, 0, PMAX + 2, hs, base);
+    for (let y = 3; y < hs - 40; y += 25) {
+      P.hline(0, y + 21, PMAX + 2, PX.shade(base, 0.12)); P.hline(0, y + 22, PMAX + 2, PX.shade(base, -0.16));
+      if (r() < 0.65) { P.rect(6, y + 5, 6, 12, PX.shade(base, -0.32)); P.rect(7, y + 6, 4, 10, r() < 0.7 ? '#ffd890' : '#2a3060'); }
+    }
+    P.rect(0, hs - 38, PMAX + 2, 38, PX.shade(base, -0.14)); P.hline(0, hs - 38, PMAX + 2, PX.shade(base, 0.1));
+    P.vline(0, 0, hs, sg.mur[2]); P.vline(1, 0, hs, PX.shade(sg.mur[2], -0.1));
+    P.rect(0, 0, PMAX + 2, 2, '#eef3fb');
+    return (sg.flanc = c);
+  }
+  // LA GRANDE ARCHE qui ferme la rue : un grand bâtiment de briques rouges et de pierre crème (rien à voir avec le
+  // château rose et bleu, qu'on ne doit pas deviner), aux toits de cuivre vert-de-gris, une arche immense ouverte sur une
+  // lumière dorée (on ne voit pas ce qu'il y a derrière…), la tour de l'horloge et son étoile, deux tourelles, des
+  // fenêtres allumées, des guirlandes, une couronne de Noël, des sapins. Renvoie le dessin, ses lumières, l'ouverture.
+  function arche(w, h, xr) {
+    const { c, P } = mk(w, h), lum = [], amp = [], m = Math.round(w / 2), ow = 2 * xr - 30, oh = 112, ry = 32, oy = h - oh, corps = h - 150;
+    const PIERRE = ['#4a2e22', '#8a7058', '#c8b08a', '#dccaa4', '#efe2c8', '#fbf4e4']; // les moulures, en pierre crème
+    const BRIQUE = ['#3e1814', '#5a221c', '#782e24', '#94402e', '#ac523a', '#c46a4a', '#d8866a'];
+    const CUIVRE = ['#14302c', '#1e4640', '#2a5e54', '#3a786a', '#529482', '#74b29e', '#9ccdb8']; // les toits, vert-de-gris
+    // un mur de briques (des joints sombres, une brique sur deux décalée, quelques briques plus foncées)
+    const brique = (x, y, y0, l) => { const rang = Math.floor((y - y0) / 4), joint = (y - y0) % 4 === 3 || (x + (rang % 2) * 4) % 8 === 0; return joint ? ton(BRIQUE, l - 0.24) : ton(BRIQUE, l + ((x * 7 + rang * 13) % 5 === 0 ? -0.08 : 0)); };
+    // les deux tourelles des coins et la tour de l'horloge (derrière la façade)
+    const tourelle = (x, haut, larg, flamme) => {
+      for (let xx = -larg; xx <= larg; xx++) for (let y = haut; y < corps; y++) P.px(x + xx, y, brique(x + xx, y, haut, 0.72 - xx / larg * 0.3));
+      const hc = Math.round(larg * 2.6); for (let j = 0; j < hc; j++) { const d = Math.round((1 - j / hc) * (larg + 2)); for (let i = -d; i <= d; i++) P.px(x + i, haut - 1 - j, ton(CUIVRE, 0.66 - i / (d + 0.5) * 0.44 + (j % 4 === 0 ? 0.08 : 0))); }
+      P.hline(x - larg - 2, haut - 1, larg * 2 + 5, OR[3]); P.vline(x, haut - hc - 7, 7, OR[3]); for (let k = 0; k < 4; k++) P.hline(x + 1, haut - hc - 7 + k, 6 - k, flamme);
+      P.rect(x - 2, haut + 8, 5, 9, '#3a1a3a'); P.rect(x - 1, haut + 9, 3, 7, '#ffd890'); lum.push([x, haut + 12, 9, '#ffcf80']);
+    };
+    tourelle(14, corps - 34, 10, '#e8303a'); tourelle(w - 15, corps - 34, 10, '#f8d040');
+    { const tw = 34, t0 = 34; // la tour de l'horloge
+      for (let xx = -tw; xx <= tw; xx++) for (let y = t0; y < corps; y++) P.px(m + xx, y, brique(m + xx, y, t0, 0.76 - Math.abs(xx) / tw * 0.28));
+      for (let xx = -tw; xx <= tw; xx++) { P.px(m + xx, t0, PIERRE[4]); P.px(m + xx, t0 + 1, PIERRE[2]); } // la corniche de la tour
+      for (let j = 0; j < 30; j++) { const d = Math.round((1 - j / 30) ** 1.2 * (tw + 4)); for (let i = -d; i <= d; i++) P.px(m + i, t0 - 1 - j, ton(CUIVRE, 0.68 - i / (d + 0.5) * 0.44 + ((j + Math.abs(i)) % 4 === 0 ? 0.1 : 0))); }
+      P.hline(m - tw - 4, t0 - 1, tw * 2 + 9, OR[3]); P.hline(m - tw - 3, t0 - 2, tw * 2 + 7, OR[2]);
+      for (const [dx, dy] of [[0, -3], [0, -2], [-2, 0], [-1, 0], [1, 0], [2, 0], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0], [0, 2], [-3, 0], [3, 0]]) P.px(m + dx, 3 + dy, OR[5]);
+      lum.push([m, 3, 14, '#fff0a0']);
+      const hy0 = t0 + 22; P.ellipse(m, hy0, 17, 17, OR[2]); P.ellipse(m, hy0, 15, 15, '#fff8e8'); P.ellipse(m, hy0, 13, 13, '#f8f0dc');
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; P.px(Math.round(m + Math.cos(a) * 11), Math.round(hy0 + Math.sin(a) * 11), '#5a3a2a'); }
+      line(P, m, hy0, m - 1, hy0 - 9, '#2a1a1a'); line(P, m, hy0, m + 5, hy0 - 3, '#2a1a1a'); P.px(m, hy0, OR[3]); // midi moins cinq
+      lum.push([m, hy0, 20, '#fff4d0']);
+      for (const sx of [-1, 1]) { P.rect(m + sx * 24 - 3, t0 + 6, 7, 14, '#3a1a3a'); P.rect(m + sx * 24 - 2, t0 + 7, 5, 12, '#ffd890'); lum.push([m + sx * 24, t0 + 13, 8, '#ffcf80']); } }
+    // la façade : des briques rouges, plus claires au centre (là où la lumière de l'arche les éclaire), et deux
+    // bandeaux de pierre crème
+    for (let x = 0; x < w; x++) { const l = 0.78 - Math.abs(x - m) / w * 0.5; for (let y = corps; y < h; y++) P.px(x, y, brique(x, y, corps, l)); }
+    for (const by of [corps + 50, h - 50]) { P.rect(0, by, w, 3, PIERRE[4]); P.hline(0, by + 3, w, PIERRE[1]); }
+    // la corniche, la balustrade enneigée
+    P.rect(0, corps - 3, w, 4, PIERRE[4]); P.hline(0, corps, w, PIERRE[1]);
+    for (let x = 3; x < w - 3; x += 6) P.rect(x, corps - 11, 3, 8, PIERRE[3]);
+    P.rect(0, corps - 14, w, 3, PIERRE[4]); P.hline(0, corps - 15, w, '#eef3fb'); P.hline(0, corps - 14, w, '#eef3fb');
+    // le bandeau sous la corniche, avec sa guirlande de lumières
+    for (let x = 2; x < w - 2; x += 4) { const y = corps + 5 + Math.round(Math.sin(x / 13) * 2); P.px(x, y, '#1d5a34'); P.px(x, y + 1, LUMIERES[(x >> 2) % 5]); amp.push([x, y + 1]); }
+    // les fenêtres de l'étage et les vitrines du rez-de-chaussée, toutes allumées (de part et d'autre de l'arche)
+    for (let x = 22; x < w - 18; x += 30) {
+      if (Math.abs(x - m) < ow / 2 + 16) continue;
+      const fy = corps + 16; P.rect(x - 7, fy, 15, 28, PIERRE[0]); P.ellipse(x, fy, 7, 6, PIERRE[0]); P.rect(x - 6, fy + 1, 13, 26, '#ffd890'); P.ellipse(x, fy + 1, 6, 5, '#ffd890');
+      P.vline(x, fy - 4, 31, '#d8a050'); P.hline(x - 6, fy + 13, 13, '#d8a050'); P.hline(x - 8, fy + 28, 17, '#eef3fb'); lum.push([x, fy + 13, 13, '#ffcf80']);
+      P.ellipse(x, fy + 7, 3, 3, '#1e5a34'); P.px(x, fy + 10, '#c8343a');
+      const gy = h - 44; P.rect(x - 9, gy, 19, 44, PIERRE[0]); P.ellipse(x, gy, 9, 6, PIERRE[0]); P.rect(x - 8, gy + 1, 17, 43, '#ffcf72'); P.ellipse(x, gy + 1, 8, 5, '#ffcf72'); P.dither(x - 8, gy + 4, 17, 40, '#fff0c0', 3);
+      lum.push([x, gy + 22, 18, '#ffcf80']);
+      for (let k = 0; k < 3; k++) P.ellipse(x - 5 + k * 5, h - 4, 2, 3, ['#c8343a', '#2c6aa8', OR[3]][k]);
+    }
+    // l'arche : une ouverture immense en anse de panier, pleine d'une lumière dorée
+    const ox0 = Math.round(m - ow / 2);
+    for (let y = oy - ry; y < h; y++) {
+      const d = y < oy ? Math.round(Math.sqrt(Math.max(0, 1 - ((oy - y) / ry) ** 2)) * ow / 2) : Math.round(ow / 2);
+      for (let x = -d; x < d; x++) { const q = Math.hypot(x / (ow / 2), (y - h + 20) / (oh + ry)); P.px(m + x, y, PX.mix('#fffbe8', '#f0a040', Math.min(1, q * 0.85))); }
+    }
+    for (let a = 0; a <= Math.PI; a += 0.006) for (let k = 0; k < 6; k++) P.px(Math.round(m - Math.cos(a) * (ow / 2 + 1 + k)), Math.round(oy - Math.sin(a) * (ry + 1 + k)), k < 2 ? OR[3] : k < 5 ? PIERRE[5] : OR[1]);
+    for (const sx of [-1, 1]) for (let y = oy; y < h; y++) for (let k = 0; k < 6; k++) P.px(m + sx * (Math.round(ow / 2) + k) - (sx < 0 ? 1 : 0), y, k < 2 ? OR[3] : k < 5 ? PIERRE[5] : OR[1]);
+    // la grande couronne de Noël sur la clé de voûte, et ses rubans
+    { const ky = oy - ry - 10; for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2; P.ellipse(Math.round(m + Math.cos(a) * 11), Math.round(ky + Math.sin(a) * 11), 3, 3, k % 2 ? '#1e5a34' : '#2c7a4e'); } for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; P.px(Math.round(m + Math.cos(a) * 11), Math.round(ky + Math.sin(a) * 11), k % 2 ? '#e8303a' : OR[4]); amp.push([Math.round(m + Math.cos(a) * 11), Math.round(ky + Math.sin(a) * 11)]); } P.rect(m - 5, ky + 9, 11, 5, '#c8343a'); P.rect(m - 2, ky + 14, 2, 10, '#c8343a'); P.rect(m + 1, ky + 14, 2, 8, '#a82a30'); }
+    // les bannières rouges de chaque côté de l'arche, et les deux sapins illuminés au pied
+    for (const sx of [-1, 1]) {
+      const bx = m + sx * (Math.round(ow / 2) + 16); P.rect(bx - 6, corps + 14, 13, 46, '#1e5a3a'); P.vline(bx - 6, corps + 14, 46, '#2c7a4e'); P.hline(bx - 6, corps + 14, 13, OR[3]);
+      for (let k = 0; k < 4; k++) { P.px(bx - 3 + k * 2, corps + 60 + (k % 2), '#1e5a3a'); } P.ellipse(bx, corps + 34, 3, 3, OR[3]); P.px(bx, corps + 34, OR[5]);
+      const sxp = m + sx * (Math.round(ow / 2) + 18), sh = 46;
+      for (let j = 0; j < sh; j++) { const d = Math.round(j / sh * 12 + (j % 9) / 9 * 3); for (let i = -d; i <= d; i++) P.px(sxp + i, h - sh - 4 + j, ton(SAPIN, 0.55 - i / (d + 0.5) * 0.4)); if (j % 9 === 0) for (let i = -d; i <= d; i += 3) { P.px(sxp + i, h - sh - 4 + j, LUMIERES[(i + 30) % 5]); amp.push([sxp + i, h - sh - 4 + j]); } }
+      P.rect(sxp - 2, h - 4, 4, 4, '#4a2e1a'); P.px(sxp, h - sh - 5, OR[5]);
+    }
+    const img = PX.outline(c, '#1d1430');
+    return { img, lum: lum.map(([x, y, rr, col]) => [x + 1, y + 1, rr, col]), amp: amp.map(([x, y]) => [x + 1, y + 1]), ouv: { x: ox0 + 1, y: oy - ry + 1, w: ow, h: oh + ry }, nuit: PX.silhouette(img, BRUME) };
+  }
+  // ce qu'il y a sur les toits : un chat (assis, ou qui se promène le long du rebord), des pigeons, un orchestre
+  // de chats, le père Noël et son traîneau, un bonhomme de neige, une cheminée qui fume
+  function traineau() {
+    const { c, P } = mk(34, 20);
+    P.rect(4, 8, 24, 8, '#c8343a'); P.rect(2, 4, 6, 12, '#c8343a'); P.hline(2, 4, 6, OR[3]); P.hline(4, 8, 24, OR[3]); P.rect(6, 10, 20, 2, OR[2]);
+    for (let x = 0; x < 32; x++) P.px(x + 1, 18 - (x < 3 ? 3 - x : x > 28 ? x - 28 : 0), OR[2]); P.vline(8, 16, 2, OR[2]); P.vline(24, 16, 2, OR[2]);
+    P.ellipse(20, 6, 6, 5, '#8a5a32'); P.ellipse(19, 5, 4, 3, '#a8743e'); P.rect(18, 0, 3, 3, '#8a5a32'); // la hotte de cadeaux
+    P.rect(12, 3, 5, 5, '#2c6aa8'); P.vline(14, 3, 5, OR[3]); P.rect(23, 2, 5, 5, '#3a8a4a'); P.hline(23, 4, 5, OR[3]);
+    return PX.outline(c, '#1d1626');
+  }
+  function bonhommeNeige() {
+    const { c, P } = mk(16, 24);
+    P.ellipse(8, 18, 6, 5, '#f4f6ff'); P.ellipse(8, 10, 5, 4, '#f4f6ff'); P.ellipse(8, 4, 4, 3, '#f4f6ff'); P.ellipse(6, 17, 3, 3, '#ffffff');
+    P.px(7, 3, '#1d1626'); P.px(9, 3, '#1d1626'); P.rect(9, 4, 3, 1, '#f08a2a'); P.hline(5, 7, 7, '#c8343a'); P.vline(10, 7, 4, '#c8343a');
+    P.px(8, 10, '#1d1626'); P.px(8, 13, '#1d1626'); P.rect(5, 0, 7, 2, '#1d1626'); P.hline(4, 1, 9, '#1d1626');
+    line(P, 3, 10, 0, 7, '#6a4428'); line(P, 13, 10, 15, 7, '#6a4428');
+    return PX.outline(c, '#3a4060');
+  }
+  function cheminee() {
+    const { c, P } = mk(10, 16);
+    P.rect(1, 3, 8, 13, '#8a4a3a'); for (let y = 4; y < 16; y += 3) for (let x = 1 + ((y / 3) % 2) * 2; x < 9; x += 4) P.rect(x, y, 3, 2, '#9a5444');
+    P.rect(0, 1, 10, 3, '#6a3a2e'); P.hline(0, 0, 10, '#eef3fb'); P.hline(0, 1, 10, '#eef3fb');
+    return PX.outline(c, '#1d1626');
+  }
   function construire(S) {
-    const W = S.V.w, H = S.V.h, FB = Math.round(H * 0.74), r = PX.rng(1955);
-    S.FB = FB; S.Y0 = FB + 24; // la ligne des pieds du couple
-    // la rue : trois pâtés de façades collées, la place du sapin, la place du carrousel, puis la place du château
-    const blocs = [[170, 520], [660, 980], [1160, 1400]], styles = ['mansarde', 'pignon', 'corniche', 'tourelle', 'mansarde', 'pignon'], noms = melange(r, ENSEIGNES);
-    S.facades = []; let n = 0;
-    for (const [a, b] of blocs) for (let x = a; x < b - 30;) { const w = Math.min(54 + r.int(32), b - x), h = Math.max(84, Math.round(FB * (0.44 + r() * 0.2))); const f = facade(r, w, h, pick(r, styles), noms[n++ % noms.length]); S.facades.push(Object.assign(f, { x, y: FB - f.h + 2 })); x += f.w - 2; }
-    S.xFin = 1560; S.L = S.xFin + W;
-    S.reverberes = []; for (let x = 150; x < S.L; x += 120) if (!(x > 540 && x < 640) && !(x > 1000 && x < 1140)) S.reverberes.push(x);
-    S.rev = reverbere(56); S.sapin = grandSapin(Math.round(FB * 0.78)); S.grille = grille(150, 74);
-    S.topiaires = [[1440, topiaire(1)], [1520, topiaire(2)], [1640, topiaire(3)], [1760, topiaire(4)], [1880, topiaire(5)], [2000, topiaire(6)]];
-    const ch = Math.round(FB - 30), cw = Math.round(ch * 1.32); S.chateau = chateau(cw, ch);
+    const W = S.V.w, H = S.V.h, r = PX.rng(1955);
+    S.cx = Math.round(W / 2); S.hy = Math.round(H * 0.42); S.camH = H - 14 - S.hy;
+    S.Xw = Math.round(W * 0.36); S.Xr = Math.round(S.Xw * 0.62);
+    S.zA = -160; S.zB = 1150; S.zFin = S.zB - 70; // l'entrée ; la grande arche au bout de la rue ; l'arrivée, sous l'arche
+    if (!S.murs) {
+      const noms = melange(r, ENSEIGNES);
+      S.murs = [rangee(r, S.zB - S.zA, noms, 0), rangee(r, S.zB - S.zA, noms, 9)];
+      // chaque immeuble dans le monde, de la caméra vers le fond (à droite, la bande se lit à l'envers)
+      S.murs.forEach((M, cote) => { M.segs.forEach((sg) => { if (cote) { sg.z1 = S.zB - sg.u0; sg.z0 = sg.z1 - sg.w; } else { sg.z0 = S.zA + sg.u0; sg.z1 = sg.z0 + sg.w; } }); M.segs.sort((a, b) => a.z0 - b.z0); });
+    }
+    // le ciel, les étoiles, la cime des arbres du parc à l'horizon
+    { const { c, P } = mk(W, S.hy + 1), r2 = PX.rng(3);
+      for (let y = 0; y <= S.hy; y++) P.hline(0, y, W, PX.mix('#07061c', '#4a3a84', (y / S.hy) ** 1.6));
+      for (let i = 0; i < W * 0.45; i++) P.px(r2.int(W), r2.int(Math.max(1, S.hy - 16)), r2() < 0.2 ? '#ffffff' : '#8a96d0');
+      for (let x = 0; x < W; x++) { const h1 = Math.round(S.hy - 6 + Math.sin(x * 0.07) * 2 + Math.sin(x * 0.19 + 1) * 2); P.vline(x, h1, S.hy + 1 - h1, '#1a1840'); P.px(x, h1, '#2c2860'); }
+      S.ciel = c; }
+    // les attractions qui dépassent des toits (dessinées à chaque image, puis posées dans le monde à l'échelle k)
+    S.attr = [
+      { f: (g, P, t) => tour(g, P, 20, 196, 170, t), w: 40, h: 200, X: -(S.Xw + 170), z: 700, k: 2.8 },
+      { f: (g, P, t) => grandeRoue(g, P, 82, 78, 70, t), w: 164, h: 166, X: S.Xw + 300, z: 1150, k: 2.4 },
+      { f: (g, P, t) => elephants(g, P, 50, 128, t), w: 100, h: 130, X: -(S.Xw + 160), z: 1050, k: 2.2 },
+      { f: (g, P, t) => montagne(g, P, 110, 160, t, S.cache), w: 220, h: 160, X: S.Xw + 620, z: 1750, k: 2.8 },
+      { f: (g, P, t) => montagnesRusses(g, P, 105, 178, t), w: 210, h: 180, X: -(S.Xw + 480), z: 1650, k: 2.4 },
+    ].map((a) => Object.assign(a, mk(a.w, a.h)));
+    S.arche = arche(2 * S.Xw + 70, 236, S.Xr);
+    // l'entrée et ses mascottes, les réverbères, les guirlandes en travers de la rue
+    S.porte = grille(2 * S.Xr + 56, 124, true); S.zPorte = 330;
     S.mascottes = [mascotte(false), mascotte(true)];
-    S.passants = foule(46, 7).map((p, k) => { const arret = r() < 0.18; return Object.assign(p, { x: (k / 46) * S.L + r() * 40, y: r() < 0.55 ? FB + 9 + r() * 8 : FB + 32 + r() * 10, dir: arret ? 'up' : r() < 0.5 ? 'left' : 'right', v: arret ? 0 : 10 + r() * 14, ph: r() * 4, saut: 0 }); });
-    foule(12, 31).forEach((p, k) => S.passants.push(Object.assign(p, { x: ((x) => (Math.abs(x - 1560) < 36 ? x + 80 : x))(1420 + k * 46 + r() * 20), y: k % 2 ? FB + 11 + r() * 5 : FB + 36 + r() * 6, dir: 'up', v: 0, ph: r() * 4, saut: 0 }))); // les spectateurs sur la place du château
-    S.tram = { x: 900, pass: Array.from({ length: 5 }, () => [pick(r, PEAUX), pick(r, HABITS), pick(r, CHEVEUX), r() < 0.5]) };
-    S.ombres = []; for (let x = 160; x < (S.xFin - 260) * 1.35; x += 200 + r.int(140)) S.ombres.push(Object.assign(groupeOmbre(r, H), { x }));
-    // les amis de l'aventure : ils se promènent autour de leur place, et acclament le couple au passage
+    S.rev = reverbere(56); S.lampes = []; for (let z = 200; z < S.zB - 40; z += 140) S.lampes.push(z);
+    S.guirlandes = [460, 680, 900];
+    // la foule sur les trottoirs (qui monte, qui descend, qui regarde les vitrines)
+    S.gens = foule(64, 7).map((p) => {
+      const cote = r() < 0.5 ? -1 : 1, X = cote * (r() < 0.82 ? S.Xr + 12 + r() * (S.Xw - S.Xr - 46) : S.Xr - 30 + r() * 18), m = r();
+      const dir = m < 0.38 ? 'down' : m < 0.7 ? 'up' : r() < 0.5 ? 'down' : cote < 0 ? 'left' : 'right';
+      return Object.assign(p, { X, z: 120 + r() * (S.zB - 180), dir, v: m < 0.7 ? 12 + r() * 12 : 0, ph: r() * 4 });
+    });
+    // les amis de l'aventure, sur les trottoirs : ils sautent et lancent des cœurs quand le couple arrive
     const P5 = CONFIG.caramel.persos, AP = CONFIG.arendelle.persos, spr = (cfg) => (cfg.espece ? Betes.perso(cfg) : Sprites.person(cfg));
-    const remy = new Resto.Remy({ x: 0, y: 0, h: 0, visible: true }), pin = Atelier.pinocchio({}), ji = Atelier.jiminy();
+    const remy = new Resto.Remy({ x: 0, y: 0, h: 0, visible: true }), pin = Atelier.pinocchio({}), ji = Atelier.jiminy(), X1 = S.Xr + 24;
     S.amis = [
-      { spr: Neige.olaf(), x0: 300 },
-      { spr: spr(Object.assign({}, AP.anna, { modele: Neige.MODELES.anna })), x0: 470 },
-      { spr: spr(Object.assign({}, AP.elsa, { modele: Neige.MODELES.elsa })), x0: 490 },
-      { spr: spr(CONFIG.animaux.robin), x0: 760 },
-      { spr: spr(P5.linguini), x0: 900, extra: (g, P, ix, iy, img, t) => { remy.x = ix + img.width / 2; remy.y = iy + 3; remy.t = t; g.save(); remy.draw(g); g.restore(); } },
-      { spr: spr(CONFIG.chasse.geppettoCfg), x0: 1250, extra: (g, P, ix, iy, img) => { g.drawImage(pin, ix + img.width + 2, iy + img.height - pin.height); g.drawImage(ji, ix - 8, iy - 2); } },
-    ].map((a, k) => Object.assign(a, { x: a.x0, y: FB + 14 + (k % 2) * 6, dir: 'left', v: 8, ph: k, saut: 0, vu: false }));
+      { spr: Neige.olaf(), X: -X1, z: 470 },
+      { spr: spr(Object.assign({}, AP.anna, { modele: Neige.MODELES.anna })), X: X1, z: 580 },
+      { spr: spr(Object.assign({}, AP.elsa, { modele: Neige.MODELES.elsa })), X: X1 + 20, z: 592 },
+      { spr: spr(CONFIG.animaux.robin), X: -X1, z: 690 },
+      { spr: spr(P5.linguini), X: X1, z: 790, extra: (g, ix, iy, img, t) => { remy.x = ix + img.width / 2; remy.y = iy + 3; remy.t = t; g.save(); remy.draw(g); g.restore(); } },
+      { spr: spr(CONFIG.chasse.geppettoCfg), X: -X1 - 8, z: 890, extra: (g, ix, iy, img) => { g.drawImage(pin, ix + img.width + 2, iy + img.height - pin.height); g.drawImage(ji, ix - 8, iy - 2); } },
+    ].map((a, k) => Object.assign(a, { saut: 0, bonds: 0, vu: false, ph: k, c: PX.canvas(64, 72) }));
+    // la vie sur les toits
+    { // (refait à chaque fois : les positions dépendent de la largeur de l'écran)
+      const chats = ['roux', 'blanc', 'gris', 'tigre', 'siamois', 'matou'].map((n) => Sprites.cat(n)), pig = Object.values(Sprites.pigeon())[0];
+      const orchestre = ['trompette', 'contrebasse', 'clarinette'].map((k) => Sprites.musicien(k));
+      const pere = Sprites.person({ peau: '#f0c8a8', cheveux: '#f4f4f8', coiffure: 'court', barbe: 'courte', yeux: '#2a1d2e', veste: '#c8343a', echarpe: '#f4f4f8', pantalon: '#c8343a', chaussures: '#1d1626', chapeau: 'bonnet', couleurChapeau: '#c8343a' });
+      S.toits = []; S.cheminees = [];
+      const fait = {};
+      S.murs.forEach((M, cote) => M.segs.forEach((sg) => {
+        if (sg.z0 < 140 || sg.z1 > S.zB - 40) return;
+        const sgn = cote ? 1 : -1, X = sgn * (S.Xw - sg.p + 3), Y = sg.h - 1, z = (sg.z0 + sg.z1) / 2, plat = sg.style === 'corniche' || sg.style === 'mansarde';
+        if (!plat) { if (r() < 0.6) S.cheminees.push({ X: sgn * (S.Xw - sg.p + 12), Y: sg.h - sg.toit + 2, z: sg.z0 + 12 + r() * (sg.w - 24), sgn, t: r() }); return; }
+        if (!fait.orchestre && z > 380 && sg.w > 64) { fait.orchestre = true; S.toits.push({ type: 'orchestre', X, Y, z, frames: orchestre, t: 0 }); return; }
+        if (!fait.pere && z > 640) { fait.pere = true; S.toits.push({ type: 'pere', X, Y, z, spr: pere, sgn }); return; }
+        if (!fait.bonhomme && z > 260 && r() < 0.3) { fait.bonhomme = true; S.toits.push({ type: 'bonhomme', X, Y, z }); return; }
+        const q = r();
+        if (q < 0.62) S.toits.push({ type: 'chat', X, Y, z: sg.z0 + 10 + r() * (sg.w - 20), spr: pick(r, chats), ph: r() * 6, marche: r() < 0.35 ? { a: sg.z0 + 8, b: sg.z1 - 8, v: (r() < 0.5 ? -1 : 1) * (7 + r() * 5) } : null });
+        else if (q < 0.85) S.toits.push({ type: 'pigeons', X, Y, z, spr: pig, n: 2 + r.int(2), ph: r() * 6 });
+        else S.cheminees.push({ X: sgn * (S.Xw - sg.p + 12), Y: sg.h - 2, z, sgn, t: r() });
+      }));
+      S.imgs = { traineau: traineau(), bonhomme: bonhommeNeige(), cheminee: cheminee() };
+    }
+    // la neige qui tombe, doucement, et un léger vignettage
+    S.flocons = Array.from({ length: Math.round(W * 0.16) }, () => ({ x: r() * W, y: r() * H, v: 9 + r() * 20, ph: r() * 6, k: r() < 0.22 ? 2 : 1 }));
+    { const { c, g } = mk(W, H), vg = g.createRadialGradient(W / 2, H * 0.42, H * 0.36, W / 2, H * 0.42, W * 0.72); vg.addColorStop(0, 'rgba(6,4,20,0)'); vg.addColorStop(1, 'rgba(6,4,20,0.55)'); g.fillStyle = vg; g.fillRect(0, 0, W, H); S.vignette = c; }
     S.ismae = Entites.SPR.ismae; S.loane = Sprites.person(Object.assign({}, CONFIG.loane, CONFIG.finale.tenue)); S.georges = Entites.SPR.georges;
-    if (S.x === undefined) { S.x = 60; S.dirC = 'right'; }
+    S.buf = PX.canvas(W, H); S.calque = PX.canvas(W, H);
   }
   const vue = {
-    update(dt) { if (T) majTravelling(dt); else if (F) majFinal(dt); },
-    draw(g, V) { if (T) dessinTravelling(g, V); else if (F) dessinFinal(g, V); },
+    update(dt) { if (T) majMontee(dt); else if (F) majFinal(dt); },
+    draw(g, V) { if (T) dessinMontee(g, V); else if (F) dessinFinal(g, V); },
     pointeur() {}, action() {},
   };
-  function majTravelling(dt) {
+  function majMontee(dt) {
     const S = T; S.t += dt;
     if (S.V.w !== S.J.V.w || S.V.h !== S.J.V.h) { S.V = { w: S.J.V.w, h: S.J.V.h }; construire(S); }
-    if (S.phase === 'entree' && S.t > 1.2) S.phase = 'marche';
-    if (S.phase === 'marche') { S.x += 50 * dt; if (S.x >= S.xFin) { S.x = S.xFin; S.phase = 'arret'; S.tA = 0; S.dirC = 'up'; } }
-    if (S.phase === 'arret') { S.tA += dt; S.zoom = 1 + lisse((S.tA - 1.2) / 2.8) * 0.12; if (S.tA > 4.6) { const J = S.J, fin = S.fin; T = null; image(J, fin); return; } }
-    for (const p of S.passants) { if (!p.v) continue; p.x += (p.dir === 'left' ? -1 : 1) * p.v * dt; if (p.x < -20) p.x = S.L + 10; if (p.x > S.L + 20) p.x = -10; }
-    S.tram.x -= 13 * dt;
+    if (S.phase === 'marche') {
+      // le couple marche d'un bon pas jusque sous l'arche… et entre dans la lumière
+      S.v = 82 * clamp(S.t / 0.6 + 0.4);
+      S.zc = Math.min(S.zFin, S.zc + S.v * dt);
+      if (S.zc >= S.zFin) { S.phase = 'lumiere'; S.tA = 0; Musique.magie(); }
+    } else { S.tA += dt; if (S.tA > 1.1) { const J = S.J, fin = S.fin; T = null; image(J, fin); return; } }
+    for (const p of S.gens) {
+      if (!p.v) continue;
+      p.z += (p.dir === 'up' ? 1 : -1) * p.v * dt;
+      if (p.dir === 'down' && p.z - S.zc < 60) { const z = S.zB - 60 - Math.random() * 240; p.z = z - S.zc > 140 ? z : -9999; } // passé derrière la caméra : il repart du fond de la rue (jamais derrière l'arche)
+      if (p.dir === 'up' && p.z > S.zB - 40) p.z = S.zc + 70;
+    }
     for (const a of S.amis) {
       if (a.saut > 0) a.saut = Math.max(0, a.saut - dt);
-      if (!a.vu && Math.abs(S.x - a.x) < 46) { a.vu = true; a.saut = 0.4; a.dir = S.x < a.x ? 'left' : 'right'; a.v = 0; a.tv = 1.6; Musique.foule(0.35); for (let k = 0; k < 5; k++) S.coeurs.push({ x: a.x + (k - 2) * 5, y: S.Y0 - 46, vy: -18 - k * 3, t: 0 }); }
-      if (a.tv > 0) { a.tv -= dt; if (a.tv <= 0) { a.v = 8; a.saut = 0.4; } continue; }
-      if (a.v) { a.x += (a.dir === 'left' ? -1 : 1) * a.v * dt; if (Math.abs(a.x - a.x0) > 26) a.dir = a.x > a.x0 ? 'left' : 'right'; }
+      if (!a.vu && a.z - (S.zc + F0) < 190) { a.vu = true; a.saut = 0.4; a.bonds = 2; Musique.foule(0.35); for (let k = 0; k < 5; k++) S.coeurs.push({ X: a.X + (k - 2) * 5, Y: 40, z: a.z, vy: 18 + k * 3, t: 0 }); }
+      if (a.vu && a.saut <= 0 && a.bonds > 0) { a.bonds--; a.saut = 0.4; }
     }
-    for (const c of S.coeurs) { c.t += dt; c.y += c.vy * dt; } S.coeurs = S.coeurs.filter((c) => c.t < 1.4);
+    for (const c of S.coeurs) { c.t += dt; c.Y += c.vy * dt; } S.coeurs = S.coeurs.filter((c) => c.t < 1.4);
+    // sur les toits : les chats qui se promènent, l'orchestre et ses notes, les cheminées qui fument
+    for (const q of S.toits) {
+      if (q.type === 'chat' && q.marche) { const m = q.marche; q.z += m.v * dt; if (q.z < m.a || q.z > m.b) { m.v = -m.v; q.z = clamp(q.z, m.a, m.b); } }
+      if (q.type === 'orchestre') { q.t -= dt; if (q.t <= 0 && q.z - S.zc > 60) { q.t = 0.45; S.notes.push({ X: q.X + (Math.random() - 0.5) * 8, Y: q.Y + 24, z: q.z + (Math.random() - 0.5) * 30, t: 0, v: Math.random() < 0.5 ? 0 : 1 }); } }
+    }
+    for (const n of S.notes) { n.t += dt; n.Y += 12 * dt; } S.notes = S.notes.filter((n) => n.t < 1.8);
+    for (const ch of S.cheminees) { ch.t -= dt; if (ch.t <= 0 && ch.z - S.zc > 40) { ch.t = 0.5; S.fumees.push({ X: ch.X, Y: ch.Y + 14, z: ch.z, t: 0, sgn: ch.sgn }); } }
+    for (const f of S.fumees) { f.t += dt; f.Y += 9 * dt; f.X += f.sgn * 3 * dt; } S.fumees = S.fumees.filter((f) => f.t < 2.6);
+    // des ballons qui s'échappent de la foule et montent dans le ciel
+    S.prochainBallon -= dt;
+    if (S.prochainBallon <= 0) {
+      S.prochainBallon = 0.9 + Math.random() * 1.1;
+      const qui = S.gens.filter((p) => p.z - S.zc > 160 && p.z - S.zc < 560);
+      if (qui.length) { const p = qui[Math.floor(Math.random() * qui.length)]; S.ballons.push({ X: p.X + 4, Y: 30, z: p.z, col: BALLONS[Math.floor(Math.random() * BALLONS.length)], vy: 15 + Math.random() * 8, ph: Math.random() * 6 }); }
+    }
+    for (const b of S.ballons) b.Y += b.vy * dt; S.ballons = S.ballons.filter((b) => b.Y < 420 && b.z - S.zc > 30);
+    // la neige
+    for (const f of S.flocons) { f.y += f.v * dt * (f.k === 2 ? 1.4 : 1); f.x += Math.sin(S.t * 1.3 + f.ph) * 6 * dt + (f.x - S.cx) * 0.06 * dt * (S.v / 82); if (f.y > S.V.h + 2) { f.y = -2; f.x = Math.random() * S.V.w; } if (f.x < -4 || f.x > S.V.w + 4) { f.x = Math.random() * S.V.w; f.y = -2; } }
+    // la magie qui monte de derrière l'arche (quelque chose brille, là-bas…), et de petits feux d'artifice au loin
+    if (Math.random() < dt * 14) S.magie.push({ u: Math.random() - 0.5, y: 0, v: 8 + Math.random() * 10, t: 0, max: 1.6 + Math.random(), col: Math.random() < 0.5 ? '#fff4b0' : '#ffd0f0' });
+    for (const q of S.magie) { q.t += dt; q.y += q.v * dt; } S.magie = S.magie.filter((q) => q.t < q.max);
+    S.prochainFeu -= dt;
+    if (S.prochainFeu <= 0) {
+      S.prochainFeu = 1.3 + Math.random() * 1.3;
+      const x = S.cx + (Math.random() - 0.5) * S.V.w * 0.6, y = S.hy * (0.12 + Math.random() * 0.35), col = pick(Math.random, TEINTES);
+      for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, v = 10 + Math.random() * 8; S.feux.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, max: 1 + Math.random() * 0.5, col: i % 3 ? col[0] : col[1] }); }
+      Musique.boum(0.25);
+    }
+    for (const q of S.feux) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 6 * dt; } S.feux = S.feux.filter((q) => q.t < q.max);
   }
-  function dessinTravelling(g0, V) {
-    const S = T, W = S.V.w, H = S.V.h, FB = S.FB, t = S.t;
-    if (!S.buf || S.buf.width !== W || S.buf.height !== H) S.buf = PX.canvas(W, H);
+  function dessinMontee(g0, V) {
+    const S = T, W = S.V.w, H = S.V.h, t = S.t, cx = S.cx, hy = S.hy;
     const g = S.buf.getContext('2d'), P = PX.painter(S.buf);
     g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-    // la caméra : le couple au tiers gauche, puis au centre en arrivant devant le château
-    const k = 0.34 + lisse((S.x - (S.xFin - 420)) / 420) * 0.16, cam = clamp(S.x - W * k, 0, S.L - W);
-    const xl = (x, f) => Math.round(x - cam * f);
-    // 1. le ciel, les étoiles, la lune, les collines lointaines
-    if (!S.ciel || S.ciel.width !== W || S.ciel.height !== H) { const { c, P: Q } = mk(W, H); for (let y = 0; y < H; y++) Q.hline(0, y, W, PX.mix('#07061c', '#3a2e6e', (y / FB) ** 1.6)); const r = PX.rng(3); for (let i = 0; i < W * 0.5; i++) Q.px(r.int(W), r.int(FB), r() < 0.2 ? '#ffffff' : '#8a96d0'); S.ciel = c; }
+    // la projection d'un point du monde, et une image posée dans le monde (pieds au sol, centrée), k unités par pixel
+    const proj = (X, Y, z) => { const Z = z - S.zc; if (Z < 12) return null; const s = F0 / Z; return { x: cx + X * s, y: hy + (S.camH - Y) * s, s, Z }; };
+    const poser = (im, X, z, k = 1, Y = 0) => {
+      const p = proj(X, Y, z); if (!p) return null;
+      const e = k * p.s, w = Math.max(1, Math.round(im.width * e)), h = Math.max(1, Math.round(im.height * e)), x = Math.round(p.x - w / 2), y = Math.round(p.y - h);
+      if (x < W && x + w > 0 && y < H && y + h > 0) { g.imageSmoothingEnabled = e < 0.9; g.drawImage(im, x, y, w, h); g.imageSmoothingEnabled = false; }
+      return Object.assign(p, { e, w, h, x0: x, y0: y });
+    };
+    const brume = (Z) => clamp((Z - 380) / 1500) * 0.75;
+    const ajout = (fn) => { g.globalCompositeOperation = 'lighter'; fn(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; };
+    // 1. le ciel, les étoiles qui scintillent, la lune, les petits feux d'artifice au loin
     g.drawImage(S.ciel, 0, 0);
-    for (let i = 0; i < 14; i++) { const x = (i * 97 + 31) % W, y = (i * 53 + 11) % Math.round(FB * 0.5); if (Math.sin(t * 2.5 + i * 1.7) > 0.6) { P.px(x - 1, y, '#c8d0ff'); P.px(x + 1, y, '#c8d0ff'); P.px(x, y - 1, '#c8d0ff'); P.px(x, y + 1, '#c8d0ff'); P.px(x, y, '#ffffff'); } }
-    lueur(g, W * 0.86, H * 0.13, 40, '#c8d0ff', 0.25); P.ellipse(Math.round(W * 0.86), Math.round(H * 0.13), 7, 7, '#f4f0dc'); P.ellipse(Math.round(W * 0.86) + 3, Math.round(H * 0.13) - 2, 6, 6, '#0e0c2e');
-    for (let x = 0; x < W; x++) { const wx = x + cam * 0.1, h1 = Math.round(FB - 56 + Math.sin(wx * 0.012) * 14 + Math.sin(wx * 0.031) * 6); P.vline(x, h1, FB - h1, '#1c1a44'); P.px(x, h1, '#3a3870'); }
-    // 2. les attractions (parallaxe 0,5), placées pour apparaître au-dessus du bon endroit de la rue
-    const ax = (xRue) => W / 2 + 0.5 * (xRue - W / 2), mid = (xRue) => xl(ax(xRue), 0.5), feux = [];
-    feux.push(...tour(g, P, mid(250), FB - 4, Math.round(FB * 0.86), t));
-    grandeRoue(g, P, mid(430), Math.round(FB * 0.5), Math.round(FB * 0.36), t);
-    feux.push(...elephants(g, P, mid(700), FB, t));
-    montagne(g, P, mid(880), FB, t, S.cache);
-    montagnesRusses(g, P, mid(1260), FB - 2, t);
-    // le château, au bout de la rue, avec son jardin illuminé
-    const C = S.chateau, cx = mid(S.xFin), cxi = Math.round(cx - C.img.width / 2), cyi = FB - C.img.height;
-    if (cxi < W && cxi + C.img.width > 0) {
-      g.globalCompositeOperation = 'lighter'; lueur(g, cx, FB - C.img.height * 0.45, C.img.height * 0.85, '#7a5ad0', 0.35); g.globalCompositeOperation = 'source-over';
-      g.drawImage(C.img, cxi, cyi);
-      for (let x = cxi - 20; x < cxi + C.img.width + 20; x += 9) { P.ellipse(x, FB - 3, 6, 5, '#174a30'); P.ellipse(x - 1, FB - 5, 4, 3, '#20603e'); }
+    for (let i = 0; i < 12; i++) { const x = (i * 97 + 31) % W, y = (i * 53 + 11) % Math.max(1, Math.round(hy * 0.6)); if (Math.sin(t * 2.5 + i * 1.7) > 0.6) { P.px(x - 1, y, '#c8d0ff'); P.px(x + 1, y, '#c8d0ff'); P.px(x, y - 1, '#c8d0ff'); P.px(x, y + 1, '#c8d0ff'); P.px(x, y, '#ffffff'); } }
+    lueur(g, W * 0.86, H * 0.11, 32, '#c8d0ff', 0.25); P.ellipse(Math.round(W * 0.86), Math.round(H * 0.11), 7, 7, '#f4f0dc'); P.ellipse(Math.round(W * 0.86) + 3, Math.round(H * 0.11) - 2, 6, 6, '#0e0c2e');
+    ajout(() => { for (const q of S.feux) { const a = 1 - q.t / q.max; lueur(g, q.x, q.y, 2, q.col, a * 0.8); g.globalAlpha = a; g.fillStyle = q.col; g.fillRect(Math.round(q.x), Math.round(q.y), 1, 1); g.globalAlpha = 1; } });
+    // 2. les attractions, du plus loin au plus proche (derrière les toits)
+    for (const a of S.attr.slice().sort((p, q) => q.z - p.z)) {
+      if (a.z - S.zc < 40) continue;
+      a.g.clearRect(0, 0, a.w, a.h); a.f(a.g, a.P, t);
+      const p = poser(a.c, a.X, a.z, a.k);
+      if (p) ajout(() => lueur(g, p.x, p.y - p.h * 0.55, p.h * 0.5, '#ffd890', 0.12));
+    }
+    // 3. derrière l'arche, une lueur magique rose et dorée, des étincelles qui montent : il y a quelque chose, là-bas
+    const pa = proj(0, 0, S.zB), A = S.arche, ea = pa.s, aw = A.img.width * ea, ah = A.img.height * ea;
+    ajout(() => {
+      const pul = 0.85 + Math.sin(t * 2) * 0.15;
+      lueur(g, pa.x, pa.y - ah * 0.95, ah * 1.3, '#c070ff', 0.32 * pul); lueur(g, pa.x, pa.y - ah * 0.85, ah * 0.8, '#ffc0e0', 0.25 * pul);
+      for (const q of S.magie) { const x = pa.x + q.u * aw * 0.9 + Math.sin(q.t * 3 + q.u * 9) * 3, y = pa.y - ah * 0.8 - q.y * Math.max(0.6, ea * 1.6), a = 1 - q.t / q.max; lueur(g, x, y, 2.5, q.col, a); g.globalAlpha = a; g.fillStyle = '#ffffff'; g.fillRect(Math.round(x), Math.round(y), 1, 1); g.globalAlpha = 1; }
+    });
+    // 4. le sol, ligne par ligne : la chaussée pavée, les trottoirs dallés, les bordures ; la lumière des vitrines sur
+    // les trottoirs ; la lumière dorée de l'arche sur les pavés ; la brume au loin
+    let jPrec = null;
+    for (let y = hy + 1; y < H; y++) {
+      const Z = F0 * S.camH / (y - hy + 0.5), z = S.zc + Z, s = F0 / Z, b = brume(Z);
+      const c = (col) => (b > 0.02 ? PX.mix(col, BRUME, b) : col), xr = S.Xr * s, xw = S.Xw * s, j = Math.floor(z / 18);
+      g.fillStyle = c('#585470'); g.fillRect(0, y, W, 1);
+      if (jPrec !== null && j !== jPrec) { g.fillStyle = c('#4a4660'); g.fillRect(0, y, W, 1); }
+      jPrec = j;
+      g.fillStyle = c(Math.floor(z / 9) % 2 ? '#45405a' : '#3e3a52'); g.fillRect(Math.round(cx - xr), y, Math.round(xr * 2), 1);
+      g.fillStyle = c('#4e4966'); g.fillRect(Math.round(cx - 7 * s), y, Math.max(1, Math.round(14 * s)), 1); // la bande pavée du milieu
+      g.fillStyle = c('#9a96b0'); const bw = Math.max(1, Math.round(2.5 * s)); g.fillRect(Math.round(cx - xr) - bw, y, bw, 1); g.fillRect(Math.round(cx + xr), y, bw, 1);
+      g.fillStyle = c('#dfe6f2'); g.fillRect(Math.round(cx - xr) - bw - Math.max(1, Math.round(3 * s)), y, Math.max(1, Math.round(3 * s)), 1); g.fillRect(Math.round(cx + xr) + bw, y, Math.max(1, Math.round(3 * s)), 1); // la neige le long des bordures
       g.globalCompositeOperation = 'lighter';
-      for (const [x, y, k2] of C.ampoules) if (k2 !== 'guirlande' || Math.sin(t * 3 + x) > 0) lueur(g, cxi + x, cyi + y, k2 === 'porte' ? 18 : k2 === 'rosace' ? 10 : 4, k2 === 'guirlande' ? LUMIERES[x % 5] : '#ffcf80', 0.7);
-      for (let x = cxi - 20; x < cxi + C.img.width + 20; x += 7) if (Math.sin(t * 3 + x) > 0.3) lueur(g, x, FB - 6 + (x % 3), 3, LUMIERES[x % 5], 0.8);
+      g.fillStyle = `rgba(255,190,110,${(0.12 * (1 - b)).toFixed(3)})`; g.fillRect(Math.round(cx - xw), y, Math.round(26 * s), 1); g.fillRect(Math.round(cx + xw - 26 * s), y, Math.round(26 * s), 1);
+      const pres = S.zB - z; if (pres < 320 && pres > 0) { g.fillStyle = `rgba(255,214,140,${(0.3 * (1 - pres / 320)).toFixed(3)})`; g.fillRect(Math.round(cx - xr * 0.9), y, Math.round(xr * 1.8), 1); }
       g.globalCompositeOperation = 'source-over';
     }
-    // 3. la rue : le trottoir, la chaussée pavée, les rails du tramway
-    P.rect(0, FB, W, 8, '#5a5670'); for (let x = -((cam | 0) % 12); x < W; x += 12) { P.vline(x, FB, 8, '#4a4660'); P.hline(x, FB, 12, '#7a7690'); } P.hline(0, FB + 8, W, '#2a2638');
-    P.rect(0, FB + 9, W, H - FB - 9, '#3e3a52'); for (let y = FB + 11; y < H; y += 5) for (let x = -((cam | 0) % 10) - ((y / 5) % 2) * 5; x < W; x += 10) { P.rect(x, y, 8, 3, '#47435e'); P.hline(x, y, 8, '#55516e'); }
-    P.hline(0, FB + 19, W, '#8a8aa0'); P.hline(0, FB + 23, W, '#8a8aa0');
-    // les grilles de l'entrée, les façades, le sapin, le carrousel, les arbres de la place du château
-    g.drawImage(S.grille.img, xl(4, 1), FB - S.grille.img.height + 2);
-    for (const f of S.facades) { const x = xl(f.x, 1); if (x > W || x + f.w < 0) continue; g.drawImage(f.img, x, f.y); }
-    const sp = S.sapin, spx = xl(590, 1) - Math.round(sp.img.width / 2), spy = FB + 6 - sp.img.height;
-    if (spx < W && spx + sp.img.width > 0) g.drawImage(sp.img, spx, spy);
-    let carr = [];
-    { const x = xl(1070, 1); if (x > -80 && x < W + 80) carr = carrousel(g, P, x, FB + 6, t).map(([a, b, rr]) => [a, b, rr]); }
-    for (const [x0, tp] of S.topiaires) { const x = xl(x0, 1); if (x < -20 || x > W + 20) continue; g.drawImage(tp.img, x - 15, FB + 6 - tp.img.height); }
-    for (const [im, x0] of [[S.mascottes[0], 112], [S.mascottes[1], 134]]) { const x = xl(x0, 1), b = Math.round(Math.abs(Math.sin(t * 3 + x0)) * 2); if (x > -20 && x < W + 20) g.drawImage(im, x - 9, FB + 14 - im.height - b); }
-    // les lumières de la rue (vitrines, fenêtres, guirlandes, sapin, carrousel)
-    g.globalCompositeOperation = 'lighter';
-    for (const [x, y, rr] of feux) lueur(g, x, y, rr, '#ffd890', 0.25);
-    for (const f of S.facades) { const x = xl(f.x, 1); if (x > W + 20 || x + f.w < -20) continue; for (const [lx, ly, rr, col] of f.lum) lueur(g, x + lx, f.y + ly, rr, col, 0.45); for (const [bx, by] of f.amp) if (Math.sin(t * 4 + bx * 1.7) > 0.2) lueur(g, x + bx + 1, f.y + by + 1, 3, LUMIERES[bx % 5], 0.8); }
-    if (spx < W + 20 && spx + sp.img.width > -20) { for (const [px2, py2, col] of sp.amp) if (Math.sin(t * 3 + px2 * 2.3 + py2) > 0) lueur(g, spx + px2 + 1, spy + py2 + 1, 3, col, 0.9); lueur(g, spx + sp.etoile[0] + 1, spy + 4, 16 + Math.sin(t * 4) * 2, '#fff0a0', 0.85); lueur(g, spx + sp.img.width / 2, spy + sp.img.height * 0.6, sp.img.height * 0.5, '#ffb060', 0.18); }
-    for (const [x, y, rr] of carr) lueur(g, x, y, rr, '#ffcf80', 0.4);
-    for (const [x0, tp] of S.topiaires) { const x = xl(x0, 1) - 15; if (x < -40 || x > W + 10) continue; for (const [px2, py2] of tp.amp) if (Math.sin(t * 3 + px2 * 3 + py2) > 0) lueur(g, x + px2 + 1, FB + 6 - tp.img.height + py2 + 1, 3, '#fff0b0', 0.8); }
-    lueur(g, xl(15, 1), FB - 58, 14, '#ffe0a0', 0.6); lueur(g, xl(143, 1), FB - 58, 14, '#ffe0a0', 0.6);
-    g.globalCompositeOperation = 'source-over';
-    for (const x0 of S.reverberes) { const x = xl(x0, 1); if (x < -20 || x > W + 20) continue; g.drawImage(S.rev.img, x - 8, FB + 4 - S.rev.img.height); g.globalCompositeOperation = 'lighter'; for (const [lx, ly] of S.rev.lum) lueur(g, x - 8 + lx, FB + 4 - S.rev.img.height + ly, 16, '#ffd890', 0.7); g.globalCompositeOperation = 'source-over'; }
-    // les gens, triés en profondeur : les promeneurs, les amis, le tramway, le couple et Georges
-    const gens = [];
-    for (const p of S.passants) { const x = xl(p.x, 1); if (x > -20 && x < W + 20) gens.push([p.y, () => dessinPassant(g, P, p, x, p.y, t)]); }
-    for (const a of S.amis) { const x = xl(a.x, 1); if (x > -30 && x < W + 30) gens.push([a.y, () => dessinPassant(g, P, a, x, a.y, t)]); }
-    { const x = xl(S.tram.x, 1); if (x > -110 && x < W + 10) gens.push([FB + 21, () => { const lx = dessinTram(g, P, x, FB + 21, t, S.tram.pass); g.globalCompositeOperation = 'lighter'; for (const [a, b] of lx) lueur(g, a, b, 10, '#ffd890', 0.7); g.globalCompositeOperation = 'source-over'; }]); }
-    const cxC = xl(S.x, 1), marche = S.phase === 'marche' ? 1 : 0, f = Math.floor(t * 8) % 4, dir = S.dirC;
-    const imI = dir === 'up' ? S.ismae.up.idle : marche ? S.ismae.right.walk[f] : S.ismae.right.idle, imL = dir === 'up' ? S.loane.up.idle : marche ? S.loane.right.walk[(f + 2) % 4] : S.loane.right.idle;
-    gens.push([S.Y0 - 3, () => g.drawImage(imL, cxC + 8 - Math.round(imL.width / 2), S.Y0 - 3 - imL.height)]);
-    gens.push([S.Y0, () => { g.drawImage(imI, cxC - 7 - Math.round(imI.width / 2), S.Y0 - imI.height); P.rect(cxC, S.Y0 - 14, 2, 2, '#f0c8a8'); }]);
-    gens.push([S.Y0 + 6, () => { const im = marche ? S.georges.walkR[f] : S.georges.sitR[0]; g.drawImage(im, cxC - 34, S.Y0 + 6 - im.height); }]);
-    g.globalCompositeOperation = 'lighter'; lueur(g, cxC, S.Y0 - 12, 30, '#ffd8a0', 0.22); g.globalCompositeOperation = 'source-over';
-    gens.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
-    for (const c of S.coeurs) { const x = xl(c.x, 1); g.globalAlpha = 1 - c.t / 1.4; g.drawImage(Entites.SPR.coeur, x - 2, Math.round(c.y)); g.globalAlpha = 1; }
-    // 4. le premier plan : des visiteurs en ombre chinoise passent devant la caméra (et s'effacent devant le château)
-    const fo = 1 - lisse((S.x - (S.xFin - 320)) / 220);
-    if (fo > 0) for (const o of S.ombres) {
-      const x = Math.round(o.x - cam * 1.35); if (x > W || x + o.w < 0) continue;
-      g.globalAlpha = fo; g.drawImage(o.img, x, H - o.h + 10);
-      g.globalCompositeOperation = 'lighter'; for (const [bx, by, col] of o.ballons) lueur(g, x + bx, H - o.h + 10 + by, 9, col, 0.35 * fo); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    // 5. la grande arche au bout de la rue (elle cache tout ce qu'il y a derrière), ses lumières, sa lumière dorée
+    { const p = poser(A.img, 0, S.zB, 1);
+      if (p) {
+        const bz = brume(p.Z); if (bz > 0.02) { g.globalAlpha = bz; g.imageSmoothingEnabled = p.e < 0.9; g.drawImage(A.nuit, p.x0, p.y0, p.w, p.h); g.imageSmoothingEnabled = false; g.globalAlpha = 1; }
+        const o = A.ouv, ox = p.x0 + (o.x + o.w / 2) * p.e, oyc = p.y0 + (o.y + o.h * 0.6) * p.e;
+        ajout(() => {
+          lueur(g, ox, oyc, o.w * p.e * 0.75, '#ffe0a0', 0.4);
+          for (const [lx, ly, rr, col] of A.lum) lueur(g, p.x0 + lx * p.e, p.y0 + ly * p.e, Math.max(2, rr * p.e * 0.8), col, 0.55 * (1 - bz * 0.6));
+          for (const [bx, by] of A.amp) if (Math.sin(t * 4 + bx * 1.7 + by) > 0.2) lueur(g, p.x0 + bx * p.e, p.y0 + by * p.e, Math.max(1.5, 3 * p.e), LUMIERES[(bx + by) % 5], 0.8);
+          for (let i = 0; i < 18; i++) { const u = ((i * 0.618 + t * 0.07) % 1), v = ((i * 0.377 + t * (0.1 + (i % 3) * 0.05)) % 1), x = p.x0 + (o.x + u * o.w) * p.e, y = p.y0 + (o.y + (1 - v) * o.h) * p.e; if (Math.sin(t * 7 + i * 2.1) > 0) { g.fillStyle = '#ffffff'; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(p.e)), Math.max(1, Math.round(p.e))); lueur(g, x, y, Math.max(2, 3 * p.e), '#fff4c0', 0.6); } }
+        });
+      } }
+    // 6. les immeubles, colonne par colonne : pour chaque colonne de l'écran, le premier immeuble que l'on y voit
+    // (sa façade, ou le flanc de celui qui dépasse de ses voisins)
+    const cg = S.calque.getContext('2d'); cg.globalCompositeOperation = 'source-over'; cg.globalAlpha = 1; cg.clearRect(0, 0, W, H); cg.imageSmoothingEnabled = false;
+    const cols = [];
+    for (let x = 0; x < W; x++) {
+      const dx = x + 0.5 - cx, cote = dx < 0 ? 0 : 1, m = Math.abs(dx) / F0, M = S.murs[cote];
+      const zMin = S.zc + (S.Xw - PMAX) / m; if (zMin > S.zB) continue;
+      let hit = null, pPrec = null;
+      for (const sg of M.segs) {
+        if (sg.z1 < zMin) { pPrec = sg.p; continue; }
+        if (pPrec !== null && sg.p > pPrec) { const Z = sg.z0 - S.zc; if (Z > 4) { const X = m * Z; if (X >= S.Xw - sg.p && X <= S.Xw - pPrec) { hit = { flanc: true, Z, v: X - (S.Xw - sg.p), sg }; break; } } }
+        const Xf = S.Xw - sg.p, Z = Xf / m, z = S.zc + Z;
+        if (Z > 4 && z >= sg.z0 && z <= sg.z1 && z <= S.zB) { hit = { Z, z, sg, Xf }; break; }
+        pPrec = sg.p;
+      }
+      if (!hit) continue;
+      const s = F0 / hit.Z, yb = Math.round(hy + S.camH * s);
+      if (hit.flanc) {
+        const tex = flanc(hit.sg), yt = Math.round(hy + (S.camH - tex.height) * s);
+        cg.drawImage(tex, Math.min(tex.width - 1, Math.floor(hit.v)), 0, 1, tex.height, x, yt, 1, yb - yt);
+        cols.push([x, yt, yb, hit.Z, -1]);
+      } else {
+        const du = (hit.Z * hit.Z) / (F0 * hit.Xf), L = clamp(Math.floor(Math.log2(Math.max(1, Math.sqrt(du / s)))), 0, M.niv.length - 1), k = 2 ** L;
+        const u = cote ? S.zB - hit.z : hit.z - S.zA, src = M.niv[L], su = Math.min(src.width - 1, Math.max(0, Math.floor(u / k)));
+        const yt = Math.round(hy + (S.camH - HT) * s);
+        cg.drawImage(src, su, 0, 1, src.height, x, yt, 1, yb - yt);
+        cols.push([x, yt, yb, hit.Z, L, su, cote]);
+      }
     }
-    // l'image finale : le zoom vers le château, les fondus depuis et vers le blanc
-    g0.save(); g0.setTransform(1, 0, 0, 1, 0, 0); g0.imageSmoothingEnabled = false;
-    const z = S.zoom, sw = W / z, sh = H / z, sx = clamp(cxC - sw / 2, 0, W - sw), sy = H - sh;
-    g0.drawImage(S.buf, sx, sy, sw, sh, 0, 0, V.w, V.h);
-    if (S.phase === 'entree') { g0.fillStyle = `rgba(255,250,240,${(1 - S.t / 1.2).toFixed(3)})`; g0.fillRect(0, 0, V.w, V.h); }
-    if (S.phase === 'arret' && S.tA > 3.8) { g0.fillStyle = `rgba(255,250,240,${clamp((S.tA - 3.8) / 0.8).toFixed(3)})`; g0.fillRect(0, 0, V.w, V.h); }
-    g0.restore();
+    cg.globalCompositeOperation = 'source-atop'; cg.fillStyle = BRUME;
+    for (const [x, yt, yb, Z] of cols) { const a = brume(Z); if (a > 0.01) { cg.globalAlpha = a; cg.fillRect(x, yt, 1, yb - yt); } }
+    cg.globalAlpha = 1; cg.globalCompositeOperation = 'source-over';
+    g.drawImage(S.calque, 0, 0);
+    ajout(() => { for (const [x, yt, yb, Z, L, su, cote] of cols) { if (L < 0) continue; const src = S.murs[cote].lum[L]; g.globalAlpha = 0.6 * (1 - brume(Z) * 0.7); g.drawImage(src, su, 0, 1, src.height, x, yt, 1, yb - yt); } });
+    // 7. tout ce qui est posé dans la rue et sur les toits, du plus loin au plus proche
+    const items = [], Zde = (z) => z - S.zc;
+    const ombre = (p) => { g.fillStyle = 'rgba(10,8,30,0.35)'; g.fillRect(Math.round(p.x - 5 * p.s), Math.round(p.y) - 1, Math.max(2, Math.round(10 * p.s)), Math.max(1, Math.round(2 * p.s))); };
+    for (const q of S.gens) {
+      if (Zde(q.z) < 40 || q.z > S.zB - 20) continue;
+      items.push([Zde(q.z), () => {
+        const set = q.spr[q.dir] || q.spr.down, img = q.v ? set.walk[Math.floor((t + q.ph) * 7) % 4] : set.idle, p0 = proj(q.X, 0, q.z);
+        if (!p0 || p0.x < -30 || p0.x > W + 30) return;
+        ombre(p0); const p = poser(img, q.X, q.z, 1);
+        if (!p || p.s < 0.3) return;
+        if (q.oreilles) for (const dx of [3, img.width - 5]) P.ellipse(Math.round(p.x0 + dx * p.e), Math.round(p.y0 + p.e), Math.max(1, Math.round(2 * p.e)), Math.max(1, Math.round(2 * p.e)), '#141018');
+        if (q.ballon) { const bx = Math.round(p.x0 + (q.dir === 'left' ? 2 : img.width - 3) * p.e), by = Math.round(p.y0 - 16 * p.e + Math.sin(t * 2 + q.ph) * 1.5); line(P, bx, Math.round(p.y0 + 12 * p.e), bx, by + 3, '#d8d8e8'); P.ellipse(bx, by, Math.max(2, Math.round(4 * p.e)), Math.max(2, Math.round(5 * p.e)), q.ballon); }
+      }]);
+    }
+    for (const a of S.amis) {
+      if (Zde(a.z) < 40) continue;
+      items.push([Zde(a.z), () => {
+        const set = a.spr.down || a.spr.right, img = a.saut > 0 ? set.walk[Math.floor(t * 8) % 4] : set.idle, ag = a.c.getContext('2d');
+        ag.clearRect(0, 0, a.c.width, a.c.height); const ix = Math.round(32 - img.width / 2), iy = 70 - img.height; ag.drawImage(img, ix, iy); if (a.extra) a.extra(ag, ix, iy, img, t);
+        const p0 = proj(a.X, 0, a.z); if (!p0) return; ombre(p0);
+        poser(a.c, a.X, a.z, 1, -2 + (a.saut > 0 ? Math.sin(a.saut / 0.4 * Math.PI) * 7 : 0));
+      }]);
+    }
+    for (const z of S.lampes) for (const sg of [-1, 1]) {
+      if (Zde(z) < 30) continue;
+      items.push([Zde(z), () => { const p = poser(S.rev.img, sg * (S.Xr + 8), z, 1); if (!p) return; ajout(() => { for (const [lx, ly] of S.rev.lum) lueur(g, p.x0 + lx * p.e, p.y0 + ly * p.e, Math.max(3, 15 * p.e), '#ffd890', 0.7 * (1 - brume(p.Z) * 0.5)); }); }]);
+    }
+    if (Zde(S.zPorte) > 20) items.push([Zde(S.zPorte), () => { const p = poser(S.porte.img, 0, S.zPorte, 1); if (p) ajout(() => { for (const [lx, ly] of S.porte.lum) lueur(g, p.x0 + lx * p.e, p.y0 + ly * p.e, 16 * p.e, '#ffe0a0', 0.6); }); }]);
+    S.mascottes.forEach((im, k) => { const z = S.zPorte - 12; if (Zde(z) > 20) items.push([Zde(z), () => poser(im, (k ? 1 : -1) * (S.Xr - 6), z, 1, Math.abs(Math.sin(t * 3 + k)) * 2)]); });
+    for (const z of S.guirlandes) {
+      if (Zde(z) < 130) continue; // tout près, elle passe au-dessus de l'écran : elle s'efface avant
+      items.push([Zde(z), () => {
+        const fond = clamp((Zde(z) - 130) / 150), p0 = proj(0, 0, z); if (!p0) return; const n = Math.max(24, Math.round(S.Xw * p0.s * 1.5));
+        g.globalAlpha = fond;
+        for (let i = 0; i <= n; i++) {
+          const X = -S.Xw + (2 * S.Xw * i) / n, Y = S.camH + 22 - 12 * (1 - (X / S.Xw) ** 2), p = proj(X, Y, z);
+          P.px(Math.round(p.x), Math.round(p.y), PX.mix('#2a2638', BRUME, brume(p.Z)));
+          if (i % 3 === 0) { const col = LUMIERES[(i / 3) % 5], q = Math.min(3, Math.max(1, Math.round(1.6 * p.s))); P.rect(Math.round(p.x), Math.round(p.y) + 1, q, q, col); if (Math.sin(t * 4 + i) > -0.3) { ajout(() => lueur(g, p.x + 1, p.y + 2, Math.min(5, Math.max(2, 4 * p.s)), col, 0.6 * (1 - brume(p.Z)) * fond)); g.globalAlpha = fond; } }
+        }
+        g.globalAlpha = 1;
+      }]);
+    }
+    // les toits
+    for (const q of S.toits) {
+      if (Zde(q.z) < 40) continue;
+      items.push([Zde(q.z), () => {
+        if (q.type === 'chat') {
+          const im = q.marche ? (q.marche.v < 0 ? q.spr.down : q.spr.up)[Math.floor(t * 5 + q.ph) % 2] : (Math.sin(t * 0.7 + q.ph) > 0.93 ? q.spr.sitBlink : q.spr.sit[Math.floor(t * 1.2 + q.ph) % 2]);
+          poser(im, q.X, q.z, 1, q.Y);
+        } else if (q.type === 'pigeons') { for (let k = 0; k < q.n; k++) poser(q.spr, q.X, q.z + (k - q.n / 2) * 7, 1, q.Y + (Math.sin(t * 6 + k + q.ph) > 0.8 ? 1 : 0)); }
+        else if (q.type === 'orchestre') { q.frames.forEach((fr, k) => poser(fr[Math.floor(t * 6 + k) % fr.length], q.X, q.z + (k - 1) * 16, 1, q.Y)); }
+        else if (q.type === 'pere') { poser(S.imgs.traineau, q.X, q.z + 16, 1, q.Y); poser(Math.sin(t * 3) > 0 ? q.spr.down.walk[1] : q.spr.down.idle, q.X, q.z - 6, 1, q.Y + Math.abs(Math.sin(t * 3)) * 2); }
+        else if (q.type === 'bonhomme') poser(S.imgs.bonhomme, q.X, q.z, 1, q.Y);
+      }]);
+    }
+    for (const ch of S.cheminees) if (Zde(ch.z) > 40) items.push([Zde(ch.z), () => poser(S.imgs.cheminee, ch.X, ch.z, 1, ch.Y)]);
+    for (const f of S.fumees) items.push([Zde(f.z) - 0.5, () => { const p = proj(f.X, f.Y, f.z); if (!p) return; g.globalAlpha = 0.42 * (1 - f.t / 2.6) * (1 - brume(p.Z)); P.ellipse(Math.round(p.x), Math.round(p.y), Math.max(1, Math.round((1.5 + f.t * 1.6) * p.s)), Math.max(1, Math.round((1.3 + f.t * 1.4) * p.s)), '#c9c4d6'); g.globalAlpha = 1; }]);
+    for (const n of S.notes) items.push([Zde(n.z) - 0.5, () => { const p = proj(n.X, n.Y, n.z); if (!p) return; g.globalAlpha = Math.min(1, (1 - n.t / 1.8) * 2); g.drawImage(Entites.SPR.notes[n.v], Math.round(p.x + Math.sin(n.t * 4) * 2), Math.round(p.y)); g.globalAlpha = 1; }]);
+    for (const b of S.ballons) items.push([Zde(b.z), () => { const p = proj(b.X + Math.sin(t * 1.5 + b.ph) * 3, b.Y, b.z); if (!p) return; const r1 = Math.max(1, Math.round(4 * p.s)), r2 = Math.max(2, Math.round(5 * p.s)); g.globalAlpha = 1 - brume(p.Z) * 0.6; line(P, Math.round(p.x), Math.round(p.y + r2), Math.round(p.x + Math.sin(t * 3 + b.ph) * 2 * p.s), Math.round(p.y + r2 + 10 * p.s), '#d8d8e8'); P.ellipse(Math.round(p.x), Math.round(p.y), r1, r2, b.col); if (r1 > 1) P.px(Math.round(p.x) - 1, Math.round(p.y) - Math.round(r2 / 2), '#ffffff'); g.globalAlpha = 1; }]);
+    // le couple, de dos, main dans la main, et Georges qui trottine à côté d'eux
+    items.push([F0, () => {
+      const f = Math.floor(t * 7) % 4, yb = H - 14;
+      const imI = S.ismae.up.walk[f], imL = S.loane.up.walk[(f + 2) % 4], imG = S.georges.up[Math.floor(t * 6) % 2];
+      ajout(() => lueur(g, cx, yb - 14, 34, '#ffd8a0', 0.24));
+      g.fillStyle = 'rgba(10,8,30,0.4)'; g.fillRect(cx - 17, yb - 1, 34, 2); g.fillRect(cx - 38, yb - 1, 14, 2);
+      g.drawImage(imI, Math.round(cx - 8 - imI.width / 2), yb - imI.height);
+      g.drawImage(imL, Math.round(cx + 8 - imL.width / 2), yb - imL.height);
+      P.rect(cx - 2, yb - 14, 4, 2, '#f0c8a8');
+      g.drawImage(imG, Math.round(cx - 31 - imG.width / 2), yb - imG.height);
+    }]);
+    items.sort((a, b) => b[0] - a[0]).forEach(([, fn]) => fn());
+    for (const c of S.coeurs) { const p = proj(c.X, c.Y, c.z); if (!p) continue; g.globalAlpha = 1 - c.t / 1.4; g.drawImage(Entites.SPR.coeur, Math.round(p.x) - 2, Math.round(p.y)); g.globalAlpha = 1; }
+    // 8. la neige qui tombe, le vignettage
+    g.fillStyle = '#f4f6ff'; g.globalAlpha = 0.85; for (const f of S.flocons) g.fillRect(Math.round(f.x), Math.round(f.y), f.k, f.k); g.globalAlpha = 1;
+    g.drawImage(S.vignette, 0, 0);
+    // 9. la lumière de l'arche qui envahit l'écran quand ils arrivent dessous, puis le blanc (et la découverte)
+    const lum = clamp((S.zc - (S.zB - 430)) / 360);
+    if (lum > 0) { const o = A.ouv, p = proj(0, 0, S.zB); if (p) ajout(() => lueur(g, p.x + (o.x + o.w / 2 - A.img.width / 2) * p.s, p.y - (A.img.height - o.y - o.h * 0.55) * p.s, (o.w * 0.6 + 40) * p.s + lum * W * 0.5, '#ffe6b0', lum * 0.75)); }
+    if (S.t < 1.2) { g.fillStyle = `rgba(255,250,240,${(1 - S.t / 1.2).toFixed(3)})`; g.fillRect(0, 0, W, H); }
+    if (S.phase === 'lumiere') { g.fillStyle = `rgba(255,248,232,${clamp(S.tA / 0.9).toFixed(3)})`; g.fillRect(0, 0, W, H); }
+    g0.save(); g0.setTransform(1, 0, 0, 1, 0, 0); g0.imageSmoothingEnabled = false; g0.drawImage(S.buf, 0, 0, V.w, V.h); g0.restore();
   }
 
   // ============================================================ L'IMAGE FINALE
   let F = null;
   function image(J, fin) {
-    F = { J, fin, t: 0, fus: [], parts: [], flashs: [], prochain: 1.0, texte: false, apres: false, V: { w: J.V.w, h: J.V.h }, sil: {} };
+    F = { J, fin, t: 0, fus: [], parts: [], flashs: [], prochain: 3.4, texte: false, apres: false, allume: false, V: { w: J.V.w, h: J.V.h }, sil: {} };
     composer(F);
   }
   function faisceau(len, larg) { // un faisceau de projecteur (dégradé), pointé vers le haut
@@ -553,6 +804,7 @@ const Parc = (() => {
       const d = c.getContext('2d').getImageData(0, 0, W, H).data;
       for (let x = 0; x < W; x++) for (let y = Math.round(H * 0.6); y < H; y++) { const a = d[(y * W + x) * 4 + 3]; if (a) { if (!d[((y - 1) * W + x) * 4 + 3]) P.px(x, y, '#4a3e80'); break; } }
       S.foule = c; S.ecrans = ecrans; S.ballons = ballons; }
+    S.nuit = PX.silhouette(S.ch.img, '#120d2c'); // le château encore éteint, juste avant la découverte
     S.couple = { I: Entites.SPR.ismae.up.idle, L: Sprites.person(Object.assign({}, CONFIG.loane, CONFIG.finale.tenue)).up.idle, G: Entites.SPR.georges.sitR[0] };
     S.tmp = PX.canvas(S.ch.img.width, S.ch.img.height);
     S.buf = PX.canvas(W, H);
@@ -585,6 +837,7 @@ const Parc = (() => {
     const S = F; S.t += dt; const t = S.t;
     if (S.V.w !== S.J.V.w || S.V.h !== S.J.V.h) { S.V = { w: S.J.V.w, h: S.J.V.h }; composer(S); }
     const W = S.V.w, H = S.V.h, k = H / 260;
+    if (!S.allume && t > 1) { S.allume = true; Musique.magie(); } // la découverte : le château s'allume
     for (const f of S.fus) { f.trace.push([f.x, f.y]); if (f.trace.length > 10) f.trace.shift(); f.y -= 170 * k * dt; f.x += f.vx * dt; if (f.y <= f.cible) { f.fini = true; eclate(S, f); } }
     S.fus = S.fus.filter((f) => !f.fini);
     for (const q of S.parts) { q.t += dt; q.vx *= 1 - dt * 1.4; q.vy *= 1 - dt * 1.4; q.vy += q.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
@@ -620,11 +873,13 @@ const Parc = (() => {
     g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     g.drawImage(S.ciel, 0, 0);
     lueur(g, W * 0.1, H * 0.12, 36, '#c8d0ff', 0.25); P.ellipse(Math.round(W * 0.1), Math.round(H * 0.12), 8, 8, '#f4f0dc'); P.ellipse(Math.round(W * 0.1) + 3, Math.round(H * 0.12) - 2, 7, 7, '#0a0822');
+    // la découverte : le château, d'abord éteint, s'allume de bas en haut (une vague de lumière et d'étincelles)
+    const illum = clamp((t - 1) / 2.2), vague = S.cy + S.ch.img.height * (1 - lisse(illum));
     // l'intensité des éclairs (pour éclairer le château et la foule)
     let fi = 0, fcol = null; for (const fl of S.flashs) { const a = fl.t < 0 ? 0 : 1 - fl.t / 0.7; if (a > fi) { fi = a; fcol = fl.col; } }
     g.globalCompositeOperation = 'lighter';
     // les projecteurs, derrière le château, qui balaient le ciel
-    for (let i = 0; i < 6; i++) { const bx = W / 2 + (i - 2.5) * W * 0.11, a = (i - 2.5) * 0.16 + Math.sin(t * 0.5 + i * 1.3) * 0.28; g.save(); g.translate(Math.round(bx), base - Math.round(H * 0.12)); g.rotate(a); g.globalAlpha = 0.09 + 0.04 * Math.sin(t + i); g.drawImage(S.faisceau, -S.faisceau.width / 2, -S.faisceau.height); g.restore(); }
+    for (let i = 0; i < 6; i++) { const bx = W / 2 + (i - 2.5) * W * 0.11, a = (i - 2.5) * 0.16 + Math.sin(t * 0.5 + i * 1.3) * 0.28; g.save(); g.translate(Math.round(bx), base - Math.round(H * 0.12)); g.rotate(a); g.globalAlpha = (0.09 + 0.04 * Math.sin(t + i)) * illum; g.drawImage(S.faisceau, -S.faisceau.width / 2, -S.faisceau.height); g.restore(); }
     g.globalAlpha = 1;
     // le feu d'artifice
     for (const fl of S.flashs) { if (fl.t < 0) continue; const a = 1 - fl.t / 0.7; lueur(g, fl.x, fl.y, H * 0.32, fl.col, a * 0.35); }
@@ -640,17 +895,21 @@ const Parc = (() => {
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     // le château, sa lueur, les couleurs du spectacle, la lumière des explosions
     const C = S.ch, cx = S.cx, cy = S.cy;
-    g.globalCompositeOperation = 'lighter'; lueur(g, W / 2, base - C.img.height * 0.45, C.img.height * 0.8, '#6a4ab0', 0.4); g.globalCompositeOperation = 'source-over';
+    g.globalCompositeOperation = 'lighter'; lueur(g, W / 2, base - C.img.height * 0.45, C.img.height * 0.8, '#6a4ab0', 0.12 + 0.28 * illum); g.globalCompositeOperation = 'source-over';
     g.drawImage(C.img, cx, cy);
+    if (illum < 1) {
+      g.save(); g.beginPath(); g.rect(cx, cy, C.img.width, Math.max(0, Math.ceil(vague - cy))); g.clip(); g.globalAlpha = 0.86; g.drawImage(S.nuit, cx, cy); g.restore(); g.globalAlpha = 1;
+      if (illum > 0) { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 46; i++) { const x = cx + ((i * 0.618 + t * 0.21) % 1) * C.img.width, y = vague + Math.sin(t * 9 + i * 2.3) * 2; lueur(g, x, y, 3, i % 3 ? '#fff4b0' : '#ffd0f0', 0.8); if (i % 2) { g.fillStyle = '#ffffff'; g.fillRect(Math.round(x), Math.round(y), 1, 1); } } lueur(g, W / 2, vague, C.img.width * 0.4, '#ffe8b0', 0.18); g.globalCompositeOperation = 'source-over'; }
+    }
     const teinte = (col, a) => { if (a <= 0.01) return; const sil = S.sil[col] || (S.sil[col] = PX.silhouette(C.img, col)); g.globalAlpha = Math.min(1, a); g.drawImage(sil, cx, cy); g.globalAlpha = 1; };
     g.globalCompositeOperation = 'lighter';
     const SHOW = ['#ff5a9a', '#5a7aff', '#ffb83a', '#a05aff'], kk = Math.floor(t / 2.6) % 4, ff = (t % 2.6) / 2.6;
-    teinte(SHOW[kk], 0.1 * Math.sin(ff * Math.PI));
+    teinte(SHOW[kk], 0.1 * Math.sin(ff * Math.PI) * illum);
     if (fcol) teinte(fcol, fi * 0.16);
     // la lumière dorée qui monte du pied du château
-    lueur(g, W / 2, base, C.img.height * 0.55, '#ffc870', 0.28);
+    lueur(g, W / 2, base, C.img.height * 0.55, '#ffc870', 0.28 * illum);
     // les fenêtres, la porte, les guirlandes
-    for (const [x, y, k2] of C.ampoules) { const on = k2 !== 'guirlande' || Math.sin(t * 3 + x) > 0, col = k2 === 'guirlande' ? LUMIERES[x % 5] : '#ffcf80'; if (on) lueur(g, cx + x, cy + y, k2 === 'porte' ? 26 : k2 === 'rosace' ? 14 : 5, col, 0.75); }
+    for (const [x, y, k2] of C.ampoules) { const on = cy + y > vague && (k2 !== 'guirlande' || Math.sin(t * 3 + x) > 0), col = k2 === 'guirlande' ? LUMIERES[x % 5] : '#ffcf80'; if (on) lueur(g, cx + x, cy + y, k2 === 'porte' ? 26 : k2 === 'rosace' ? 14 : 5, col, 0.75); }
     g.globalCompositeOperation = 'source-over';
     // les gerbes des tours (devant le château)
     g.globalCompositeOperation = 'lighter'; for (const q of S.parts) if (q.devant) etincelle(q); g.globalAlpha = 1;
@@ -660,7 +919,7 @@ const Parc = (() => {
     // les douves : l'eau sombre, le reflet du château qui ondule, les reflets des lumières et des explosions
     const dh = S.douve;
     for (let y = base; y < base + dh; y++) P.hline(0, y, W, PX.mix('#1c1a50', '#0c0a26', (y - base) / dh));
-    for (let y = 0; y < dh; y += 2) { const sy = Math.round(C.img.height - 2 - y * 1.7), off = Math.round(Math.sin(t * 2 + y * 0.7) * (1 + y * 0.12)); g.globalAlpha = 0.3 * (1 - y / dh); g.drawImage(C.img, 0, sy, C.img.width, 2, cx + off, base + y, C.img.width, 2); }
+    for (let y = 0; y < dh; y += 2) { const sy = Math.round(C.img.height - 2 - y * 1.7), off = Math.round(Math.sin(t * 2 + y * 0.7) * (1 + y * 0.12)); g.globalAlpha = 0.3 * (1 - y / dh) * (0.3 + 0.7 * illum); g.drawImage(C.img, 0, sy, C.img.width, 2, cx + off, base + y, C.img.width, 2); }
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'lighter';
     for (const [x, y, k2] of C.ampoules) if (k2 !== 'guirlande' && y > C.img.height * 0.5) for (let j = 0; j < 3; j++) { g.globalAlpha = 0.35 - j * 0.1; g.fillStyle = k2 === 'porte' ? '#ffd890' : '#ffcf80'; g.fillRect(cx + x - 1 + Math.round(Math.sin(t * 2 + j + x) * 1.5), base + 3 + j * 4, 3, 1); }
@@ -691,10 +950,10 @@ const Parc = (() => {
     if (fcol) { g.globalCompositeOperation = 'lighter'; lueur(g, xm, yb - 40, 40, fcol, fi * 0.18); g.globalCompositeOperation = 'source-over'; }
     // un léger vignettage, et le fondu d'arrivée (depuis le blanc)
     const vg = g.createRadialGradient(W / 2, H * 0.45, H * 0.32, W / 2, H * 0.45, W * 0.75); vg.addColorStop(0, 'rgba(6,4,20,0)'); vg.addColorStop(1, 'rgba(6,4,20,0.5)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
-    if (t < 1.4) { g.fillStyle = `rgba(255,250,240,${(1 - t / 1.4).toFixed(3)})`; g.fillRect(0, 0, W, H); }
+    if (t < 1) { g.fillStyle = `rgba(255,248,232,${(1 - t).toFixed(3)})`; g.fillRect(0, 0, W, H); }
     g0.save(); g0.setTransform(1, 0, 0, 1, 0, 0); g0.imageSmoothingEnabled = false; g0.drawImage(S.buf, 0, 0, V.w, V.h); g0.restore();
   }
 
   function arreter() { T = null; F = null; }
-  return { lancer, arreter, dev: { etat: () => T || F, phase: () => (T ? 'travelling' : F ? 'final' : null), chateau, final: (J, fin) => { T = null; image(J, fin); J.vue = vue; } } };
+  return { lancer, arreter, dev: { etat: () => T || F, phase: () => (T ? 'montee' : F ? 'final' : null), chateau, final: (J, fin) => { T = null; image(J, fin); J.vue = vue; } } };
 })();

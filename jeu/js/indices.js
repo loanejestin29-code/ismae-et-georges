@@ -38,11 +38,25 @@ const Indices = (() => {
     if (fin) fin();
   }
 
-  // le dessin du souvenir (decor-grenier.js) ; pour le dernier, le message : les cinq symboles à la suite
+  // le souvenir dans sa case, comme dans la collection de l'atelier de Geppetto (en haut à gauche) : le petit
+  // objet (decor-grenier.js) sur fond bleu nuit, cadre bleu glacier ; pour le dernier, le message : les cinq
+  // symboles à la suite
+  const SYMBOLES = ['pansement', 'couronne', 'echarpe', 'ticket', 'chou'];
+  function caseObjet(id) {
+    const ims = id === 'phrase' ? SYMBOLES.map((k) => Grenier.symbole(k)) : [Grenier.objet(id)];
+    const iw = ims.reduce((a, im) => a + im.width, 0) + (ims.length - 1) * 3, ih = Math.max(...ims.map((im) => im.height));
+    const w = id === 'phrase' ? iw + 10 : Math.max(iw, ih) + 8, h = id === 'phrase' ? ih + 10 : w;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.fillStyle = '#bfe8ff'; g.fillRect(0, 0, w, h); g.fillStyle = '#3a5a8a'; g.fillRect(1, 1, w - 2, h - 2);
+    let x = Math.floor((w - iw) / 2);
+    for (const im of ims) { g.drawImage(im, x, Math.floor((h - im.height) / 2)); x += im.width + 3; }
+    return c;
+  }
   function dessinerObjet(cv, ind, cls) {
     cv.className = cls; cv.hidden = !ind.objet;
     if (!ind.objet || typeof Grenier === 'undefined') return;
-    const im = typeof Souvenirs !== 'undefined' ? Souvenirs.carte(ind.objet) : Grenier.objet(ind.objet);
+    const im = caseObjet(ind.objet);
     if (ind.objet === 'phrase') cv.classList.add('large');
     cv.width = im.width; cv.height = im.height;
     const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0);

@@ -130,8 +130,9 @@ image ni aucun son externe.
 - **Les indices d'Olaf** : quand on lui parle, Olaf dit ce qui manque et où le chercher ; pour les
   cailloux, il dit où sont ceux qui restent, et pendant 40 secondes ils ont deux fois plus de paillettes.
 - **L'assemblage** : on retourne voir Olaf, et on fait glisser chaque élément à sa place (souris ou
-  doigt). Les places libres sont en pointillés ; on pose d'abord la grosse boule, puis le ventre,
-  puis la tête.
+  doigt). Les éléments attendent sur un plateau couleur neige tassée (gris-bleu clair, pour bien voir le
+  charbon, les bras, les cailloux et l'écharpe). Les places libres sont en pointillés ; on pose d'abord
+  la grosse boule, puis le ventre, puis la tête.
 - **Jack Snow** : c'est le bonhomme de neige construit par Loane et Ismae (d'après la photo) :
   grosse base, ventre, tête bien ronde, yeux en cuillères, sourire en brindilles, bras en branches,
   écharpe noire. Son dessin est la fonction `jack()` de `js/persos-neige.js`.
@@ -158,7 +159,7 @@ image ni aucun son externe.
   de pneus, lignes blanches) ; le paysage, lui, s'efface doucement dans la brume vers les bords de
   l'écran. Chaque portion a son identité et son repère :
   1. *La montagne* : grandes étendues de neige, bosquets de sapins, rochers, lacs gelés, chalets ;
-     on passe sous une **galerie anti-avalanche** (piliers de béton, toit enneigé, ombre sur la route).
+     on longe des jalons à neige rouges et blancs, et la glissière de sécurité.
   2. *La forêt*, vue d'en haut : des masses de cimes de tailles différentes, serrées au cœur,
      clairsemées en lisière (jeunes sapins, arbres nus), des clairières et des cerfs ; un **pont de
      bois sur la rivière gelée** ; au premier plan, de grandes cimes passent plus vite au bord de
@@ -170,8 +171,8 @@ image ni aucun son externe.
   5. *Montaigu* : la **tour des remparts**, le panneau d'entrée.
   La lumière avance avec le trajet : début d'après-midi en montagne, heure dorée sur la campagne,
   crépuscule bleu dans les villes, nuit à Montaigu (fenêtres, réverbères, phares du car et feux
-  des voitures). Les ombres portées partent toutes du même côté ; l'ombre des nuages glisse sur la
-  neige. Repères et couleurs du ciel : `REP` et `CIEL`, en haut de `js/bus.js`.
+  des voitures). Les ombres portées partent toutes du même côté. Repères et couleurs du ciel : `REP`
+  et `CIEL`, en haut de `js/bus.js`.
   Des panneaux « MONTAIGU … km » et une barre de progression montrent la distance qui reste.
 - **Les clins d'œil** : une voiture de course rouge n° 95 qui double à toute allure (« Ka-chow ! »),
   une vieille dépanneuse rouillée sur le bas-côté, la station-service « Radiator Springs » (route 66).
@@ -278,33 +279,37 @@ image ni aucun son externe.
   colombages, le mur des horloges à coucou (balanciers et coucous animés, la grande au milieu), les
   étagères de jouets peints (et, tout en haut, une marionnette au chapeau jaune…), le poêle en fonte
   (feu, bouilloire qui fume), la grande fenêtre sur les toits enneigés et son rayon de lune sur le
-  plancher, le panneau d'outils, l'horloge comtoise, des marionnettes suspendues qui se balancent,
-  des lampes à huile. La pièce est composée en trois plans : contre le mur, le coin chaud du poêle
-  (bûches, panier de Figaro, fauteuil sous la fenêtre, bocal de Cléo), l'horloge comtoise, la maison
-  de poupée sous les outils, le cheval à bascule sous les étagères, l'armoire aux trente tiroirs de
-  l'horloger dans le coin ; au milieu, l'établi de Geppetto (son tiroir à secret, une marionnette pas
-  encore peinte, la sciure) à gauche et le théâtre de marionnettes à droite ; au premier plan, le
-  village miniature et son petit train, la boîte à musique et l'automate magicien. Le centre reste
-  dégagé (un parquet de longues lames de pin), chaque trésor a sa lampe à huile, et les meubles
-  posent une ombre douce au sol. Une vingtaine de choses à regarder.
+  plancher, l'horloge comtoise, des marionnettes suspendues qui se balancent, des lampes à huile.
+  La pièce est petite (à peine plus grande que l'écran) et bien remplie, sans grand vide : contre le
+  mur, le coin chaud du poêle (bûches, panier de Figaro, fauteuil sous la fenêtre, bocal de Cléo),
+  l'horloge comtoise, l'armoire aux trente tiroirs de l'horloger dans le coin ; au milieu, l'établi de
+  Geppetto (son tiroir à secret, une marionnette pas encore peinte, la sciure), le cheval à bascule,
+  le théâtre de marionnettes et l'automate magicien ; devant, le village miniature et son petit
+  train, un tapis tressé là où l'on passe, la boîte à musique et la maison de poupée. Chaque trésor a
+  sa lampe à huile, et les meubles posent une ombre douce au sol.
 - **La chute** : Figaro pousse un canard à roulettes sous les pieds d'Ismae, qui tombe ; ses cinq
   souvenirs s'envolent du sac, chacun vers un trésor de l'atelier, et Georges file se cacher.
   Geppetto accourt, puis **Jiminy Cricket** sort de sa boîte d'allumettes sur l'établi : c'est le
   guide de l'épreuve.
 - **Les six trésors**, un mini-jeu chacun (`js/jeux-atelier.js`), qui se joue d'un seul doigt à la
-  fois ; Jiminy, en bas à gauche, conseille et réagit ; RETOUR ramène dans l'atelier (on peut
-  revenir). Une étincelle brille sur les trésors qui gardent encore quelque chose.
+  fois ; Jiminy, en bas à gauche, conseille et réagit. Ses explications s'affichent dans la boîte de
+  dialogue, le mini-jeu déjà à l'écran, rétréci juste au-dessus (on voit toute l'épreuve en lisant) ;
+  RETOUR ramène dans l'atelier (on peut revenir). Une étincelle brille sur les trésors qui gardent encore quelque chose.
   (Les mini-jeux ont chacun leur décor : plaque de laiton brossé, rideaux et décor peint du
   théâtre, réseau miniature sur sa table, intérieur de velours de la boîte à musique, tiroir posé
   sur l'établi, rideau de l'automate ; les boutons sont des plaques vissées, RETOUR un panneau.)
-  1. *La grande horloge* (→ l'écharpe de Jack) : glisser des roues dentées sur les axes pour relier
-     la manivelle à la roue de la porte du coucou, puis tourner la manivelle (dans le sens de la
-     flèche peinte). Quand on tient une roue, son contour s'affiche sur l'axe le plus proche : vert,
+  1. *La grande horloge* (→ l'écharpe de Jack) : glisser les quatre roues dentées sur les axes pour
+     relier la manivelle à la roue de la porte du coucou, puis tourner la manivelle (dans le sens de
+     la flèche peinte). Quand on tient une roue, son contour s'affiche sur l'axe le plus proche : vert,
      elle engrène ; rouge, elle frotte. Une petite lampe verte s'allume au moyeu des roues reliées à
-     la manivelle. Le chemin le plus court est un piège (la porte tourne à l'envers) ; la plaque
-     UN INDICE montre la prochaine roue à poser. Le coucou sort avec l'écharpe.
+     la manivelle. Le chemin du haut, à trois roues, est un piège (la porte tourne à l'envers) ; la
+     seule solution passe par le bas et utilise les quatre roues ; la plaque UN INDICE montre la
+     prochaine roue à poser. Le coucou sort avec l'écharpe.
   2. *Le théâtre de marionnettes* (→ la couronne) : le roi lion de bois danse une figure (chaque fil
-     a sa note) ; on la refait avec les quatre poignées. Quatre figures, de 3 à 6 mouvements.
+     a sa note et sa couleur : le membre qui bouge prend la couleur de sa poignée, et la touche de
+     couleur s'illumine) ; les mouvements s'affichent un à un en pastilles sous RETOUR, puis restent
+     visibles (la prochaine à toucher clignote). On refait la figure avec les quatre touches. Quatre
+     figures, de 3 à 6 mouvements.
   3. *Le petit train* (→ le ticket de car) : l'objectif est toujours écrit au-dessus du réseau
      (« DU DÉPART À LA GARE »). Le train attend à la gare de DÉPART (à gauche, drapeau vert) ; la GARE
      d'arrivée (à droite, horloge et drapeau à damier) s'allume quand les rails y arrivent. Un
@@ -316,7 +321,8 @@ image ni aucun son externe.
      (la bande lumineuse, en bas). La danseuse tourne à chaque note juste ; il faut au moins 72 %.
   5. *Le tiroir à secret de l'établi* (→ le pansement) : un casse-tête de blocs de bois qui
      glissent chacun dans son sens ; sortir la clé dorée (12 coups au minimum ; bouton UN INDICE).
-  6. *L'automate magicien* (→ Georges) : le remonter (trois touchers sur la clé), suivre le chapeau
+  6. *L'automate magicien* (→ Georges) : le remonter (trois touchers sur la grosse clé dorée, qui
+     brille, avec une flèche qui tourne autour, une main qui la montre et « TOURNE LA CLÉ »), suivre le chapeau
      où se cache Georges pendant qu'il les mélange ; trois manches, la dernière avec quatre
      chapeaux. Sous les mauvais chapeaux : Figaro, qui se moque.
 - **Une découverte** : l'objet apparaît en grand, se retourne comme une carte (au dos, un symbole
@@ -353,18 +359,25 @@ image ni aucun son externe.
 - **La fiche de traduction** : le message (les cinq symboles) en haut, la fiche en dessous (les cinq
   vrais symboles et trois leurres, mélangés). Le symbole à traduire clignote ; on touche le même sur
   la fiche, et ses lettres s'écrivent : « Deux jours, deux mondes, une aventure à vivre ensemble… ».
-- **La cinématique** : la caméra recule ; Loane rejoint Ismae, et ils remontent l'allée côte à côte
-  (Georges derrière), dans la forêt enchantée : la brume s'ouvre juste devant eux. Puis un éclair de
-  magie, et c'est **le parc** (`js/parc.js`), vu de côté comme au cinéma, en plusieurs plans qui
-  défilent : ils passent les grilles (deux mascottes en costume accueillent les visiteurs) et remontent la
-  grande rue de Noël, ses façades à l'ancienne collées les unes aux autres (enseignes, auvents rayés,
-  vitrines allumées, guirlandes), le grand sapin, le carrousel, le tramway à cheval, une foule de
-  promeneurs (oreilles de souris, ballons) et, au-dessus des toits, les attractions qui tournent : la
-  tour qui monte et descend, la grande roue, le manège volant, la montagne rouge et son petit train,
-  les montagnes russes. Les amis de l'aventure les acclament au passage (Olaf, Anna, Elsa, Robin,
-  Linguini avec Rémy sur la tête, Geppetto, Pinocchio et Jiminy). Au bout, le château : ils
-  s'arrêtent et se retournent vers lui.
-- **L'image finale** : le château en grand, éclairé par des projecteurs et les couleurs du spectacle,
+- **La cinématique** (une vingtaine de secondes, sans zoom) : Loane rejoint Ismae, et ils font quelques
+  pas côte à côte (Georges derrière) dans l'allée de la forêt enchantée : la brume s'ouvre devant eux.
+  Puis un éclair de magie, et c'est **le parc** (`js/parc.js`) : la caméra les suit de dos, un peu en
+  hauteur, et ils remontent la grande rue de Noël (une vraie perspective : les immeubles sont dessinés
+  colonne par colonne). Le château reste caché : la rue est fermée, tout au bout, par une grande arche en
+  briques rouges, moulures crème et toits vert-de-gris (pour ne pas faire penser au château rose et bleu),
+  avec sa tour d'horloge, ses tourelles, sa couronne de Noël et ses sapins, ouverte sur une lumière dorée ; derrière, on ne
+  voit qu'une lueur magique et des étincelles qui montent. Ils passent sous l'arche « BIENVENUE » (deux
+  mascottes en costume accueillent les visiteurs) ; de chaque côté, des immeubles à l'ancienne en relief
+  (certains avancent sur le trottoir, on voit leur flanc), leurs enseignes, auvents rayés et vitrines
+  allumées ; sur les toits, des chats (assis, ou qui se promènent), des pigeons, un orchestre de chats et
+  ses notes, le père Noël et son traîneau, un bonhomme de neige, des cheminées qui fument ; des
+  réverbères, des guirlandes en travers de la rue, la neige qui tombe, une foule de promeneurs (oreilles
+  de souris, ballons qui s'envolent) et, au-dessus des toits, les attractions qui tournent : la tour qui
+  monte et descend, la grande roue, le manège volant, la montagne rouge, les montagnes russes. Les amis
+  de l'aventure sautent et lancent des cœurs au passage (Olaf, Anna, Elsa, Robin, Linguini avec Rémy sur
+  la tête, Geppetto, Pinocchio et Jiminy). Sous l'arche, la lumière dorée envahit tout…
+- **L'image finale, la découverte** : le château en grand, d'abord éteint, s'allume de bas en haut dans
+  une vague d'étincelles (avec un son magique) ; puis il est éclairé par des projecteurs et les couleurs du spectacle,
   ses reflets dans les douves, les sapins illuminés, la foule de dos, et Ismae, Loane et Georges de
   dos au premier plan. Le feu d'artifice monte en puissance ; une fée trace un arc d'étincelles
   jusqu'à la grande flèche, des gerbes jaillissent des tours, trois cœurs éclatent, et le texte final
@@ -375,11 +388,13 @@ image ni aucun son externe.
 
 ## Les scènes importantes ne sont jamais cachées
 
-La boîte de dialogue se place en bas de l'écran ; si elle cacherait Ismae, Georges, celui qui parle ou
-un acteur de la scène (`J.acteurs`, dans `js/moteur.js`), elle passe en haut. Les moments qui racontent
-l'histoire se jouent sans texte par-dessus, en gros plan (`J.zoomer`) : le câlin d'Olaf et de Georges à
-Arendelle, le tablier que Linguini tend à Ismae (qui l'enfile en tournant sur lui-même). Le texte vient
-après.
+La boîte de dialogue reste toujours en bas de l'écran. Si elle cacherait Ismae, Georges, celui qui parle
+ou un acteur de la scène (`J.acteurs`, dans `js/moteur.js`), c'est la scène qui remonte un peu (la caméra
+glisse vers le bas, juste assez). Jamais d'émoji dans les bulles (`moteur.js` les enlève au besoin).
+Pendant les explications d'un mini-jeu (Jiminy dans l'atelier, Rémy en cuisine), le mini-jeu est en
+pause et son image rétrécit au-dessus de la boîte : on voit toute l'épreuve en lisant. Le câlin d'Olaf
+et de Georges est un moment rapide (des cœurs, et on enchaîne) ; le tablier que Linguini tend à Ismae
+se joue sans texte par-dessus, sans zoom.
 
 ## Sauvegarde
 
@@ -423,7 +438,8 @@ se met à jour tout seul en moins d'une minute.
   `LOANE_STYLE` dans `js/characters.js`.
 - `indices` : les six indices, un par épreuve : les cinq souvenirs (le pansement, la mini-couronne,
   l'écharpe de Jack, le ticket de car, le mini Paris-Brest) puis le message mystérieux. Leur dessin
-  s'affiche sur l'écran de victoire et dans le carnet (`objet` : le nom du dessin dans
+  s'affiche sur l'écran de victoire et dans le carnet, dans une case bleue comme celles de la collection
+  de l'atelier (`objet` : le nom du dessin dans
   `js/decor-grenier.js`). Ne jamais y écrire la destination.
 - `bisou` : toutes les répliques de l'épreuve 1.
 - `sherwood` : toutes les répliques de l'épreuve 2 (capture, tournoi, colère du roi, Robin).
@@ -477,9 +493,9 @@ se met à jour tout seul en moins d'une minute.
 | `js/carte-atelier.js` | l'atelier de Geppetto : le placement, les animations, les six trésors, Geppetto, Figaro, Jiminy, Pinocchio |
 | `js/jeux-atelier.js` | les six mini-jeux de l'atelier (engrenages, chorégraphie, circuit, rythme, casse-tête, chapeaux) |
 | `js/decor-grenier.js` | les cinq souvenirs (en petit), leur verso et les symboles de la langue inconnue |
-| `js/souvenirs.js` | les grandes illustrations des souvenirs et leurs cartes de collection (écran d'indice, carnet, découverte) |
+| `js/souvenirs.js` | les grandes illustrations des souvenirs et leurs cartes de collection (découverte dans l'atelier, fenêtre des objets retrouvés) |
 | `js/carte-final.js` | le lieu de la fin : la clairière dans la brume, la forêt enchantée et son portique de lumières |
-| `js/parc.js` | la toute fin : le travelling dans le parc (la grande rue, les attractions, la foule, les amis) et l'image finale (le château, le feu d'artifice) |
+| `js/parc.js` | la toute fin : la grande rue en perspective jusqu'à l'arche (les immeubles, les toits, les attractions, la foule, les amis) et la découverte du château (le feu d'artifice) |
 | `js/finale.js` | la fin : Loane, le quiz, la fiche de traduction, la cinématique dans la forêt, l'écran final |
 | `js/epreuve-chasse.js` | l'épreuve 6 : Geppetto, la chute, les trésors, les découvertes (l'objet qui se retourne), Georges, la collection, la phrase, Pinocchio |
 | `js/musique.js` | l'orchestre de jazz, la poursuite, la forêt, la valse d'Arendelle, la route, Montaigu, la valse musette du restaurant, la boîte à musique de l'atelier, et les bruitages |

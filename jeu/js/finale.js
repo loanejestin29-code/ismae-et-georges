@@ -5,10 +5,10 @@
 //      « seuil » des points pour la fiche ; sinon, on refait les questions ratées.
 //   3. La fiche de traduction (dechiffrer()) : le message des cinq symboles ; on retrouve chacun sur la fiche, et
 //      ses lettres apparaissent : « Deux jours, deux mondes, une aventure à vivre ensemble… »
-//   4. La cinématique (cinematique()) : la caméra recule ; Ismae et Loane remontent ensemble l'allée de la forêt
-//      enchantée, la brume s'ouvre devant eux… puis un éclair de magie, et c'est le parc (parc.js) : la grande
-//      rue, les attractions, les amis de l'aventure, le château, le feu d'artifice ; au plus beau moment, le
-//      texte final s'affiche (codé dans config.js → finale.fin).
+//   4. La cinématique (cinematique()) : Ismae et Loane remontent ensemble quelques pas de l'allée de la forêt
+//      enchantée, la brume s'ouvre devant eux… puis un éclair de magie, et c'est le parc (parc.js) : la montée
+//      de la grande rue vers le château, les attractions, les amis de l'aventure, le feu d'artifice ; au plus
+//      beau moment, le texte final s'affiche (codé dans config.js → finale.fin).
 //  Sauvegarde : localStorage 'jeu.finale' (le quiz réussi n'est pas à refaire).
 //  Tous les textes : config.js → finale.
 // =====================================================================
@@ -308,29 +308,27 @@ const Finale = (() => {
     J.cinematique = true; J.acteurs = [L]; document.body.classList.add('cinema');
     C.solides = C.solides.filter((s) => s !== C.murBrume);
     C.front = p.y - 30; C.vFront = 0;
-    J.zoomer(1.6, 2);
-    J.regard = { get x() { return 440; }, get y() { return p.y - 40; } };
+    J.regard = { get x() { return 440; }, get y() { return p.y - 30; } };
     Musique.morceau('arendelle');
-    const yStop = 1060;
+    const yStop = Math.max(1060, p.y - 150); // une courte marche : la magie arrive vite
     J.jouerScript([
       { faire: () => { L.allerVers([{ x: 452, y: p.y - 2 }], 40, (l) => { l.dir = 'left'; }); p.dir = 'right'; } },
       { jusqua: () => !L.chemin },
       { faire: () => { L.dire('coeur', 1.4); } },
-      { attendre: 1 },
-      { faire: () => { p.allerVers([{ x: 432, y: p.y }, { x: 432, y: yStop }], 34); L.allerVers([{ x: 452, y: L.y }, { x: 452, y: yStop }], 34); } },
-      { jusqua: () => { C.front = Math.min(C.front, p.y - 40); return p.y < yStop + 40; } },
+      { attendre: 0.6 },
+      { faire: () => { p.allerVers([{ x: 432, y: p.y }, { x: 432, y: yStop }], 40); L.allerVers([{ x: 452, y: L.y }, { x: 452, y: yStop }], 40); } },
+      { jusqua: () => { C.front = Math.min(C.front, p.y - 40); return p.y < yStop + 30; } },
       { faire: () => magie(J) },
     ]);
   }
   // l'éclair de magie : l'écran se remplit d'étincelles et de blanc, puis le parc apparaît
   function magie(J) {
     Musique.magie();
-    let t = 0, zoome = false;
+    let t = 0;
     const etincelles = Array.from({ length: 70 }, () => ({ x: Math.random(), y: 0.4 + Math.random() * 0.7, v: 0.12 + Math.random() * 0.3, ph: Math.random() * 6 }));
     J.vue = {
       update(dt) {
         t += dt;
-        if (t > 1.5 && !zoome) { zoome = true; J.zoomer(1, 0.01); }
         if (t > 1.8) { J.vue = null; Parc.lancer(J, { fin: ecranFinal }); }
       },
       draw(g, V) {
@@ -345,10 +343,11 @@ const Finale = (() => {
   function decode(s) { try { return JSON.parse(decodeURIComponent(escape(atob(s.split('').reverse().join(''))))); } catch (_) { return []; } }
   function ecranFinal() {
     const L = decode(K().fin), el = $('fin-ecran');
-    ['fin-l1', 'fin-l2', 'fin-l3', 'fin-l4'].forEach((id, k) => { const e = $(id); e.textContent = L[k] || ''; e.classList.remove('montre'); });
+    const ids = ['fin-l1', 'fin-l2', 'fin-l3', 'fin-l4'];
+    ids.forEach((id, k) => { const e = $(id); e.textContent = L[k] || ''; e.hidden = !L[k]; e.classList.remove('montre'); });
     el.hidden = false;
     Musique.fanfare();
-    [0, 1600, 3400, 5600].forEach((d, k) => setTimeout(() => $(['fin-l1', 'fin-l2', 'fin-l3', 'fin-l4'][k]).classList.add('montre'), d));
+    [0, 1600, 3600, 5600].forEach((d, k) => { if (L[k]) setTimeout(() => $(ids[k]).classList.add('montre'), d); });
   }
 
   return { init, entree, apresLumiere, dev: { quiz: () => quiz(J0), dechiffrer: () => dechiffrer(J0), cinematique: () => cinematique(J0), etat: () => ({ Z, D, S }), ecranFinal, decode } };
