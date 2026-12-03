@@ -56,7 +56,7 @@
       etape = etapeDe();
       rejoue = Indices.aRejouer();
       // l'épreuve 6 rejouée depuis le carnet repart de zéro ; une chasse commencée reprend dans l'atelier
-      if (rejoue === 5) Chasse.effacer();
+      if (rejoue === 5) { Chasse.effacer(); Finale.effacer(); }
       else if (etape === 5 && (Chasse.enCours() || /atelier|grenier/.test(location.hash))) ETAPES[5] = { carte: 'atelier', arrivee: 'entree', quete: Object.assign({}, ETAPES[5].quete, { chasse: Chasse.enCours() ? 'quete' : 'aVenir' }) };
       // #finale : directement dehors, devant Loane (la fin du jeu)
       if (etape === 6 && location.hash.includes('finale')) ETAPES[6] = { carte: 'final', arrivee: 'entree', quete: ETAPES[6].quete };
@@ -76,7 +76,7 @@
       recommencer.hidden = location.hash.length > 1;
     }
     const commencer = (depuisLeDebut, depart = ETAPES[etape]) => {
-      if (depuisLeDebut) { Indices.effacer(); Chasse.effacer(); } else partir(depart);
+      if (depuisLeDebut) { Indices.effacer(); Chasse.effacer(); Finale.effacer(); } else partir(depart);
       Musique.demarrer();
       $('titre').classList.add('fini');
       setTimeout(() => { $('titre').hidden = true; Titre.arreter(); }, 650);

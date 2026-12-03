@@ -307,8 +307,7 @@ image ni aucun son externe.
      prochaine roue à poser. Le coucou sort avec l'écharpe.
   2. *Le théâtre de marionnettes* (→ la couronne) : le roi lion de bois danse une figure (chaque fil
      a sa note et sa couleur : le membre qui bouge prend la couleur de sa poignée, et la touche de
-     couleur s'illumine) ; les mouvements s'affichent un à un en pastilles sous RETOUR, puis restent
-     visibles (la prochaine à toucher clignote). On refait la figure avec les quatre touches. Quatre
+     couleur s'illumine) ; puis on la refait de mémoire avec les quatre touches (rien n'est écrit à l'écran). Quatre
      figures, de 3 à 6 mouvements.
   3. *Le petit train* (→ le ticket de car) : l'objectif est toujours écrit au-dessus du réseau
      (« DU DÉPART À LA GARE »). Le train attend à la gare de DÉPART (à gauche, drapeau vert) ; la GARE
@@ -322,7 +321,7 @@ image ni aucun son externe.
   5. *Le tiroir à secret de l'établi* (→ le pansement) : un casse-tête de blocs de bois qui
      glissent chacun dans son sens ; sortir la clé dorée (12 coups au minimum ; bouton UN INDICE).
   6. *L'automate magicien* (→ Georges) : le remonter (trois touchers sur la grosse clé dorée, qui
-     brille, avec une flèche qui tourne autour, une main qui la montre et « TOURNE LA CLÉ »), suivre le chapeau
+     brille, avec une flèche qui tourne autour), suivre le chapeau
      où se cache Georges pendant qu'il les mélange ; trois manches, la dernière avec quatre
      chapeaux. Sous les mauvais chapeaux : Figaro, qui se moque.
 - **Une découverte** : l'objet apparaît en grand, se retourne comme une carte (au dos, un symbole
@@ -359,10 +358,11 @@ image ni aucun son externe.
 - **La fiche de traduction** : le message (les cinq symboles) en haut, la fiche en dessous (les cinq
   vrais symboles et trois leurres, mélangés). Le symbole à traduire clignote ; on touche le même sur
   la fiche, et ses lettres s'écrivent : « Deux jours, deux mondes, une aventure à vivre ensemble… ».
-- **La cinématique** (une vingtaine de secondes, sans zoom) : Loane rejoint Ismae, et ils font quelques
-  pas côte à côte (Georges derrière) dans l'allée de la forêt enchantée : la brume s'ouvre devant eux.
-  Puis un éclair de magie, et c'est **le parc** (`js/parc.js`) : la caméra les suit de dos, un peu en
-  hauteur, et ils remontent la grande rue de Noël (une vraie perspective : les immeubles sont dessinés
+- **La fin, à jouer** (sans zoom) : Loane rejoint Ismae ; c'est le joueur qui remonte l'allée de la forêt
+  enchantée, Loane à côté de lui (Georges derrière), et la brume s'ouvre devant eux. Puis un éclair de
+  magie, et c'est **le parc** (`js/parc.js`) : la caméra les suit de dos, un peu en hauteur, et le joueur
+  les fait avancer au joystick (ils démarrent et s'arrêtent en douceur ; à l'arrêt, deux chevrons dorés
+  montrent qu'on peut avancer) dans la grande rue de Noël (une vraie perspective : les immeubles sont dessinés
   colonne par colonne). Le château reste caché : la rue est fermée, tout au bout, par une grande arche en
   briques rouges, moulures crème et toits vert-de-gris (pour ne pas faire penser au château rose et bleu),
   avec sa tour d'horloge, ses tourelles, sa couronne de Noël et ses sapins, ouverte sur une lumière dorée ; derrière, on ne
@@ -383,16 +383,20 @@ image ni aucun son externe.
   jusqu'à la grande flèche, des gerbes jaillissent des tours, trois cœurs éclatent, et le texte final
   s'affiche (il est codé dans `config.js` → `finale.fin`, pour que la surprise ne se lise pas dans le
   code). Le feu d'artifice continue ensuite, plus doucement.
-- **Sauvegarde** : le quiz réussi n'est pas à refaire (`localStorage` → `jeu.finale`) : en revenant,
-  Loane propose directement d'y retourner.
+- **Sauvegarde** : le quiz réussi n'est pas à refaire si la page se recharge avant la fin
+  (`localStorage` → `jeu.finale.2`) : en revenant, Loane propose directement d'y retourner. Cette
+  mémoire s'efface quand l'écran final s'affiche, quand on recommence depuis le début et quand on
+  rejoue l'épreuve 6 : la fin rejouée repasse toujours par le quiz.
 
 ## Les scènes importantes ne sont jamais cachées
 
 La boîte de dialogue reste toujours en bas de l'écran. Si elle cacherait Ismae, Georges, celui qui parle
 ou un acteur de la scène (`J.acteurs`, dans `js/moteur.js`), c'est la scène qui remonte un peu (la caméra
-glisse vers le bas, juste assez). Jamais d'émoji dans les bulles (`moteur.js` les enlève au besoin).
+glisse vers le bas, juste assez) ; si on voit alors sous le bas de la carte, le sol continue (en miroir),
+jamais de bande noire. Jamais d'émoji dans les bulles (`moteur.js` les enlève au besoin).
 Pendant les explications d'un mini-jeu (Jiminy dans l'atelier, Rémy en cuisine), le mini-jeu est en
-pause et son image rétrécit au-dessus de la boîte : on voit toute l'épreuve en lisant. Le câlin d'Olaf
+pause et son image rétrécit au-dessus de la boîte : on voit toute l'épreuve en lisant ; tout autour, pas
+de noir, mais l'épreuve elle-même, en grand, floue et un peu assombrie. Le câlin d'Olaf
 et de Georges est un moment rapide (des cœurs, et on enchaîne) ; le tablier que Linguini tend à Ismae
 se joue sans texte par-dessus, sans zoom.
 

@@ -313,11 +313,15 @@ const Parc = (() => {
   let T = null;
   const F0 = 200, HT = 150, PMAX = 24; // l'échelle 1 ; la hauteur des bandes de façades ; l'avancée maximale d'un immeuble
   const BRUME = '#3a2e6a';
+  // une couleur fondue dans la brume (gardée en mémoire : on en calcule des centaines à chaque image)
+  const VOILES = new Map();
+  const voile = (col, b) => { const q = Math.round(clamp(b) * 32); if (!q) return col; const k = col + q; let v = VOILES.get(k); if (!v) { v = PX.mix(col, BRUME, q / 32); VOILES.set(k, v); } return v; };
   function lancer(J, o) {
-    T = { J, fin: o.fin, t: 0, phase: 'marche', zc: 0, v: 0, coeurs: [], feux: [], prochainFeu: 1.4, fumees: [], notes: [], ballons: [], prochainBallon: 1.2, magie: [], V: { w: J.V.w, h: J.V.h }, cache: {} };
+    T = { J, fin: o.fin, t: 0, phase: 'marche', zc: 0, v: 0, pas: 0, immobile: 0, coeurs: [], feux: [], prochainFeu: 1.4, fumees: [], notes: [], ballons: [], prochainBallon: 1.2, magie: [], V: { w: J.V.w, h: J.V.h }, cache: {} };
     construire(T);
     J.vue = vue; J.cinematique = true;
-    document.body.classList.add('cinema');
+    // c'est le joueur qui avance (le joystick reste là, les autres boutons s'effacent)
+    document.body.classList.remove('cinema'); document.body.classList.add('balade');
   }
   // les copies de plus en plus petites d'une image (chacune moitié de la précédente, en moyennant les pixels)
   function reductions(c) {
@@ -533,15 +537,17 @@ const Parc = (() => {
   const vue = {
     update(dt) { if (T) majMontee(dt); else if (F) majFinal(dt); },
     draw(g, V) { if (T) dessinMontee(g, V); else if (F) dessinFinal(g, V); },
-    pointeur() {}, action() {},
+    joystick: true, action() {}, // (le joystick marche pendant la montée : c'est le joueur qui fait avancer le couple)
   };
   function majMontee(dt) {
     const S = T; S.t += dt;
     if (S.V.w !== S.J.V.w || S.V.h !== S.J.V.h) { S.V = { w: S.J.V.w, h: S.J.V.h }; construire(S); }
     if (S.phase === 'marche') {
-      // le couple marche d'un bon pas jusque sous l'arche… et entre dans la lumière
-      S.v = 82 * clamp(S.t / 0.6 + 0.4);
-      S.zc = Math.min(S.zFin, S.zc + S.v * dt);
+      // le couple avance quand le joueur pousse le joystick (dans n'importe quel sens : la rue ne va que vers
+      // l'arche), en démarrant et en s'arrêtant en douceur ; jusque sous l'arche… et il entre dans la lumière
+      const I = S.J.input, pousse = Math.hypot(I.x, I.y) > 0.25 && S.t > 0.8;
+      S.v += ((pousse ? 84 : 0) - S.v) * Math.min(1, dt * (pousse ? 3.5 : 6)); if (!pousse && S.v < 0.5) S.v = 0;
+      S.zc = Math.min(S.zFin, S.zc + S.v * dt); S.pas += S.v * dt / 9; S.immobile = S.v < 2 ? S.immobile + dt : 0;
       if (S.zc >= S.zFin) { S.phase = 'lumiere'; S.tA = 0; Musique.magie(); }
     } else { S.tA += dt; if (S.tA > 1.1) { const J = S.J, fin = S.fin; T = null; image(J, fin); return; } }
     for (const p of S.gens) {
@@ -624,11 +630,11 @@ const Parc = (() => {
     let jPrec = null;
     for (let y = hy + 1; y < H; y++) {
       const Z = F0 * S.camH / (y - hy + 0.5), z = S.zc + Z, s = F0 / Z, b = brume(Z);
-      const c = (col) => (b > 0.02 ? PX.mix(col, BRUME, b) : col), xr = S.Xr * s, xw = S.Xw * s, j = Math.floor(z / 18);
+      const c = (col) => voile(col, b), xr = S.Xr * s, xw = S.Xw * s, j = Math.floor(z / 18), proche = Z < 360; // (au loin, pas de rayures : elles scintilleraient)
       g.fillStyle = c('#585470'); g.fillRect(0, y, W, 1);
-      if (jPrec !== null && j !== jPrec) { g.fillStyle = c('#4a4660'); g.fillRect(0, y, W, 1); }
+      if (proche && jPrec !== null && j !== jPrec) { g.fillStyle = c('#4a4660'); g.fillRect(0, y, W, 1); }
       jPrec = j;
-      g.fillStyle = c(Math.floor(z / 9) % 2 ? '#45405a' : '#3e3a52'); g.fillRect(Math.round(cx - xr), y, Math.round(xr * 2), 1);
+      g.fillStyle = c(!proche ? '#423d56' : Math.floor(z / 9) % 2 ? '#45405a' : '#3e3a52'); g.fillRect(Math.round(cx - xr), y, Math.round(xr * 2), 1);
       g.fillStyle = c('#4e4966'); g.fillRect(Math.round(cx - 7 * s), y, Math.max(1, Math.round(14 * s)), 1); // la bande pavée du milieu
       g.fillStyle = c('#9a96b0'); const bw = Math.max(1, Math.round(2.5 * s)); g.fillRect(Math.round(cx - xr) - bw, y, bw, 1); g.fillRect(Math.round(cx + xr), y, bw, 1);
       g.fillStyle = c('#dfe6f2'); g.fillRect(Math.round(cx - xr) - bw - Math.max(1, Math.round(3 * s)), y, Math.max(1, Math.round(3 * s)), 1); g.fillRect(Math.round(cx + xr) + bw, y, Math.max(1, Math.round(3 * s)), 1); // la neige le long des bordures
@@ -719,7 +725,7 @@ const Parc = (() => {
         g.globalAlpha = fond;
         for (let i = 0; i <= n; i++) {
           const X = -S.Xw + (2 * S.Xw * i) / n, Y = S.camH + 22 - 12 * (1 - (X / S.Xw) ** 2), p = proj(X, Y, z);
-          P.px(Math.round(p.x), Math.round(p.y), PX.mix('#2a2638', BRUME, brume(p.Z)));
+          P.px(Math.round(p.x), Math.round(p.y), voile('#2a2638', brume(p.Z)));
           if (i % 3 === 0) { const col = LUMIERES[(i / 3) % 5], q = Math.min(3, Math.max(1, Math.round(1.6 * p.s))); P.rect(Math.round(p.x), Math.round(p.y) + 1, q, q, col); if (Math.sin(t * 4 + i) > -0.3) { ajout(() => lueur(g, p.x + 1, p.y + 2, Math.min(5, Math.max(2, 4 * p.s)), col, 0.6 * (1 - brume(p.Z)) * fond)); g.globalAlpha = fond; } }
         }
         g.globalAlpha = 1;
@@ -744,14 +750,16 @@ const Parc = (() => {
     for (const b of S.ballons) items.push([Zde(b.z), () => { const p = proj(b.X + Math.sin(t * 1.5 + b.ph) * 3, b.Y, b.z); if (!p) return; const r1 = Math.max(1, Math.round(4 * p.s)), r2 = Math.max(2, Math.round(5 * p.s)); g.globalAlpha = 1 - brume(p.Z) * 0.6; line(P, Math.round(p.x), Math.round(p.y + r2), Math.round(p.x + Math.sin(t * 3 + b.ph) * 2 * p.s), Math.round(p.y + r2 + 10 * p.s), '#d8d8e8'); P.ellipse(Math.round(p.x), Math.round(p.y), r1, r2, b.col); if (r1 > 1) P.px(Math.round(p.x) - 1, Math.round(p.y) - Math.round(r2 / 2), '#ffffff'); g.globalAlpha = 1; }]);
     // le couple, de dos, main dans la main, et Georges qui trottine à côté d'eux
     items.push([F0, () => {
-      const f = Math.floor(t * 7) % 4, yb = H - 14;
-      const imI = S.ismae.up.walk[f], imL = S.loane.up.walk[(f + 2) % 4], imG = S.georges.up[Math.floor(t * 6) % 2];
+      const marche = S.v > 3 || S.phase === 'lumiere', f = Math.floor(S.pas) % 4, yb = H - 14;
+      const imI = marche ? S.ismae.up.walk[f] : S.ismae.up.idle, imL = marche ? S.loane.up.walk[(f + 2) % 4] : S.loane.up.idle, imG = S.georges.up[marche ? Math.floor(S.pas * 0.75) % 2 : 0];
       ajout(() => lueur(g, cx, yb - 14, 34, '#ffd8a0', 0.24));
       g.fillStyle = 'rgba(10,8,30,0.4)'; g.fillRect(cx - 17, yb - 1, 34, 2); g.fillRect(cx - 38, yb - 1, 14, 2);
       g.drawImage(imI, Math.round(cx - 8 - imI.width / 2), yb - imI.height);
       g.drawImage(imL, Math.round(cx + 8 - imL.width / 2), yb - imL.height);
       P.rect(cx - 2, yb - 14, 4, 2, '#f0c8a8');
       g.drawImage(imG, Math.round(cx - 31 - imG.width / 2), yb - imG.height);
+      // à l'arrêt depuis un moment : deux chevrons dorés, au-dessus d'eux, montrent qu'on peut avancer
+      if (S.immobile > 1.2 && S.phase === 'marche') { const b = Math.round(Math.abs(Math.sin(t * 4)) * 3), a = Math.min(1, (S.immobile - 1.2) * 2); g.globalAlpha = a; for (const dy of [0, 5]) for (let k = 0; k < 5; k++) { P.rect(cx - 4 + k, yb - 48 - b + dy - (k < 3 ? k : 4 - k), 1, 2, '#1d1626'); P.px(cx - 4 + k, yb - 48 - b + dy - (k < 3 ? k : 4 - k), '#ffd870'); } g.globalAlpha = 1; }
     }]);
     items.sort((a, b) => b[0] - a[0]).forEach(([, fn]) => fn());
     for (const c of S.coeurs) { const p = proj(c.X, c.Y, c.z); if (!p) continue; g.globalAlpha = 1 - c.t / 1.4; g.drawImage(Entites.SPR.coeur, Math.round(p.x) - 2, Math.round(p.y)); g.globalAlpha = 1; }
@@ -769,6 +777,7 @@ const Parc = (() => {
   // ============================================================ L'IMAGE FINALE
   let F = null;
   function image(J, fin) {
+    document.body.classList.remove('balade'); document.body.classList.add('cinema');
     F = { J, fin, t: 0, fus: [], parts: [], flashs: [], prochain: 3.4, texte: false, apres: false, allume: false, V: { w: J.V.w, h: J.V.h }, sil: {} };
     composer(F);
   }
@@ -954,6 +963,6 @@ const Parc = (() => {
     g0.save(); g0.setTransform(1, 0, 0, 1, 0, 0); g0.imageSmoothingEnabled = false; g0.drawImage(S.buf, 0, 0, V.w, V.h); g0.restore();
   }
 
-  function arreter() { T = null; F = null; }
+  function arreter() { T = null; F = null; document.body.classList.remove('balade'); }
   return { lancer, arreter, dev: { etat: () => T || F, phase: () => (T ? 'montee' : F ? 'final' : null), chateau, final: (J, fin) => { T = null; image(J, fin); J.vue = vue; } } };
 })();

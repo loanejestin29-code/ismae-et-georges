@@ -5,11 +5,13 @@
 //      « seuil » des points pour la fiche ; sinon, on refait les questions ratées.
 //   3. La fiche de traduction (dechiffrer()) : le message des cinq symboles ; on retrouve chacun sur la fiche, et
 //      ses lettres apparaissent : « Deux jours, deux mondes, une aventure à vivre ensemble… »
-//   4. La cinématique (cinematique()) : Ismae et Loane remontent ensemble quelques pas de l'allée de la forêt
-//      enchantée, la brume s'ouvre devant eux… puis un éclair de magie, et c'est le parc (parc.js) : la montée
-//      de la grande rue vers le château, les attractions, les amis de l'aventure, le feu d'artifice ; au plus
-//      beau moment, le texte final s'affiche (codé dans config.js → finale.fin).
-//  Sauvegarde : localStorage 'jeu.finale' (le quiz réussi n'est pas à refaire).
+//   4. La fin (cinematique()) : Loane rejoint Ismae ; c'est le joueur qui remonte l'allée de la forêt enchantée,
+//      Loane à côté de lui, et la brume s'ouvre devant eux… puis un éclair de magie, et c'est le parc (parc.js) :
+//      le joueur remonte la grande rue jusqu'à l'arche, et c'est la découverte du château, le feu d'artifice ;
+//      au plus beau moment, le texte final s'affiche (codé dans config.js → finale.fin).
+//  Sauvegarde : localStorage 'jeu.finale.2' (le quiz réussi n'est pas à refaire si la page se recharge avant la
+//  fin) ; elle s'efface quand on voit l'écran final, quand on recommence depuis le début et quand on rejoue
+//  l'épreuve 6 : la fin rejouée repasse toujours par le quiz.
 //  Tous les textes : config.js → finale.
 // =====================================================================
 'use strict';
@@ -19,16 +21,18 @@ const Finale = (() => {
   const K = () => CONFIG.finale;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const choix = (l) => l[Math.floor(Math.random() * l.length)];
-  const CLE = 'jeu.finale';
+  const CLE = 'jeu.finale.2'; // (l'ancienne clé, 'jeu.finale', n'est plus lue : le quiz revient)
   let S = { quiz: false };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(CLE)) || {}); } catch (_) { /* navigation privée */ }
   const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (_) { /* rien */ } };
+  function effacer() { S = { quiz: false }; sauver(); }
   const ORDRE = ['pansement', 'couronne', 'echarpe', 'ticket', 'chou'];
 
   // ------------------------------------------------------------ l'arrivée dans la brume
   let J0 = null;
   function init(J) {
     J0 = J;
+    if (location.hash === '#reset') effacer();
     $('qz-ok').addEventListener('click', () => boutonQuiz());
     $('dch-ok').addEventListener('click', () => fermerDechiffre());
   }
@@ -36,9 +40,9 @@ const Finale = (() => {
     const C = J.carte;
     Musique.morceau('grenier'); Musique.etouffer(false);
     if (!C.pret) preparer(J, C);
-    C.brume = 1; C.front = null;
+    C.brume = 1; C.front = null; C.ensemble = false; C.magie = false;
     if (!C.solides.includes(C.murBrume)) C.solides.push(C.murBrume);
-    $('fin-ecran').hidden = true; document.body.classList.remove('cinema'); Parc.arreter();
+    $('fin-ecran').hidden = true; document.body.classList.remove('cinema', 'balade'); Parc.arreter();
     const p = J.joueur, L = C.loane;
     Object.assign(L, { x: 440, y: 1330, dir: 'down', visible: true, chemin: null });
     J.cinematique = true; J.acteurs = [L];
@@ -56,7 +60,7 @@ const Finale = (() => {
   function preparer(J, C) {
     C.pret = true;
     const tenue = Object.assign({}, CONFIG.loane, K().tenue);
-    C.loane = new Entites.Perso({ id: 'loane', cfg: tenue, x: 440, y: 1330, dir: 'down', vitesse: 36, dialogue: () => (C.brume > 0.5 ? K().parler : null) });
+    C.loane = new Entites.Perso({ id: 'loane', cfg: tenue, x: 440, y: 1330, dir: 'down', vitesse: 36, dialogue: () => (C.brume > 0.5 && !C.ensemble ? K().parler : null) });
     C.pnj.push(C.loane);
     C.dynamiques.push({ sortY: -1, update(dt) { if (C.front !== null && C.front !== undefined) C.front -= dt * C.vFront; }, draw() {} });
   }
@@ -305,21 +309,29 @@ const Finale = (() => {
   // dans la forêt aux lanternes… puis un éclair de magie, et c'est le parc (parc.js)
   function cinematique(J) {
     const C = J.carte, p = J.joueur, L = C.loane;
-    J.cinematique = true; J.acteurs = [L]; document.body.classList.add('cinema');
+    J.cinematique = true; J.acteurs = [L]; C.ensemble = true; document.body.classList.add('cinema');
     C.solides = C.solides.filter((s) => s !== C.murBrume);
     C.front = p.y - 30; C.vFront = 0;
-    J.regard = { get x() { return 440; }, get y() { return p.y - 30; } };
     Musique.morceau('arendelle');
-    const yStop = Math.max(1060, p.y - 150); // une courte marche : la magie arrive vite
+    const yStop = Math.max(1060, p.y - 180);
     J.jouerScript([
-      { faire: () => { L.allerVers([{ x: 452, y: p.y - 2 }], 40, (l) => { l.dir = 'left'; }); p.dir = 'right'; } },
+      { faire: () => { L.allerVers([{ x: p.x + 20, y: p.y - 2 }], 40, (l) => { l.dir = 'left'; }); p.dir = 'right'; } },
       { jusqua: () => !L.chemin },
       { faire: () => { L.dire('coeur', 1.4); } },
       { attendre: 0.6 },
-      { faire: () => { p.allerVers([{ x: 432, y: p.y }, { x: 432, y: yStop }], 40); L.allerVers([{ x: 452, y: L.y }, { x: 452, y: yStop }], 40); } },
-      { jusqua: () => { C.front = Math.min(C.front, p.y - 40); return p.y < yStop + 30; } },
-      { faire: () => magie(J) },
-    ]);
+    ], () => {
+      // à toi de jouer : Ismae remonte l'allée, Loane à côté de lui ; la brume s'ouvre devant eux, et au bout de
+      // quelques pas, la magie
+      J.cinematique = false; document.body.classList.remove('cinema'); p.dir = 'up';
+      const suivre = (dt, J2) => {
+        if (J2.carte !== C || C.magie) return;
+        const tx = p.x + 18, ty = p.y + 1;
+        if (Math.hypot(L.x - tx, L.y - ty) > 2) L.allerVers([{ x: tx, y: ty }], Math.max(46, Math.hypot(L.x - tx, L.y - ty) * 3), (l) => { l.dir = p.dir; });
+        C.front = Math.min(C.front, p.y - 40);
+        if (p.y < yStop + 30) { C.magie = true; J2.systemes.splice(J2.systemes.indexOf(suivre), 1); J2.cinematique = true; document.body.classList.add('cinema'); magie(J2); }
+      };
+      J.systemes.push(suivre);
+    });
   }
   // l'éclair de magie : l'écran se remplit d'étincelles et de blanc, puis le parc apparaît
   function magie(J) {
@@ -343,6 +355,7 @@ const Finale = (() => {
   function decode(s) { try { return JSON.parse(decodeURIComponent(escape(atob(s.split('').reverse().join(''))))); } catch (_) { return []; } }
   function ecranFinal() {
     const L = decode(K().fin), el = $('fin-ecran');
+    effacer(); // une prochaine fois, la fin repassera par le quiz
     const ids = ['fin-l1', 'fin-l2', 'fin-l3', 'fin-l4'];
     ids.forEach((id, k) => { const e = $(id); e.textContent = L[k] || ''; e.hidden = !L[k]; e.classList.remove('montre'); });
     el.hidden = false;
@@ -350,5 +363,5 @@ const Finale = (() => {
     [0, 1600, 3600, 5600].forEach((d, k) => { if (L[k]) setTimeout(() => $(ids[k]).classList.add('montre'), d); });
   }
 
-  return { init, entree, apresLumiere, dev: { quiz: () => quiz(J0), dechiffrer: () => dechiffrer(J0), cinematique: () => cinematique(J0), etat: () => ({ Z, D, S }), ecranFinal, decode } };
+  return { init, entree, apresLumiere, effacer, dev: { quiz: () => quiz(J0), dechiffrer: () => dechiffrer(J0), cinematique: () => cinematique(J0), etat: () => ({ Z, D, S }), ecranFinal, decode } };
 })();

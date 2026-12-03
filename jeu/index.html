@@ -384,6 +384,8 @@
   @media (max-height: 460px) { .dch-cadre { padding: 8px 12px 10px; } .dch-symbole { width: 20px; height: 24px; } .dch-mot { font-size: 13px; } .dch-entree { font-size: 12px; padding: 2px 6px; } .dch-fiche { gap: 4px; margin-top: 6px; } }
   /* ---------- l'écran final ---------- */
   body.cinema #btn-a, body.cinema #btn-b, body.cinema #btn-indices, body.cinema #aide, body.cinema #chasse, body.cinema #joy { display: none; }
+  /* la montée vers l'arche (parc.js) : seul le joystick reste, c'est le joueur qui avance */
+  body.balade #btn-a, body.balade #btn-b, body.balade #btn-indices, body.balade #aide, body.balade #chasse, body.balade #inventaire { display: none; }
   #fin-ecran { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 16px; text-align: center; pointer-events: none;
     background: radial-gradient(ellipse at 50% 50%, rgba(10, 6, 30, 0.55), rgba(10, 6, 30, 0.1) 70%); }
   .fin-ligne { margin: 0; opacity: 0; transform: translateY(10px) scale(0.96); transition: opacity 1.2s, transform 1.2s; text-wrap: balance; }

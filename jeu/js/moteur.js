@@ -69,7 +69,7 @@ const Jeu = (() => {
         try { ecran.setPointerCapture(e.pointerId); } catch (_) { /* rien */ }
         J.vue.pointeur('down', versJeu(e), e); return;
       }
-      if (dialogue || J.vue) { action(); return; } // pendant le tir à l'arc, toucher l'écran = tirer
+      if (dialogue || (J.vue && !J.vue.joystick)) { action(); return; } // pendant le tir à l'arc, toucher l'écran = tirer (une vue « joystick » garde le joystick)
       // à l'horizontale, le pouce gauche marche et le pouce droit reste sur les boutons
       if (jid !== null || e.clientX > innerWidth * 0.62) return;
       jid = e.pointerId; ox = e.clientX; oy = e.clientY;
@@ -453,6 +453,10 @@ const Jeu = (() => {
     g.fillStyle = carte.fond; g.fillRect(0, 0, V.w, V.h);
     g.setTransform(1, 0, 0, 1, -cx, -cy);
     g.drawImage(carte.sol, 0, 0);
+    // quand la scène remonte pour un dialogue et qu'on voit sous le bas de la carte : le sol continue (en miroir)
+    // plutôt qu'une bande noire
+    const sous = cy + V.h - carte.h;
+    if (sous > 0) { const k = Math.min(carte.h, sous + 2); g.save(); g.translate(0, 2 * carte.h); g.scale(1, -1); g.drawImage(carte.sol, 0, carte.h - k, carte.w, k, 0, carte.h - k, carte.w, k); g.restore(); }
     // eau animée
     if (!eauTiles) eauTiles = tuilesEau();
     for (const e of carte.eaux) {
@@ -589,7 +593,7 @@ const Jeu = (() => {
 
   // Pendant les explications d'un mini-jeu (J.vue.reduire), l'image rétrécit au-dessus de la boîte de dialogue :
   // on voit toute l'épreuve en lisant. Puis elle reprend toute la place.
-  let retrait = 0, hautBoite = 1;
+  let retrait = 0, hautBoite = 1, flou1 = null, flou2 = null;
   function majRetrait(dt) {
     const cible = dialogue && J.vue && J.vue.reduire ? 1 : 0;
     if (cible) hautBoite = $('dialogue').getBoundingClientRect().top / innerHeight;
@@ -599,7 +603,16 @@ const Jeu = (() => {
   function reduire() {
     const cw = ecran.width, ch = ecran.height, f = 1 - retrait * (1 - Math.max(0.45, hautBoite - 0.035));
     const w = Math.round(cw * f), h = Math.round(ch * f), x = Math.round((cw - w) / 2), y = Math.round(ch * 0.012 * retrait);
-    eg.fillStyle = '#0b0816'; eg.fillRect(0, 0, cw, ch);
+    // tout autour, pas de noir : l'épreuve elle-même, en grand, floue et un peu assombrie
+    const w1 = Math.max(16, Math.round(V.w / 3)), h1 = Math.max(8, Math.round(V.h / 3)), w2 = Math.max(8, Math.round(V.w / 12)), h2 = Math.max(4, Math.round(V.h / 12));
+    if (!flou1 || flou1.width !== w1 || flou1.height !== h1) { flou1 = PX.canvas(w1, h1); flou2 = PX.canvas(w2, h2); }
+    const f1 = flou1.getContext('2d'), f2 = flou2.getContext('2d');
+    f1.imageSmoothingEnabled = true; f1.drawImage(buf, 0, 0, w1, h1); f2.imageSmoothingEnabled = true; f2.drawImage(flou1, 0, 0, w2, h2);
+    eg.imageSmoothingEnabled = true; eg.drawImage(flou2, 0, 0, cw, ch); eg.imageSmoothingEnabled = false;
+    eg.fillStyle = 'rgba(20,14,34,0.32)'; eg.fillRect(0, 0, cw, ch);
+    // l'épreuve, en petit et bien nette, posée dessus avec une ombre douce
+    const o = Math.max(2, Math.round(ch * 0.012));
+    eg.fillStyle = 'rgba(10,6,22,0.35)'; eg.fillRect(x + o, y + o, w, h);
     eg.drawImage(buf, 0, 0, V.w, V.h, x, y, w, h);
   }
 

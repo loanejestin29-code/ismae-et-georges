@@ -470,18 +470,6 @@ const JeuxAtelier = (() => {
       // le compteur des manches
       for (let k = 0; k < th.longueurs.length; k++) { P.ellipse(L.w - 20 - k * 12, 30, 4, 4, '#1d1626'); P.ellipse(L.w - 20 - k * 12, 30, 3, 3, k < th.manche ? '#e8b830' : '#5a4a40'); }
       // les quatre poignées
-      // la figure à refaire : une pastille par mouvement, de la couleur de sa poignée ; pendant la démonstration
-      // elles s'allument une à une, puis restent affichées (la prochaine à toucher clignote)
-      { const n = th.seq.length, cwp = 20, gap = 3, x0 = 9, y0 = 28; // sous RETOUR, sur le mur à gauche de la scène
-        P.rect(x0 - 5, y0 - 2, n * cwp + (n - 1) * gap + 10, cwp + 4, 'rgba(18,13,34,0.85)');
-        for (let k = 0; k < n; k++) {
-          const x = x0 + k * (cwp + gap), m = th.seq[k], vu = th.etape !== 'demo' || k < th.i, actu = th.etape === 'demo' ? k === th.i - 1 && th.poseT > 0 : th.etape === 'joue' && k === th.i;
-          const fait = (th.etape === 'joue' && k < th.i) || th.etape === 'bravo' || th.etape === 'salut';
-          P.rect(x, y0, cwp, cwp, actu && Math.floor(t * 6) % 2 === 0 ? '#fff4c0' : '#1d1626');
-          P.rect(x + 2, y0 + 2, cwp - 4, cwp - 4, vu ? (fait ? PX.shade(COUL[m], -0.35) : COUL[m]) : '#3a3050');
-          texteC(P, vu ? ['BG', 'BD', 'JG', 'JD'][m] : '?', x + cwp / 2, y0 + 8, vu ? '#ffffff' : '#8a80a8');
-          if (fait) { P.px(x + cwp - 6, y0 + 5, '#ffffff'); P.px(x + cwp - 5, y0 + 6, '#ffffff'); P.px(x + cwp - 4, y0 + 5, '#ffffff'); P.px(x + cwp - 3, y0 + 4, '#ffffff'); }
-        } }
       // la tringle de bois d'où pendent les quatre croix de marionnettiste
       const pg = Th.poignees(L);
       P.rect(pg[0].x - 6, pg[0].y - 4, pg[3].x + pg[3].w - pg[0].x + 12, 4, A.PIN[1]); P.hline(pg[0].x - 6, pg[0].y - 4, pg[3].x + pg[3].w - pg[0].x + 12, A.PIN[3]);
@@ -980,17 +968,11 @@ const JeuxAtelier = (() => {
       P.ellipse(kx, ky, 3, 3, D.OR[4]); line(P, kx - 4, ky, ax + 14, ay + 6, D.OR[2]);
       if (ma.etape === 'cle') {
         for (let j = 0; j < 3; j++) { P.ellipse(kx - 10 + j * 10, ky + 24, 3, 3, '#1d1626'); P.ellipse(kx - 10 + j * 10, ky + 24, 2, 2, j < ma.cle ? '#5ad07a' : '#5a4a40'); }
-        // l'appel : la clé brille, une flèche tourne autour d'elle, une main la montre et une étiquette dit quoi faire
+        // l'appel : la clé brille, et une flèche tourne autour d'elle (le geste à faire)
         const pu = Math.round(Math.abs(Math.sin(t * 4)) * 3);
         D.anneau(P, kx, ky, 15 + pu, 15 + pu, '#fff4b0'); D.anneau(P, kx, ky, 16 + pu, 16 + pu, '#e8b830');
         for (let k = 0; k < 16; k++) { const a = t * 3 + k * 0.2; P.rect(Math.round(kx + Math.cos(a) * 22) - 1, Math.round(ky + Math.sin(a) * 22) - 1, 2, 2, k > 12 ? '#ffffff' : '#fff4b0'); }
         { const a = t * 3 + 16 * 0.2, fx = kx + Math.cos(a) * 22, fy = ky + Math.sin(a) * 22, tx = -Math.sin(a), ty2 = Math.cos(a); for (let k = 0; k < 5; k++) for (const s2 of [-1, 1]) P.px(Math.round(fx - tx * k + Math.cos(a) * s2 * (5 - k) * 0.7), Math.round(fy - ty2 * k + Math.sin(a) * s2 * (5 - k) * 0.7), '#ffffff'); }
-        const mx = kx + 30 + Math.round(Math.abs(Math.sin(t * 6)) * 6);
-        for (let k = 0; k < 9; k++) P.vline(mx + k, ky - Math.floor((9 - k) / 2.2), Math.floor((9 - k) / 1.1) + 1, k < 5 ? '#fff4b0' : '#f6ead2'); // la flèche qui montre la clé
-        P.rect(mx + 8, ky - 2, 12, 5, '#f6ead2');
-        const txt = T().magicien.cle, lw = Arendelle.largeurTexte(txt) + 10, lx = Math.min(L.w - lw - 4, kx + 24), ly = ky + 30;
-        P.rect(lx, ly, lw, 13, '#1d1626'); P.rect(lx + 1, ly + 1, lw - 2, 11, '#e8b830'); P.hline(lx + 1, ly + 1, lw - 2, '#f8e070');
-        Arendelle.texte(P, txt, lx + 5, ly + 4, '#3a2208');
       }
       // la table au tapis vert
       const ty = Math.round(L.h * 0.66), trx = Math.round(L.w * 0.32);

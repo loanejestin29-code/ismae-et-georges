@@ -1048,7 +1048,7 @@ const CONFIG = {
         gagne: 'Clic ! Le tiroir s\'ouvre.',
       },
       magicien: {
-        titre: 'L\'automate magicien', cle: 'TOURNE LA CLÉ',
+        titre: 'L\'automate magicien',
         aideCle: ['Touche trois fois la clé pour remonter l\'automate', 'Clique trois fois sur la clé pour remonter l\'automate'], regarde: ['Suis bien le bon chapeau…', 'Suis bien le bon chapeau…'], aide: ['Touche le chapeau où se cache Georges', 'Clique sur le chapeau où se cache Georges'],
         debut: 'D\'abord, remonte l\'automate : touche trois fois la grosse clé dorée, dans son dos. Il va montrer où est Georges, puis mélanger ses chapeaux. Ne le quitte pas des yeux !',
         figaro: 'Raté : c\'est Figaro ! Il se moque de toi. On recommence.', manche: ['Bien vu ! Il va plus vite, maintenant.', 'Encore ! Attention : quatre chapeaux.'],
