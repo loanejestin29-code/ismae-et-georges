@@ -871,19 +871,19 @@ const CONFIG = {
       titre: 'LA FICHE DE TRADUCTION',
       aide: 'Trouve sur la fiche le symbole qui clignote, et touche-le.',
       faux: ['Ce n\'est pas celui-là… Regarde bien la forme.', 'Presque ! Compare chaque trait.', 'Non… Cherche encore.'],
-      mots: { pansement: 'DEUX JOURS,', couronne: 'DEUX MONDES,', echarpe: 'UNE AVENTURE', ticket: 'À VIVRE', chou: 'ENSEMBLE…' },
+      mots: { pansement: 'UN JOUR,', couronne: 'UN MONDE,', echarpe: 'UNE MINI-AVENTURE', ticket: 'À VIVRE', chou: 'ENSEMBLE…' },
       leurres: ['UNE NUIT', 'LA MER', 'UN SECRET'],
-      phrase: 'Deux jours, deux mondes, une aventure à vivre ensemble…',
+      phrase: 'Un jour, un monde, une mini-aventure à vivre ensemble…',
       bouton: 'Continuer',
     },
     apres: [
-      ['ismae', '« Deux jours, deux mondes… une aventure à vivre ensemble… »'],
+      ['ismae', '« Un jour, un monde… une mini-aventure à vivre ensemble… »'],
       ['ismae', 'Loane… Qu\'est-ce que ça veut dire ?'],
       ['loane', 'Viens. Je vais te montrer.'],
       'Loane prend la main d\'Ismae. Devant eux, la brume commence à se lever…',
     ],
     // le texte final (codé, pour que la surprise ne se lise pas dans le code)
-    fin: '==QXiECIllWYyZHIhxGIlRGI0VnYpOMZgQXZgYKgiXmc1RnblZXYnwGIlRGIulmRiwiIhAyUJJVQQBCROFETZVkTTlERgA4wgMlUV9kSggVVFRkIsISIgUUQNNVSgw0iD/kTggVVFl1TKJyW',
+    fin: 'dJipAKeZyRXdhBSZuV3JkBCd1JWqDTGIlxGIsUmc1RnblZXYgUmb1dCZg4WamBSYMJCLiECIzlmchBFIk5WYslXZuNXaEBCoDDSZuh6wt1WZnQHIlpmIsICLlFWbzlEIsw2qD/mTggXdll3bKJyW',
     // ------------------------------------------------------------ le quiz : les questions et les bonnes réponses
     // (classement : 3 points par plat à sa place, 1 point à une place près ; inventaire : 2 points par bon objet ;
     //  questions à choix : 3 points ; il faut « seuil » du total pour obtenir la fiche)

@@ -357,7 +357,7 @@ image ni aucun son externe.
   `type: 'qcm'` avec `choix` et `bon`, le numéro de la bonne réponse en partant de 0).
 - **La fiche de traduction** : le message (les cinq symboles) en haut, la fiche en dessous (les cinq
   vrais symboles et trois leurres, mélangés). Le symbole à traduire clignote ; on touche le même sur
-  la fiche, et ses lettres s'écrivent : « Deux jours, deux mondes, une aventure à vivre ensemble… ».
+  la fiche, et ses lettres s'écrivent : « Un jour, un monde, une mini-aventure à vivre ensemble… ».
 - **La fin, à jouer** (sans zoom) : Loane rejoint Ismae ; c'est le joueur qui remonte l'allée de la forêt
   enchantée, Loane à côté de lui (Georges derrière), et la brume s'ouvre devant eux. Puis un éclair de
   magie, et c'est **le parc** (`js/parc.js`) : la caméra les suit de dos, un peu en hauteur, et le joueur

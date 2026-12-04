@@ -4,7 +4,7 @@
 //   2. Le quiz de Loane (quiz()) : un classement de plats, un inventaire d'objets, des questions à choix. Il faut
 //      « seuil » des points pour la fiche ; sinon, on refait les questions ratées.
 //   3. La fiche de traduction (dechiffrer()) : le message des cinq symboles ; on retrouve chacun sur la fiche, et
-//      ses lettres apparaissent : « Deux jours, deux mondes, une aventure à vivre ensemble… »
+//      ses lettres apparaissent : « Un jour, un monde, une mini-aventure à vivre ensemble… »
 //   4. La fin (cinematique()) : Loane rejoint Ismae ; c'est le joueur qui remonte l'allée de la forêt enchantée,
 //      Loane à côté de lui, et la brume s'ouvre devant eux… puis un éclair de magie, et c'est le parc (parc.js) :
 //      le joueur remonte la grande rue jusqu'à l'arche, et c'est la découverte du château, le feu d'artifice ;
